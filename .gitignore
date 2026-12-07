@@ -25,7 +25,8 @@ htmlcov/
 **/.env
 config.yml
 telegram-bot/data
-
+telegram-bot/expenses.db
+*.db
 # Local Docker settings, such as building the image from this checkout (see AGENTS.md)
 compose.override.yml
 
