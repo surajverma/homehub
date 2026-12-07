@@ -1,0 +1,18 @@
+
+services:
+  expense_bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: expense_bot
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./data:/app/data
+
+    init: true

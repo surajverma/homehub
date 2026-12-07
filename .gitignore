@@ -22,7 +22,9 @@ htmlcov/
 
 # Environment variables
 .env
+**/.env
 config.yml
+telegram-bot/data
 
 # Local Docker settings, such as building the image from this checkout (see AGENTS.md)
 compose.override.yml
