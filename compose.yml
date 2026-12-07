@@ -1,11 +1,11 @@
 services:
   homehub:
     container_name: homehub
-    image: ghcr.io/surajverma/homehub:latest
-    # build: .
+    #image: ghcr.io/surajverma/homehub:latest
+    build: .
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     volumes:
       - ./uploads:/app/uploads
       - ./media:/app/media
