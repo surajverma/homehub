@@ -256,9 +256,21 @@
             const d = new Date();
             const ds = d.toLocaleString(window.I18N.locale);
             const welcome = document.getElementById('welcome');
-            if (welcome) welcome.textContent = name ? t('Welcome, {name}! — {date}', { name: name, date: ds }) : ds;
+        
+            if (welcome) {
+                if (window.HomeHubTelegramAuthenticated && name) {
+                    welcome.textContent = `${name}, добро пожаловать в Lavrik home!`;
+                } else {
+                    welcome.textContent = name
+                        ? t('Welcome, {name}! — {date}', { name: name, date: ds })
+                        : ds;
+                }
+            }
+        
             const avatar = document.getElementById('userAvatar');
-            if (avatar) avatar.textContent = (name || '?').trim().charAt(0).toUpperCase();
+            if (avatar) {
+                avatar.textContent = (name || '?').trim().charAt(0).toUpperCase();
+            }
         }
         function applyUserContext(){
             const current = localStorage.getItem('username') || '';
