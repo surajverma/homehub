@@ -9,29 +9,31 @@ msgstr ""
 "POT-Creation-Date: 2026-11-10 19:35+0530\n"
 "PO-Revision-Date: 2026-12-08 00:51+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: ru <LL@li.org>\n"
 "Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: app/__init__.py
 #, python-format
 msgid "Upload is too large. The limit is %(limit)s MB."
-msgstr "Загрузка слишком большая. Предел составляет %(limit)s MB."
+msgstr "Файл слишком большой. Максимальный размер — %(limit)s МБ."
 
 #: app/api/core.py
 msgid ""
-"A valid API token is required. Send it as \"Authorization: Bearer <token>\"."
+"A valid API token is required. Send it as \"Authorization: Bearer "
+"<token>\"."
 msgstr ""
-"Требуется действительный токен API. Отправьте его как «Authorization: Bearer"
-" <token>»."
+"Требуется действительный токен API. Передайте его в заголовке "
+"«Authorization: Bearer <token>»."
 
 #: app/api/core.py
 msgid "This token does not have access to that."
-msgstr "Этот токен не имеет доступа к этому."
+msgstr "У этого токена нет доступа к этому ресурсу."
 
 #: app/api/core.py
 msgid "Not found."
@@ -39,47 +41,49 @@ msgstr "Не найдено."
 
 #: app/api/core.py
 msgid "The request is not valid."
-msgstr "Запрос не действителен."
+msgstr "Некорректный запрос."
 
 #: app/api/core.py
 msgid "That cannot be done right now."
-msgstr "Этого нельзя сделать прямо сейчас."
+msgstr "Сейчас это сделать нельзя."
 
 #: app/api/core.py
 msgid "The request is too large."
-msgstr "Запрос слишком большой."
+msgstr "Слишком большой запрос."
 
 #: app/api/core.py
 msgid "That method is not allowed here."
-msgstr "Этот метод здесь не допускается."
+msgstr "Этот метод здесь не разрешён."
 
 #: app/api/core.py app/blueprints/__init__.py app/blueprints/expenses.py
 msgid "Something went wrong. Please try again."
-msgstr "Что-то пошло не так. Пожалуйста, попробуйте еще раз."
+msgstr "Что-то пошло не так. Пожалуйста, попробуйте ещё раз."
 
 #: app/api/core.py
 msgid "A service HomeHub relies on could not be reached. Try again later."
-msgstr "Сервис, на который опирается HomeHub, недоступен. Попробуй позже."
+msgstr ""
+"Не удалось связаться с сервисом, который использует HomeHub. Повторите "
+"попытку позже."
 
 #: app/api/core.py
 #, python-format
 msgid "This token can read %(tool)s but not change it."
-msgstr "Этот токен может читать %(tool)s, но не изменять его."
+msgstr "Этот токен может читать раздел %(tool)s, но не изменять его."
 
 #: app/api/core.py
 #, python-format
 msgid "This token has no access to %(tool)s."
-msgstr "Этот токен не имеет доступа к %(tool)s."
+msgstr "У этого токена нет доступа к разделу %(tool)s."
 
 #: app/api/core.py
 msgid "This token cannot act as family members, so \"by\" is not allowed."
 msgstr ""
-"Этот токен не может выступать в качестве членов семьи, поэтому «по» не "
-"допускается."
+"Этот токен не может действовать от имени членов семьи, поэтому параметр "
+"«by» недопустим."
 
 #: app/api/core.py
 msgid "The API cannot act as the admin."
-msgstr "API не может выступать в качестве администратора."
+msgstr "API не может действовать от имени администратора."
 
 #: app/api/core.py app/api/home.py
 #, python-format
@@ -93,26 +97,28 @@ msgid ""
 "changes would look like theirs. Ask the admin to rename the token under "
 "Admin tools > API access."
 msgstr ""
-"Этот токен называется %(name)s, так же, как и человек в HomeHub, поэтому его"
-" изменения будут выглядеть как их. Попросите администратора переименовать "
-"токен под инструментами Admin > API доступ."
+"Этот токен называется %(name)s, как и один из участников HomeHub, поэтому"
+" его изменения выглядели бы как изменения этого человека. Попросите "
+"администратора переименовать токен в разделе «Инструменты администратора»"
+" > «Доступ к API»."
 
 #: app/api/core.py
 msgid "Say which family member this is for with \"by\"."
-msgstr "Скажите, для какого члена семьи это \"по\"."
+msgstr "Укажите в параметре «by», для кого из членов семьи это."
 
 #: app/api/core.py
 msgid "This token is not allowed to delete."
-msgstr "Этот токен не разрешается удалять."
+msgstr "Этому токену не разрешено удалять."
 
 #: app/api/core.py
 msgid ""
 "This token may only move reminders to the trash: it was made when Allow "
-"deleting covered nothing else. Create a new token to delete in other tools."
+"deleting covered nothing else. Create a new token to delete in other "
+"tools."
 msgstr ""
-"Этот токен может только перемещать напоминания в мусор: он был сделан, когда"
-" Разрешение на удаление не охватывало ничего другого. Создайте новый токен "
-"для удаления в других инструментах."
+"Этот токен может только перемещать напоминания в корзину: он был создан, "
+"когда параметр «Разрешить удаление» не распространялся ни на что другое. "
+"Создайте новый токен, чтобы удалять в других инструментах."
 
 #: app/api/core.py
 #, python-format
@@ -121,15 +127,15 @@ msgstr "%(field)s %(problem)s."
 
 #: app/api/core.py
 msgid "The request body can be at most 64 KB."
-msgstr "Орган запроса может быть не более 64 КБ."
+msgstr "Тело запроса не может быть больше 64 КБ."
 
 #: app/api/core.py
 msgid "The request body must be JSON."
-msgstr "Органом запроса должен быть JSON."
+msgstr "Тело запроса должно быть в формате JSON."
 
 #: app/api/core.py
 msgid "The request body must be a JSON object."
-msgstr "Орган запроса должен быть объектом JSON."
+msgstr "Тело запроса должно быть JSON-объектом."
 
 #: app/api/expenses.py
 #, python-format
@@ -138,83 +144,82 @@ msgstr "количество %(num)s,"
 
 #: app/api/expenses.py
 msgid "Use either date or from and to, not both."
-msgstr "Используйте либо дату, либо от и до, а не оба."
+msgstr "Используйте либо date, либо from и to, но не всё вместе."
 
 #: app/api/expenses.py app/api/home.py
 msgid "Send both from and to."
-msgstr "Отправляйте как из, так и в."
+msgstr "Передайте оба параметра: from и to."
 
 #: app/api/expenses.py app/api/home.py
 msgid "to must be on or after from."
-msgstr "Он должен быть на или после."
+msgstr "Значение to не может быть раньше from."
 
 #: app/api/expenses.py app/api/home.py
 #, python-format
 msgid "The range can be at most %(num)s days."
-msgstr "Диапазон может составлять не более %(num)s дней."
+msgstr "Максимальный диапазон — %(num)s дн."
 
 #: app/api/expenses.py
 msgid "Only today and earlier days can be changed."
-msgstr "Измениться можно только сегодня и раньше."
+msgstr "Изменять можно только сегодняшний и более ранние дни."
 
 #: app/api/expenses.py
 msgid "That recurring expense was not found."
-msgstr "Эти повторяющиеся расходы не были найдены."
+msgstr "Повторяющийся расход не найден."
 
 #: app/api/expenses.py
 #, python-format
 msgid ""
-"%(title)s on %(date)s was deleted in HomeHub. Add it back on the expenses "
-"page first."
+"%(title)s on %(date)s was deleted in HomeHub. Add it back on the expenses"
+" page first."
 msgstr ""
-"%(title)s on %(date)s был удален в HomeHub. Сначала добавьте его на страницу"
-" расходов."
+"Запись «%(title)s» за %(date)s удалена в HomeHub. Сначала добавьте её "
+"заново на странице расходов."
 
 #: app/api/expenses.py app/blueprints/expenses.py
 msgid "That day is not part of this recurring rule."
-msgstr "Этот день не является частью этого повторяющегося правила."
+msgstr "Этот день не входит в данное правило повторения."
 
 #: app/api/expenses.py
 #, python-format
 msgid "%(name)s cannot change this entry."
-msgstr "%(name)s не может изменить эту запись."
+msgstr "%(name)s не может изменять эту запись."
 
 #: app/api/expenses.py app/blueprints/expenses.py
 msgid "Only recurring days can be skipped."
-msgstr "Можно пропустить только повторяющиеся дни."
+msgstr "Пропустить можно только повторяющиеся дни."
 
 #: app/api/expenses.py
 #, python-format
 msgid "%(title)s skipped on %(date)s."
-msgstr "%(title)s пропущено на %(date)s."
+msgstr "Пропущено: %(title)s, %(date)s."
 
 #: app/api/expenses.py
 #, python-format
 msgid "%(title)s restored on %(date)s."
-msgstr "%(title)s восстановлено на %(date)s."
+msgstr "Восстановлено: %(title)s, %(date)s."
 
 #: app/api/expenses.py
 msgid "This entry has no unit price, so its quantity cannot set the amount."
 msgstr ""
-"Эта запись не имеет единой цены, поэтому ее количество не может установить "
+"У этой записи нет цены за единицу, поэтому количество не может задавать "
 "сумму."
 
 #: app/api/expenses.py app/blueprints/expense_import.py
 #: app/blueprints/expenses.py
 msgid "Invalid amount."
-msgstr "Недействительная сумма."
+msgstr "Некорректная сумма."
 
 #: app/api/expenses.py
 #, python-format
-msgid ""
-"Unknown category: %(name)s. Use one set on the expenses page: %(keys)s."
+msgid "Unknown category: %(name)s. Use one set on the expenses page: %(keys)s."
 msgstr ""
-"Неизвестная категория: %(name)s. Используйте один набор на странице "
-"расходов: %(keys)s."
+"Неизвестная категория: %(name)s. Используйте одну из категорий, заданных "
+"на странице расходов: %(keys)s."
 
 #: app/api/expenses.py
 msgid "Say which family member paid with \"by\"."
-msgstr "Скажите, кто из членов семьи заплатил «по»."
+msgstr "Укажите в параметре «by», кто из членов семьи заплатил."
 
 #: app/api/expenses.py app/api/household.py
 #, python-format
@@ -223,52 +228,53 @@ msgstr "%(field)s не может быть пустым."
 
 #: app/api/expenses.py
 msgid "Send either amount, or unit_price and quantity."
-msgstr "Отправьте либо сумму, либо унцию цена и количество."
+msgstr "Передайте либо amount, либо unit_price и quantity."
 
 #: app/api/expenses.py
 msgid "That expense was not found."
-msgstr "Эти расходы не были найдены."
+msgstr "Расход не найден."
 
 #: app/api/expenses.py
 msgid ""
 "This is a day of a recurring expense. Skip it instead, or delete it in "
 "HomeHub."
-msgstr "Это день постоянных расходов. Пропустите его или удалите в HomeHub."
+msgstr ""
+"Это день повторяющегося расхода. Лучше пропустите его или удалите в "
+"HomeHub."
 
 #: app/api/expenses.py app/api/home.py app/api/household.py
 #, python-format
 msgid ""
-"%(title)s moved to the trash. It can be restored from the Trash page for 7 "
-"days."
+"%(title)s moved to the trash. It can be restored from the Trash page for "
+"7 days."
 msgstr ""
-"%(title)s перемещается в мусорное ведро. Его можно восстановить со страницы "
-"Трэша на 7 дней."
+"Перемещено в корзину: %(title)s. Восстановить можно на странице «Корзина»"
+" в течение 7 дней."
 
 #: app/api/home.py
 msgid "This needs a token that can act as family members."
-msgstr ""
-"Для этого нужен токен, который может выступать в качестве членов семьи."
+msgstr "Для этого нужен токен, который может действовать от имени членов семьи."
 
 #: app/api/home.py static/js/pages/home/presence.js templates/index.html
 msgid "Home"
-msgstr "Домой"
+msgstr "Дома"
 
 #: app/api/home.py static/js/pages/home/presence.js templates/index.html
 msgid "Away"
-msgstr "Прочь"
+msgstr "Отсутствует"
 
 #: app/api/home.py static/js/pages/home/presence.js templates/index.html
 msgid "Out"
-msgstr "Выйти"
+msgstr "Вне дома"
 
 #: app/api/home.py static/js/pages/home/presence.js templates/index.html
 msgid "Traveling"
-msgstr "путешествовать"
+msgstr "В поездке"
 
 #: app/api/home.py
 #, python-format
 msgid "%(name)s is home."
-msgstr "%(name)s – домашний."
+msgstr "%(name)s дома."
 
 #: app/api/home.py
 #, python-format
@@ -283,64 +289,64 @@ msgstr "Статус %(name)s: %(text)s"
 #: app/api/home.py
 #, python-format
 msgid "Status for %(name)s cleared."
-msgstr "Статус %(name)s очищен."
+msgstr "Статус %(name)s удалён."
 
 #: app/api/home.py
 msgid "Use either scope or from and to, not both."
-msgstr "Используйте либо область, либо от и до, а не оба."
+msgstr "Используйте либо scope, либо from и to, но не всё вместе."
 
 #: app/api/home.py app/blueprints/dashboard.py
 msgid "Title required"
-msgstr "Название требуется"
+msgstr "Нужно указать название"
 
 #: app/api/home.py
 #, python-format
 msgid "Unknown category: %(name)s. Use a key from config.yml: %(keys)s."
-msgstr ""
-"Неизвестная категория: %(name)s. Используйте ключ от config.yml: %(keys)s."
+msgstr "Неизвестная категория: %(name)s. Используйте ключ из config.yml: %(keys)s."
 
 #: app/api/home.py
 #, python-format
 msgid "Reminder added: %(title)s, %(when)s."
-msgstr "Напоминание добавляет: %(title)s, %(when)s."
+msgstr "Напоминание добавлено: %(title)s, %(when)s."
 
 #: app/api/home.py
 msgid ""
-"This is a date of a recurring reminder. Recurring reminders are changed in "
-"HomeHub."
+"This is a date of a recurring reminder. Recurring reminders are changed "
+"in HomeHub."
 msgstr ""
-"И это – напоминание о том, что Повторяющиеся напоминания меняются в HomeHub."
+"Это дата повторяющегося напоминания. Повторяющиеся напоминания изменяются"
+" в HomeHub."
 
 #: app/api/home.py
 msgid "That reminder was not found."
-msgstr "Это напоминание не было найдено."
+msgstr "Напоминание не найдено."
 
 #: app/api/home.py
 #, python-format
 msgid "%(name)s cannot change this reminder."
-msgstr "%(name)s не может изменить это напоминание."
+msgstr "%(name)s не может изменять это напоминание."
 
 #: app/api/home.py
 #, python-format
 msgid "%(title)s is done."
-msgstr "%(title)s выполнено."
+msgstr "Выполнено: %(title)s."
 
 #: app/api/home.py
 #, python-format
 msgid "%(title)s is not done."
-msgstr "%(title)s не выполняется."
+msgstr "Не выполнено: %(title)s."
 
 #: app/api/home.py
 msgid "Send at least one field to change."
-msgstr "Отправить хотя бы одно поле для изменения."
+msgstr "Передайте хотя бы одно поле для изменения."
 
 #: app/api/home.py
 msgid ""
 "This reminder belongs to a recurring reminder. Recurring reminders are "
 "changed in HomeHub."
 msgstr ""
-"Это напоминание является напоминанием. Повторяющиеся напоминания меняются в "
-"HomeHub."
+"Это напоминание относится к повторяющемуся. Повторяющиеся напоминания "
+"изменяются в HomeHub."
 
 #: app/api/home.py
 #, python-format
@@ -354,12 +360,12 @@ msgstr "Добавлено в список покупок: %(item)s."
 
 #: app/api/household.py
 msgid "That item was not found."
-msgstr "Этот предмет не был найден."
+msgstr "Позиция не найдена."
 
 #: app/api/household.py
 #, python-format
 msgid "%(item)s ticked off."
-msgstr "%(item)s тикают."
+msgstr "Отмечено: %(item)s."
 
 #: app/api/household.py
 #, python-format
@@ -369,25 +375,25 @@ msgstr "%(item)s снова в списке покупок."
 #: app/api/household.py
 #, python-format
 msgid "Chore added: %(chore)s, due %(date)s."
-msgstr "Chore добавляет: %(chore)s, due %(date)s."
+msgstr "Дело добавлено: %(chore)s, срок: %(date)s."
 
 #: app/api/household.py
 #, python-format
 msgid "Chore added: %(chore)s."
-msgstr "Добавлено: %(chore)s."
+msgstr "Дело добавлено: %(chore)s."
 
 #: app/api/household.py
 msgid "That chore was not found."
-msgstr "Эта рутина не была найдена."
+msgstr "Дело не найдено."
 
 #: app/api/household.py
 #, python-format
 msgid ""
-"This is an old copy of the recurring chore %(chore)s. Use chore %(id)s, the "
-"current one."
+"This is an old copy of the recurring chore %(chore)s. Use chore %(id)s, "
+"the current one."
 msgstr ""
-"Это старая копия повторяющихся хоровых %(chore)s. Используйте chore %(id)s, "
-"текущий."
+"Это устаревшая копия повторяющегося дела %(chore)s. Используйте дело "
+"%(id)s — актуальное."
 
 #: app/api/household.py
 #, python-format
@@ -402,43 +408,43 @@ msgstr "%(chore)s уже выполнено."
 #: app/api/household.py app/blueprints/chores.py
 #, python-format
 msgid "%(chore)s done. That was its last date."
-msgstr "%(chore)s. Это было его последнее свидание."
+msgstr "%(chore)s выполнено. Это была последняя дата."
 
 #: app/api/household.py app/blueprints/chores.py
 #, python-format
 msgid "%(chore)s done. Next due on %(date)s."
-msgstr "%(chore)s. Следующий взнос на %(date)s."
+msgstr "%(chore)s выполнено. Следующий срок: %(date)s."
 
 #: app/api/household.py app/blueprints/chores.py
 msgid "This recurring chore has ended."
-msgstr "Эта повторяющаяся работа закончилась."
+msgstr "Это повторяющееся дело завершено."
 
 #: app/api/household.py app/blueprints/chores.py
 #, python-format
 msgid "%(chore)s is open again. Due on %(date)s."
-msgstr "%(chore)s снова открыт. Срок действия %(date)s."
+msgstr "%(chore)s снова открыто. Срок: %(date)s."
 
 #: app/api/household.py
 #, python-format
 msgid "%(chore)s is not done."
-msgstr "%(chore)s не выполняется."
+msgstr "%(chore)s не выполнено."
 
 #: app/api/household.py
 #, python-format
 msgid "%(chore)s done."
-msgstr "%(chore)s."
+msgstr "%(chore)s выполнено."
 
 #: app/api/household.py app/blueprints/notes.py
 msgid "Note added."
-msgstr "Записка добавлена."
+msgstr "Заметка добавлена."
 
 #: app/api/household.py app/blueprints/recipes.py
 msgid "Invalid link URL."
-msgstr "Недействительный URL ссылки."
+msgstr "Некорректный URL ссылки."
 
 #: app/api/household.py app/blueprints/recipes.py static/js/pages/recipes.js
 msgid "Please add ingredients or instructions (or both)."
-msgstr "Пожалуйста, добавьте ингредиенты или инструкции (или оба)."
+msgstr "Добавьте ингредиенты или инструкции (или то и другое)."
 
 #: app/api/household.py
 #, python-format
@@ -448,77 +454,77 @@ msgstr "Рецепт добавлен: %(title)s."
 #: app/api/household.py
 #, python-format
 msgid "Added %(name)s, expires %(date)s."
-msgstr "Добавлено %(name)s, истекает %(date)s."
+msgstr "Добавлено: %(name)s, срок годности до %(date)s."
 
 #: app/api/household.py
 #, python-format
 msgid "%(name)s cannot change this item."
-msgstr "%(name)s не может изменить этот пункт."
+msgstr "%(name)s не может изменять эту позицию."
 
 #: app/api/household.py
 #, python-format
 msgid "Shopping item updated: %(item)s%(tags)s."
-msgstr "Обновленный товар: %(item)s%(tags)s."
+msgstr "Позиция обновлена: %(item)s%(tags)s."
 
 #: app/api/household.py
 msgid ""
 "This chore belongs to a recurring chore. Recurring chores are changed in "
 "HomeHub."
 msgstr ""
-"Эта работа принадлежит к повторяющейся работе. В HomeHub постоянно меняют "
-"работу."
+"Это дело относится к повторяющемуся. Повторяющиеся дела изменяются в "
+"HomeHub."
 
 #: app/api/household.py
 #, python-format
 msgid "%(name)s cannot change this chore."
-msgstr "%(name)s не может изменить эту работу."
+msgstr "%(name)s не может изменять это дело."
 
 #: app/api/household.py
 #, python-format
 msgid ", due %(date)s"
-msgstr ", due %(date)s"
+msgstr ", срок: %(date)s"
 
 #: app/api/household.py
 #, python-format
 msgid "Chore updated: %(chore)s%(due)s."
-msgstr "Обновлено: %(chore)s%(due)s."
+msgstr "Дело обновлено: %(chore)s%(due)s."
 
 #: app/api/household.py
 msgid "That recipe was not found."
-msgstr "Этот рецепт не найден."
+msgstr "Рецепт не найден."
 
 #: app/api/household.py
 #, python-format
 msgid "%(name)s cannot change this recipe."
-msgstr "%(name)s не может изменить этот рецепт."
+msgstr "%(name)s не может изменять этот рецепт."
 
 #: app/api/household.py
 #, python-format
 msgid "Recipe updated: %(title)s."
-msgstr "Рецепт обновлен: %(title)s."
+msgstr "Рецепт обновлён: %(title)s."
 
 #: app/api/household.py
 msgid "That note was not found."
-msgstr "Эта записка не была найдена."
+msgstr "Заметка не найдена."
 
 #: app/api/household.py
 #, python-format
 msgid "%(name)s cannot change this note."
-msgstr "%(name)s не может изменить это примечание."
+msgstr "%(name)s не может изменять эту заметку."
 
 #: app/api/mcp.py
 msgid "The MCP endpoint only accepts POST."
-msgstr "Конечная точка MCP принимает только POST."
+msgstr "Конечная точка MCP принимает только POST-запросы."
 
 #: app/api/routes.py
 #, python-format
 msgid "%(field)s was given more than once."
-msgstr "%(field)s выдается более одного раза."
+msgstr "Поле %(field)s указано более одного раза."
 
 #: app/api/routes.py
 #, python-format
 msgid "%(field)s is not a known field here."
-msgstr "%(field)s не является известным полем."
+msgstr "Неизвестное поле: %(field)s."
 
 #: app/api/tokens.py
 msgid "Not available for this tool"
@@ -526,16 +532,17 @@ msgstr "Недоступно для этого инструмента"
 
 #: app/api/tokens.py
 msgid "Who is home"
-msgstr "кто дома"
+msgstr "Кто дома"
 
 #: app/api/tokens.py
 msgid "Everyone's Home or Away"
-msgstr "Все дома или вдали"
+msgstr "Статус каждого: «Дома» или «Отсутствует»"
 
 #: app/api/tokens.py
 msgid "Set a person Home or Away (needs Act as family members)"
 msgstr ""
-"Установите человека дома или вдали (потребности действуют как члены семьи)"
+"Установить человеку статус «Дома» или «Отсутствует» (требуется "
+"«Действовать от имени членов семьи»)"
 
 #: app/api/tokens.py
 msgid "Personal status"
@@ -548,8 +555,8 @@ msgstr "Текст статуса каждого"
 #: app/api/tokens.py
 msgid "Set or clear a person's status (needs Act as family members)"
 msgstr ""
-"Установить или очистить статус человека (потребности действовать как члены "
-"семьи)"
+"Установить или очистить статус человека (требуется «Действовать от имени "
+"членов семьи»)"
 
 #: app/api/tokens.py
 msgid "Notice board"
@@ -557,12 +564,11 @@ msgstr "Доска объявлений"
 
 #: app/api/tokens.py
 msgid "Read only. Only the admin can change the notice in HomeHub."
-msgstr ""
-"Читай только. Только администратор может изменить уведомление в HomeHub."
+msgstr "Только чтение. Изменять объявление в HomeHub может только администратор."
 
 #: app/api/tokens.py
 msgid "Not available: only the admin can change the notice"
-msgstr "Недоступно: только администратор может изменить уведомление"
+msgstr "Недоступно: объявление может изменять только администратор"
 
 #: app/api/tokens.py templates/index.html
 msgid "Weather"
@@ -573,16 +579,16 @@ msgid ""
 "Current weather, the next 24 hours and 7 days, for the place set in "
 "config.yml"
 msgstr ""
-"Текущая погода, следующие 24 часа и 7 дней, для места, установленного в "
-"config.yml"
+"Текущая погода, прогноз на ближайшие 24 часа и 7 дней для места, "
+"указанного в config.yml"
 
 #: app/api/tokens.py
 msgid "Not available: weather can only be read"
-msgstr "Недоступно: погода может быть только прочитана"
+msgstr "Недоступно: погоду можно только читать"
 
 #: app/api/tokens.py
 msgid "Weather is switched off in config.yml."
-msgstr "Погода отключена на config.yml."
+msgstr "Погода отключена в config.yml."
 
 #: app/api/tokens.py templates/index.html
 msgid "Reminders"
@@ -590,13 +596,13 @@ msgstr "Напоминания"
 
 #: app/api/tokens.py
 msgid "Reminders for a day, a week or a range"
-msgstr "Напоминания на день, неделю или диапазон"
+msgstr "Напоминания на день, неделю или период"
 
 #: app/api/tokens.py
 msgid "Add and edit reminders, mark them done or not done"
 msgstr ""
-"Добавлять и редактировать напоминания, отмечать их сделанными или не "
-"сделанными"
+"Добавлять и изменять напоминания, отмечать их выполненными или "
+"невыполненными"
 
 #: app/api/tokens.py
 msgid "Shopping list"
@@ -604,25 +610,23 @@ msgstr "Список покупок"
 
 #: app/api/tokens.py
 msgid "Items with their tags"
-msgstr "Элементы с их тегами"
+msgstr "Позиции с тегами"
 
 #: app/api/tokens.py
 msgid "Add, edit and tick items"
-msgstr "Добавлять, редактировать и тикать элементы"
+msgstr "Добавлять, изменять и отмечать позиции"
 
 #: app/api/tokens.py templates/index.html
 msgid "Chores"
-msgstr "хоры"
+msgstr "Домашние дела"
 
 #: app/api/tokens.py
 msgid "Chores with due dates and tags"
-msgstr "Сроки и сроки сдачи"
+msgstr "Дела со сроками и тегами"
 
 #: app/api/tokens.py
 msgid "Add and edit chores, mark them done or not done"
-msgstr ""
-"Добавлять и редактировать работы, отмечать их выполненными или не "
-"выполненными"
+msgstr "Добавлять и изменять дела, отмечать их выполненными или невыполненными"
 
 #: app/api/tokens.py
 msgid "Notes"
@@ -630,11 +634,11 @@ msgstr "Заметки"
 
 #: app/api/tokens.py
 msgid "Shared notes"
-msgstr "Общие примечания"
+msgstr "Общие заметки"
 
 #: app/api/tokens.py
 msgid "Add a note"
-msgstr "Добавить записку"
+msgstr "Добавить заметку"
 
 #: app/api/tokens.py
 msgid "Recipes"
@@ -642,23 +646,23 @@ msgstr "Рецепты"
 
 #: app/api/tokens.py
 msgid "Recipes with their tags"
-msgstr "Рецепты с их тегами"
+msgstr "Рецепты с тегами"
 
 #: app/api/tokens.py
 msgid "Add and edit recipes"
-msgstr "Добавлять и редактировать рецепты"
+msgstr "Добавлять и изменять рецепты"
 
 #: app/api/tokens.py
 msgid "Expiry tracker"
-msgstr "Трекер Expiry"
+msgstr "Сроки годности"
 
 #: app/api/tokens.py
 msgid "Items with expiry dates"
-msgstr "Пункты с датами истечения"
+msgstr "Позиции со сроками годности"
 
 #: app/api/tokens.py templates/shopping.html
 msgid "Add an item"
-msgstr "Добавить элемент"
+msgstr "Добавить позицию"
 
 #: app/api/tokens.py
 msgid "Expenses"
@@ -666,44 +670,44 @@ msgstr "Расходы"
 
 #: app/api/tokens.py
 msgid "Recurring expenses and entries"
-msgstr "Повторяющиеся расходы и поступления"
+msgstr "Повторяющиеся расходы и записи"
 
 #: app/api/tokens.py
 msgid "Skip or restore a recurring day, change its quantity, add an expense"
 msgstr ""
-"Пропустить или восстановить повторяющийся день, изменить его количество, "
-"добавить расход"
+"Пропускать или восстанавливать день повторяющегося расхода, менять его "
+"количество, добавлять расход"
 
 #: app/api/tokens.py static/js/pages/api_access.js
 msgid "Give the token a name."
-msgstr "Дай жетону имя."
+msgstr "Укажите имя токена."
 
 #: app/api/tokens.py
 #, python-format
 msgid "The name can be at most %(num)s characters."
-msgstr "Имя может быть не более %(num)s символов."
+msgstr "Имя не может быть длиннее %(num)s симв."
 
 #: app/api/tokens.py
 msgid "The name cannot be the admin name."
-msgstr "Имя не может быть именем администратора."
+msgstr "Имя не может совпадать с именем администратора."
 
 #: app/api/tokens.py
 msgid "The name cannot be the name of a family member."
-msgstr "Имя не может быть именем члена семьи."
+msgstr "Имя не может совпадать с именем члена семьи."
 
 #: app/api/tokens.py
 #, python-format
 msgid ""
-"A revoked token is already called %(name)s. Regenerate it to use it again, "
-"or pick another name."
+"A revoked token is already called %(name)s. Regenerate it to use it "
+"again, or pick another name."
 msgstr ""
-"Отозванный токен уже называется %(name)s. Восстановите его, чтобы "
-"использовать его снова, или выберите другое имя."
+"Отозванный токен с именем %(name)s уже существует. Перегенерируйте его, "
+"чтобы использовать снова, или выберите другое имя."
 
 #: app/api/tokens.py
 #, python-format
 msgid "A token called %(name)s already exists."
-msgstr "Токен под названием %(name)s уже существует."
+msgstr "Токен с именем %(name)s уже существует."
 
 #: app/api/tokens.py
 #, python-format
@@ -713,55 +717,54 @@ msgstr "Неизвестный инструмент: %(name)s."
 #: app/api/tokens.py
 #, python-format
 msgid "%(tool)s cannot be given the level %(level)s."
-msgstr "%(tool)s не может быть присвоен уровень %(level)s."
+msgstr "Для раздела %(tool)s нельзя задать уровень %(level)s."
 
 #: app/api/tokens.py
 #, python-format
 msgid "%(tool)s with Read & write needs Act as family members."
-msgstr "%(tool)s с потребностями чтения и письма действуют как члены семьи."
+msgstr ""
+"Раздел %(tool)s с уровнем «Чтение и запись» требует «Действовать от имени"
+" членов семьи»."
 
 #: app/api/tokens.py
 msgid "Revoke the token before deleting it."
-msgstr "Отмените токен перед его удалением."
+msgstr "Сначала отзовите токен, а затем удалите его."
 
 #: app/api/weather.py
 msgid ""
-"Weather has no latitude and longitude in config.yml, so only a browser can "
-"look it up for its own location."
+"Weather has no latitude and longitude in config.yml, so only a browser "
+"can look it up for its own location."
 msgstr ""
-"Погода не имеет широты и долготы в config.yml, поэтому только браузер может "
-"найти его для своего местоположения."
+"В config.yml не заданы широта и долгота для погоды, поэтому определить "
+"погоду по своему местоположению может только браузер."
 
 #: app/api/weather.py
 msgid "The weather service could not be reached. Try again in a few minutes."
 msgstr ""
-"До метеослужбы добраться не удалось. Попробуйте еще раз через несколько "
+"Не удалось связаться с метеослужбой. Повторите попытку через несколько "
 "минут."
 
 #: app/api/weather.py
 #, python-format
 msgid "%(description)s, %(temp)s%(unit)s (feels like %(feels)s%(unit)s)."
-msgstr ""
-"%(description)s, %(temp)s %(unit)s (чувствует себя как %(feels)s %(unit)s."
+msgstr "%(description)s, %(temp)s%(unit)s (ощущается как %(feels)s%(unit)s)."
 
 #: app/api/weather.py
 #, python-format
 msgid "Today %(low)s to %(high)s%(unit)s, %(chance)s%% chance of rain."
-msgstr ""
-"Сегодня вероятность дождя составляет от %(low)s до %(high)s %(unit)s, "
-"%(chance)s %."
+msgstr "Сегодня от %(low)s до %(high)s%(unit)s, вероятность дождя — %(chance)s%%."
 
 #: app/blueprints/__init__.py
 msgid "Offline"
-msgstr "Оффлайн"
+msgstr "Офлайн"
 
 #: app/blueprints/__init__.py
 msgid "You are offline"
-msgstr "Вы оффлайн"
+msgstr "Вы офлайн"
 
 #: app/blueprints/__init__.py
 msgid "This page is not available offline."
-msgstr "Эта страница не доступна в автономном режиме."
+msgstr "Эта страница недоступна офлайн."
 
 #: app/blueprints/api_admin.py
 msgid "Only admin can manage API tokens."
@@ -769,19 +772,19 @@ msgstr "Только администратор может управлять т
 
 #: app/blueprints/api_admin.py templates/api_access.html
 msgid "Read & write"
-msgstr "Читать и писать"
+msgstr "Чтение и запись"
 
 #: app/blueprints/api_admin.py templates/api_access.html
 msgid "Read"
-msgstr "Читать"
+msgstr "Чтение"
 
 #: app/blueprints/api_admin.py
 msgid "Give the token access to at least one tool."
-msgstr "Дайте токену доступ по крайней мере к одному инструменту."
+msgstr "Предоставьте токену доступ хотя бы к одному инструменту."
 
 #: app/blueprints/api_admin.py
 msgid "That token was not found."
-msgstr "Этот токен не был найден."
+msgstr "Токен не найден."
 
 #: app/blueprints/api_admin.py
 #, python-format
@@ -791,69 +794,65 @@ msgstr "Токен %(old)s переименован в %(new)s. Сам токе�
 #: app/blueprints/api_admin.py
 #, python-format
 msgid "Token %(name)s deleted."
-msgstr "Токен %(name)s удален."
+msgstr "Токен %(name)s удалён."
 
 #: app/blueprints/api_admin.py
 #, python-format
-msgid ""
-"Token %(name)s revoked. Anything that used it can no longer reach HomeHub."
+msgid "Token %(name)s revoked. Anything that used it can no longer reach HomeHub."
 msgstr ""
-"Токен %(name)s отозван. Все, что использовалось, больше не может достичь "
-"HomeHub."
+"Токен %(name)s отозван. Всё, что его использовало, больше не сможет "
+"подключаться к HomeHub."
 
 #: app/blueprints/auth.py
 msgid "This request came from another website and was blocked."
-msgstr "Этот запрос поступил с другого сайта и был заблокирован."
+msgstr "Запрос пришёл с другого сайта и был заблокирован."
 
 #: app/blueprints/auth.py
 msgid "Logged in successfully."
-msgstr "Успешно вошли."
+msgstr "Вход выполнен."
 
 #: app/blueprints/auth.py
 msgid "Invalid password"
-msgstr "Недействительный пароль"
+msgstr "Неверный пароль"
 
 #: app/blueprints/auth.py app/blueprints/backups.py
 #: templates/backup_restore.html
 #, python-format
 msgid "Too many attempts. Try again in %(num)s second."
 msgid_plural "Too many attempts. Try again in %(num)s seconds."
-msgstr[0] "Слишком много попыток Попробуйте еще раз в %(num)s секунды."
-msgstr[1] "Слишком много попыток Попробуйте еще раз в %(num)s секунды."
-msgstr[2] "Слишком много попыток Попробуйте еще раз в %(num)s секунды."
+msgstr[0] "Слишком много попыток. Повторите через %(num)s секунду."
+msgstr[1] "Слишком много попыток. Повторите через %(num)s секунды."
+msgstr[2] "Слишком много попыток. Повторите через %(num)s секунд."
 
 #: app/blueprints/auth.py app/blueprints/backups.py
 msgid "Incorrect admin password"
-msgstr "Неправильный пароль администратора"
+msgstr "Неверный пароль администратора"
 
 #: app/blueprints/auth.py
 msgid "Logged out."
-msgstr "Вылезла."
+msgstr "Вы вышли из системы."
 
 #: app/blueprints/backups.py
 msgid "There is no database to back up yet."
-msgstr "Базы данных для резервного копирования пока нет."
+msgstr "Резервировать пока нечего: базы данных ещё нет."
 
 #: app/blueprints/backups.py
 msgid "Not enough free disk space for this backup."
-msgstr ""
-"Недостаточно свободного дискового пространства для этого резервного "
-"копирования."
+msgstr "Недостаточно места на диске для этой резервной копии."
 
 #: app/blueprints/backups.py
 msgid "A backup or restore is already running. Wait for it to finish."
 msgstr ""
-"Резервное копирование или восстановление уже запущено. Подожди, пока все "
-"закончится."
+"Резервное копирование или восстановление уже выполняется. Дождитесь "
+"завершения."
 
 #: app/blueprints/backups.py
 msgid "That file is not a zip file."
-msgstr "Этот файл не является ZIP-файлом."
+msgstr "Этот файл не является ZIP-архивом."
 
 #: app/blueprints/backups.py
 msgid "This backup contains unsafe file paths and was rejected."
-msgstr ""
-"Эта резервная копия содержит небезопасные пути файлов и была отклонена."
+msgstr "Эта резервная копия содержит небезопасные пути к файлам и была отклонена."
 
 #: app/blueprints/backups.py
 msgid "Choose at least one part to restore."
@@ -861,7 +860,7 @@ msgstr "Выберите хотя бы одну часть для восстан
 
 #: app/blueprints/backups.py
 msgid "This is not a valid HomeHub backup, or it is damaged."
-msgstr "Это не действительная резервная копия HomeHub, или она повреждена."
+msgstr "Это не резервная копия HomeHub или она повреждена."
 
 #: app/blueprints/backups.py
 msgid "Database & settings"
@@ -869,15 +868,15 @@ msgstr "База данных и настройки"
 
 #: app/blueprints/backups.py
 msgid "Shared Cloud uploads"
-msgstr "Shared Cloud скачать"
+msgstr "Загрузки Shared Cloud"
 
 #: app/blueprints/backups.py
 msgid "PDFs"
-msgstr "PDF"
+msgstr "PDF-файлы"
 
 #: app/blueprints/backups.py
 msgid "Downloaded media"
-msgstr "Загруженные медиа"
+msgstr "Скачанные медиафайлы"
 
 #: app/blueprints/backups.py
 msgid "config.yml"
@@ -887,12 +886,12 @@ msgstr "config.yml"
 #, python-format
 msgid ""
 "Backups need an admin password. Set one on the server with %(command)s. "
-"Until then, use flask backup and flask restore on the server. See the README"
-" for details: %(url)s"
+"Until then, use flask backup and flask restore on the server. See the "
+"README for details: %(url)s"
 msgstr ""
-"Резервным копиям нужен пароль администратора. Установите один на сервере с "
-"%(command)s. До тех пор используйте резервную копию колбы и восстановление "
-"колбы на сервере. Читайте также: %(url)s"
+"Для резервного копирования нужен пароль администратора. Задайте его на "
+"сервере с помощью %(command)s. Пока он не задан, используйте команды "
+"flask backup и flask restore на сервере. Подробности в README: %(url)s"
 
 #: app/blueprints/backups.py
 msgid "Only admin can manage backups."
@@ -901,30 +900,30 @@ msgstr "Только администратор может управлять р
 #: app/blueprints/backups.py
 #, python-format
 msgid "Backup %(name)s is ready."
-msgstr "Резервное копирование %(name)s готово."
+msgstr "Резервная копия %(name)s готова."
 
 #: app/blueprints/backups.py
 msgid "Restore complete. Restart HomeHub now so it uses the restored data."
 msgstr ""
-"Восстановление завершено. Перезагрузите HomeHub, чтобы использовать "
+"Восстановление завершено. Перезапустите HomeHub, чтобы он использовал "
 "восстановленные данные."
 
 #: app/blueprints/backups.py
 msgid "The config.yml from the backup could not be read."
-msgstr "Config.yml из резервной копии читать не удалось."
+msgstr "Не удалось прочитать config.yml из резервной копии."
 
 #: app/blueprints/backups.py
 msgid "That backup was not found."
-msgstr "Эта резервная копия не была найдена."
+msgstr "Резервная копия не найдена."
 
 #: app/blueprints/backups.py
 #, python-format
 msgid "Backup %(name)s deleted."
-msgstr "Резервное копирование %(name)s удалено."
+msgstr "Резервная копия %(name)s удалена."
 
 #: app/blueprints/backups.py
 msgid "Could not delete that backup."
-msgstr "Не удалось удалить эту резервную копию."
+msgstr "Не удалось удалить резервную копию."
 
 #: app/blueprints/backups.py app/blueprints/expense_import.py
 #: app/blueprints/uploads.py
@@ -937,132 +936,131 @@ msgstr "Не удалось сохранить загруженную резер
 
 #: app/blueprints/backups.py
 msgid "Restore cancelled. The uploaded file was removed from the server."
-msgstr "Восстановление отменено. Загруженный файл был удален с сервера."
+msgstr "Восстановление отменено. Загруженный файл удалён с сервера."
 
 #: app/blueprints/chores.py
 msgid "Recurring chore end date cannot be before the start date."
-msgstr "Повторяющаяся дата окончания не может быть до даты начала."
+msgstr "Дата окончания повторяющегося дела не может быть раньше даты начала."
 
 #: app/blueprints/chores.py
 msgid ""
 "Recurring chore ends in the past. Choose a future end date to create an "
 "active chore."
 msgstr ""
-"Повторяющаяся работа заканчивается в прошлом. Выберите будущую дату "
-"окончания, чтобы создать активную работу."
+"Повторяющееся дело заканчивается в прошлом. Выберите дату окончания в "
+"будущем, чтобы создать активное дело."
 
 #: app/blueprints/chores.py
 msgid "Not allowed to update recurring rule."
-msgstr "Не допускается обновление повторяющихся правил."
+msgstr "Нет прав на изменение правила повторения."
 
 #: app/blueprints/chores.py
 msgid "Recurring chore updated."
-msgstr "Повторяющаяся работа обновлена."
+msgstr "Повторяющееся дело обновлено."
 
 #: app/blueprints/chores.py
 msgid "Recurring chore added."
-msgstr "Повторяющаяся работа добавлена."
+msgstr "Повторяющееся дело добавлено."
 
 #: app/blueprints/chores.py
 msgid "Not allowed to delete recurring rule."
-msgstr "Не разрешается удалять повторяющиеся правила."
+msgstr "Нет прав на удаление правила повторения."
 
 #: app/blueprints/chores.py
 #, python-format
 msgid ""
-"%(chore)s is now a one-off chore. Its recurring schedule went to the trash."
+"%(chore)s is now a one-off chore. Its recurring schedule went to the "
+"trash."
 msgstr ""
-"%(chore)s теперь является одноразовой работой. Его повторяющийся график "
-"пошел на мусор."
+"%(chore)s теперь одноразовое дело. Его расписание повторения перемещено в"
+" корзину."
 
 #: app/blueprints/chores.py
 #, python-format
 msgid "Recurring chore %(chore)s moved to the trash."
-msgstr "Повторяющиеся хоровые %(chore)s перемещаются в мусор."
+msgstr "Повторяющееся дело %(chore)s перемещено в корзину."
 
 #: app/blueprints/chores.py
 msgid "Not allowed to update chore."
-msgstr "Не допускается обновление хора."
+msgstr "Нет прав на изменение дела."
 
 #: app/blueprints/chores.py
 msgid "Chore updated."
-msgstr "Обновлено."
+msgstr "Дело обновлено."
 
 #: app/blueprints/chores.py
 msgid "Chore added."
-msgstr "Чор добавил."
+msgstr "Дело добавлено."
 
 #: app/blueprints/chores.py
 msgid "Not allowed to edit chore."
-msgstr "Не разрешается редактировать хореографию."
+msgstr "Нет прав на редактирование дела."
 
 #: app/blueprints/chores.py
 msgid "Only admin can update chore settings."
-msgstr "Только администратор может обновлять настройки работы."
+msgstr "Только администратор может изменять настройки дел."
 
 #: app/blueprints/chores.py
 msgid "Chore settings updated."
-msgstr "Обновлены настройки Chore."
+msgstr "Настройки дел обновлены."
 
 #: app/blueprints/chores.py
 #, python-format
 msgid "%(chore)s moved to the trash."
-msgstr "%(chore)s перемещаются в мусор."
+msgstr "Перемещено в корзину: %(chore)s."
 
 #: app/blueprints/chores.py
 msgid "Not allowed to delete chore."
-msgstr "Не разрешается удалять рутину."
+msgstr "Нет прав на удаление дела."
 
 #: app/blueprints/dashboard.py
 msgid "End date is required when end time is provided"
-msgstr "Дата окончания требуется, когда предоставляется время окончания"
+msgstr "Если указано время окончания, нужно указать и дату окончания."
 
 #: app/blueprints/dashboard.py
 msgid "Invalid start or end date/time"
-msgstr "Недействительная дата начала или окончания / время"
+msgstr "Некорректные дата или время начала либо окончания."
 
 #: app/blueprints/dashboard.py
 msgid "End date/time must be the same as or after start date/time"
-msgstr ""
-"Дата/время окончания должно совпадать с датой/временем начала или после "
-"него."
+msgstr "Дата и время окончания не могут быть раньше даты и времени начала."
 
 #: app/blueprints/dashboard.py
 msgid "Not allowed"
-msgstr "Не допускается"
+msgstr "Не разрешено"
 
 #: app/blueprints/dashboard.py
 msgid ""
-"This recurring reminder has already ended, and its past dates are kept as "
-"they were. Set a later end date to continue it."
+"This recurring reminder has already ended, and its past dates are kept as"
+" they were. Set a later end date to continue it."
 msgstr ""
-"Это повторяющееся напоминание уже закончилось, и его прошлые даты сохранены "
-"такими, какими они были. Установите более позднюю дату окончания, чтобы "
-"продолжить его."
+"Это повторяющееся напоминание уже закончилось, его прошлые даты сохранены"
+" без изменений. Укажите более позднюю дату окончания, чтобы продолжить "
+"его."
 
 #: app/blueprints/dashboard.py
 msgid ""
-"With these settings there are no dates left from today. Choose a later end "
-"date."
+"With these settings there are no dates left from today. Choose a later "
+"end date."
 msgstr ""
-"С этими настройками нет дат, оставшихся с сегодняшнего дня. Выберите более "
-"позднюю дату окончания."
+"При таких настройках не осталось дат, начиная с сегодняшнего дня. "
+"Выберите более позднюю дату окончания."
 
 #: app/blueprints/dashboard.py
 msgid "Invalid date"
-msgstr "Недействительная дата"
+msgstr "Некорректная дата"
 
 #: app/blueprints/dashboard.py
 msgid "No ids provided"
-msgstr "ИД не предоставляются"
+msgstr "Не переданы идентификаторы"
 
 #: app/blueprints/dashboard.py
 msgid "Date and title are required for reminders."
-msgstr "Дата и название обязательны для напоминания."
+msgstr "Для напоминаний нужны дата и название."
 
 #: app/blueprints/dashboard.py app/blueprints/expenses.py
 msgid "Invalid date."
-msgstr "Недействительная дата."
+msgstr "Некорректная дата."
 
 #: app/blueprints/dashboard.py
 msgid "Reminder added."
@@ -1072,39 +1070,39 @@ msgstr "Напоминание добавлено."
 #: app/blueprints/recipes.py
 #, python-format
 msgid "%(title)s moved to the trash."
-msgstr "%(title)s перемещается в мусорное ведро."
+msgstr "Перемещено в корзину: %(title)s."
 
 #: app/blueprints/dashboard.py
 msgid "Not allowed to delete this reminder."
-msgstr "Не разрешается удалять это напоминание."
+msgstr "Нет прав на удаление этого напоминания."
 
 #: app/blueprints/dashboard.py
 #, python-format
 msgid "Moved %(num)s reminder to trash."
 msgid_plural "Moved %(num)s reminders to trash."
-msgstr[0] "Напоминание перемещено в корзину: %(num)s."
-msgstr[1] "Перенесите напоминания %(num)s в мусор."
-msgstr[2] "Перенесите напоминания %(num)s в мусор."
+msgstr[0] "%(num)s напоминание перемещено в корзину."
+msgstr[1] "%(num)s напоминания перемещены в корзину."
+msgstr[2] "%(num)s напоминаний перемещено в корзину."
 
 #: app/blueprints/dashboard.py
 msgid "No reminders deleted (permission?)."
-msgstr "Никаких напоминаний (разрешений)."
+msgstr "Ни одно напоминание не удалено (возможно, нет прав)."
 
 #: app/blueprints/dashboard.py
 msgid "Only admin can update the notice."
-msgstr "Только администратор может обновить уведомление."
+msgstr "Только администратор может изменять объявление."
 
 #: app/blueprints/dashboard.py
 msgid "Notice updated."
-msgstr "Уведомление обновлено."
+msgstr "Объявление обновлено."
 
 #: app/blueprints/dashboard.py
 msgid "Invalid user for status."
-msgstr "Недействительный пользователь статуса."
+msgstr "Некорректный пользователь для статуса."
 
 #: app/blueprints/dashboard.py
 msgid "Invalid user"
-msgstr "Недействительный пользователь"
+msgstr "Некорректный пользователь"
 
 #: app/blueprints/dashboard.py
 msgid "Status cleared."
@@ -1112,11 +1110,11 @@ msgstr "Статус очищен."
 
 #: app/blueprints/dashboard.py
 msgid "No status to clear."
-msgstr "Никакого статуса."
+msgstr "Нет статуса для очистки."
 
 #: app/blueprints/dashboard.py
 msgid "Status updated."
-msgstr "Статус обновлен."
+msgstr "Статус обновлён."
 
 #: app/blueprints/dashboard.py
 msgid "Status cannot be empty."
@@ -1124,20 +1122,20 @@ msgstr "Статус не может быть пустым."
 
 #: app/blueprints/dashboard.py
 msgid "Status saved."
-msgstr "Статус сохранен."
+msgstr "Статус сохранён."
 
 #: app/blueprints/dashboard.py
 msgid "Invalid user for status removal."
-msgstr "Недействительный пользователь для удаления статуса."
+msgstr "Некорректный пользователь для удаления статуса."
 
 #: app/blueprints/dashboard.py
 msgid "Status removed."
-msgstr "Статус удален."
+msgstr "Статус удалён."
 
 #: app/blueprints/expense_import.py
 #, python-format
 msgid "Date not recognised: \"%(value)s\"."
-msgstr "Дата не признается: \"%(value)s\"."
+msgstr "Дата не распознана: «%(value)s»."
 
 #: app/blueprints/expense_import.py
 #, python-format
@@ -1147,7 +1145,7 @@ msgstr "Не число: «%(value)s»."
 #: app/blueprints/expense_import.py
 #, python-format
 msgid "The split weight is not a number: \"%(value)s\"."
-msgstr "Раздвоение веса не является числом: «%(value)s»."
+msgstr "Доля разделения не является числом: «%(value)s»."
 
 #: app/blueprints/expense_import.py
 msgid "The title is empty."
@@ -1155,105 +1153,106 @@ msgstr "Название пустое."
 
 #: app/blueprints/expense_import.py
 msgid "No amount (for example a credit or a balance line)."
-msgstr "Нет суммы (например, кредит или балансовая линия)."
+msgstr "Нет суммы (например, строка с зачислением или остатком)."
 
 #: app/blueprints/expense_import.py
 msgid "Choose who paid, below."
-msgstr "Выберите, кто заплатил, ниже."
+msgstr "Ниже выберите, кто заплатил."
 
 #: app/blueprints/expense_import.py
 msgid "A settlement needs exactly one person in the split column."
-msgstr "Поселение нуждается ровно в одном человеке в разделенной колонне."
+msgstr ""
+"Для взаиморасчёта в столбце разделения должен быть указан ровно один "
+"человек."
 
 #: app/blueprints/expense_import.py
-msgid ""
-"That file could not be read. Check that it is a CSV file and try again."
+msgid "That file could not be read. Check that it is a CSV file and try again."
 msgstr ""
-"Этот файл невозможно было прочитать. Проверьте, что это файл CSV, и "
-"попробуйте еще раз."
+"Не удалось прочитать файл. Убедитесь, что это CSV-файл, и повторите "
+"попытку."
 
 #: app/blueprints/expense_import.py
 #, python-format
 msgid "That file is larger than %(size)s MB. Split it into smaller files."
-msgstr ""
-"Этот файл больше, чем %(size)s MB. Разделите его на более мелкие файлы."
+msgstr "Файл больше %(size)s МБ. Разделите его на несколько файлов поменьше."
 
 #: app/blueprints/expense_import.py
 msgid "That file has no rows to import."
-msgstr "Этот файл не имеет строк для импорта."
+msgstr "В файле нет строк для импорта."
 
 #: app/blueprints/expense_import.py
 #, python-format
 msgid "That file has more than %(max)s rows. Split it into smaller files."
-msgstr ""
-"Этот файл имеет более %(max)s строк. Разделите его на более мелкие файлы."
+msgstr "В файле больше %(max)s строк. Разделите его на несколько файлов поменьше."
 
 #: app/blueprints/expense_import.py
 msgid "The import has expired. Upload the file again."
-msgstr "Импорт истек. Загрузите файл еще раз."
+msgstr "Срок действия импорта истёк. Загрузите файл снова."
 
 #: app/blueprints/expense_import.py
 msgid "Choose who you are in the user menu before importing."
-msgstr "Выберите, кто вы в меню пользователя перед импортом."
+msgstr "Перед импортом выберите в меню пользователя, кто вы."
 
 #: app/blueprints/expense_import.py
 msgid "No rows selected to import."
-msgstr "Нет строк, выбранных для импорта."
+msgstr "Не выбраны строки для импорта."
 
 #: app/blueprints/expense_import.py
 #, python-format
 msgid "%(num)s expense imported."
 msgid_plural "%(num)s expenses imported."
-msgstr[0] "%(num)s импортных расходов."
-msgstr[1] "%(num)s импортных расходов."
-msgstr[2] "%(num)s импортных расходов."
+msgstr[0] "%(num)s расход импортирован."
+msgstr[1] "%(num)s расхода импортированы."
+msgstr[2] "%(num)s расходов импортировано."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"%(title)s for %(date)s is already there again (added back, or billed by the "
-"rule it was split into), so this copy cannot be restored. Delete it for good"
-" instead."
+"%(title)s for %(date)s is already there again (added back, or billed by "
+"the rule it was split into), so this copy cannot be restored. Delete it "
+"for good instead."
 msgstr ""
-"%(title)s for %(date)s уже там (добавлено обратно, или выставлено по "
-"правилу, на которое оно было разделено), поэтому эта копия не может быть "
-"восстановлена. Вместо этого удалите его навсегда."
+"Запись «%(title)s» за %(date)s уже снова существует (её вернули или она "
+"создана правилом, на которое её разделили), поэтому эту копию "
+"восстановить нельзя. Удалите её окончательно."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"Its recurring rule %(title)s is in the trash too, and only %(name)s or the "
-"admin can restore it. Ask them to restore the rule first; then this day can "
-"be restored."
+"Its recurring rule %(title)s is in the trash too, and only %(name)s or "
+"the admin can restore it. Ask them to restore the rule first; then this "
+"day can be restored."
 msgstr ""
-"Его повторяющееся правило %(title)s также находится в мусоре, и только "
-"%(name)s или администратор может восстановить его. Попросите их сначала "
-"восстановить правило; тогда этот день можно восстановить."
+"Повторяющееся правило этой записи «%(title)s» тоже находится в корзине, и"
+" восстановить его могут только %(name)s или администратор. Попросите их "
+"сначала восстановить правило, после этого можно будет восстановить этот "
+"день."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"Its recurring rule %(title)s no longer exists, so it was restored as a one-"
-"off expense."
+"Its recurring rule %(title)s no longer exists, so it was restored as a "
+"one-off expense."
 msgstr ""
-"Его повторяющееся правило %(title)s больше не существует, поэтому он был "
-"восстановлен в качестве разового расхода."
+"Повторяющегося правила «%(title)s» этой записи больше нет, поэтому она "
+"восстановлена как разовый расход."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "Its recurring rule %(title)s was restored too."
-msgstr "Также было восстановлено правило %(title)s."
+msgstr "Повторяющееся правило «%(title)s» тоже восстановлено."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"%(title)s for %(date)s is no longer part of its recurring rule, which was "
-"changed after the day was deleted. Delete it for good, or add the day on the"
-" Expenses page if it is still needed."
+"%(title)s for %(date)s is no longer part of its recurring rule, which was"
+" changed after the day was deleted. Delete it for good, or add the day on"
+" the Expenses page if it is still needed."
 msgstr ""
-"%(title)s for %(date)s больше не является частью его повторяющегося правила,"
-" которое было изменено после удаления дня. Удалите его навсегда или добавьте"
-" день на странице Расходы, если это все еще необходимо."
+"Запись «%(title)s» за %(date)s больше не входит в своё повторяющееся "
+"правило, которое было изменено после удаления этого дня. Удалите её "
+"окончательно или добавьте этот день на странице «Расходы», если он всё "
+"ещё нужен."
 
 #: app/blueprints/expenses.py
 #, python-format
@@ -1261,12 +1260,12 @@ msgid ""
 "%(title)s for %(date)s was added back since it was deleted, so this copy "
 "cannot be restored. Delete it for good instead."
 msgstr ""
-"%(title)s for %(date)s был добавлен обратно, так как он был удален, поэтому "
-"эта копия не может быть восстановлена. Вместо этого удалите его навсегда."
+"Запись «%(title)s» за %(date)s была добавлена снова после удаления, "
+"поэтому эту копию восстановить нельзя. Удалите её окончательно."
 
 #: app/blueprints/expenses.py static/js/pages/expenses_recurring.js
 msgid "Unit price must be greater than zero."
-msgstr "Цена единицы должна быть больше нуля."
+msgstr "Цена за единицу должна быть больше нуля."
 
 #: app/blueprints/expenses.py static/js/pages/expenses.js
 #: static/js/pages/expenses_recurring.js
@@ -1280,32 +1279,32 @@ msgstr "Сумма должна быть больше нуля."
 #: app/blueprints/expenses.py
 #, python-format
 msgid "Invalid split value for %(name)s."
-msgstr "Недействительное значение разделения для %(name)s."
+msgstr "Некорректное значение разделения для %(name)s."
 
 #: app/blueprints/expenses.py
 msgid "Enter a split value for at least one person."
-msgstr "Введите раздельное значение по крайней мере для одного человека."
+msgstr "Введите значение разделения хотя бы для одного человека."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "Percentages add up to %(entered)s%%, not 100%%."
-msgstr "Проценты складываются в %(entered)s%%, а не 100%%."
+msgstr "Сумма процентов — %(entered)s%%, а не 100%%."
 
 #: app/blueprints/expenses.py
 msgid "Split amounts must add up to the expense amount."
-msgstr "Раздельные суммы должны складываться в сумму расходов."
+msgstr "Сумма долей должна равняться сумме расхода."
 
 #: app/blueprints/expenses.py
 msgid "Recurring expense added."
-msgstr "Повторяющиеся расходы добавлены."
+msgstr "Повторяющийся расход добавлен."
 
 #: app/blueprints/expenses.py
 msgid "Expense added."
-msgstr "Расходы добавлены."
+msgstr "Расход добавлен."
 
 #: app/blueprints/expenses.py
 msgid "No existing entries will change."
-msgstr "Никакие существующие записи не изменятся."
+msgstr "Существующие записи не изменятся."
 
 #: app/blueprints/expenses.py
 #, python-format
@@ -1313,92 +1312,87 @@ msgid ""
 "These changes apply from %(date)s. Entries before that date stay as they "
 "are."
 msgstr ""
-"Эти изменения относятся к %(date)s. Записи до этой даты остаются такими, "
-"какие они есть."
+"Эти изменения применяются начиная с %(date)s. Записи до этой даты "
+"остаются как есть."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "This will change %(num)s entry from %(date)s."
 msgid_plural "This will change %(num)s entries from %(date)s."
-msgstr[0] "Это изменит запись %(num)s из %(date)s."
-msgstr[1] "Это изменит %(num)s записей от %(date)s."
-msgstr[2] "Это изменит %(num)s записей от %(date)s."
+msgstr[0] "Будет изменена %(num)s запись, начиная с %(date)s."
+msgstr[1] "Будут изменены %(num)s записи, начиная с %(date)s."
+msgstr[2] "Будут изменены %(num)s записей, начиная с %(date)s."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(num)s entry will be removed."
 msgid_plural "%(num)s entries will be removed."
-msgstr[0] "Вход %(num)s будет удален."
-msgstr[1] "Записи %(num)s будут удалены."
-msgstr[2] "Записи %(num)s будут удалены."
+msgstr[0] "%(num)s запись будет удалена."
+msgstr[1] "%(num)s записи будут удалены."
+msgstr[2] "%(num)s записей будет удалено."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(num)s entry will be added."
 msgid_plural "%(num)s entries will be added."
-msgstr[0] "Добавляется %(num)s."
-msgstr[1] "Добавится %(num)s."
-msgstr[2] "Добавится %(num)s."
+msgstr[0] "%(num)s запись будет добавлена."
+msgstr[1] "%(num)s записи будут добавлены."
+msgstr[2] "%(num)s записей будет добавлено."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(num)s of them was edited by hand; that edit will be lost."
 msgid_plural "%(num)s of them were edited by hand; those edits will be lost."
-msgstr[0] ""
-"%(num)s из них было отредактировано вручную; это редактирование будет "
-"потеряно."
-msgstr[1] ""
-"%(num)s из них были отредактированы вручную; эти правки будут потеряны."
-msgstr[2] ""
-"%(num)s из них были отредактированы вручную; эти правки будут потеряны."
+msgstr[0] "%(num)s из них изменена вручную; это изменение будет потеряно."
+msgstr[1] "%(num)s из них изменены вручную; эти изменения будут потеряны."
+msgstr[2] "%(num)s из них изменено вручную; эти изменения будут потеряны."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"The current rule will end on %(end)s and a new rule will start on %(start)s."
-msgstr ""
-"Действующее правило заканчивается на %(end)s и новое правило начинается на "
+"The current rule will end on %(end)s and a new rule will start on "
 "%(start)s."
+msgstr "Текущее правило закончится %(end)s, а новое начнётся %(start)s."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to edit rule."
-msgstr "Не допускается редактирование правил."
+msgstr "Нет прав на изменение правила."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"Recurring rule fully rewritten. Updated %(num)s entry, removed %(deleted)s "
-"outside rule range."
+"Recurring rule fully rewritten. Updated %(num)s entry, removed "
+"%(deleted)s outside rule range."
 msgid_plural ""
-"Recurring rule fully rewritten. Updated %(num)s entries, removed %(deleted)s"
-" outside rule range."
+"Recurring rule fully rewritten. Updated %(num)s entries, removed "
+"%(deleted)s outside rule range."
 msgstr[0] ""
-"Повторяющееся правило полностью переписано. Обновленная запись %(num)s, "
-"удаленная %(deleted)s вне диапазона правил."
+"Повторяющееся правило полностью перезаписано. Обновлена %(num)s запись, "
+"удалено записей вне диапазона правила: %(deleted)s."
 msgstr[1] ""
-"Повторяющееся правило полностью переписано. Обновленные позиции %(num)s, "
-"удаленные %(deleted)s за пределами диапазона правил."
+"Повторяющееся правило полностью перезаписано. Обновлено %(num)s записи, "
+"удалено записей вне диапазона правила: %(deleted)s."
 msgstr[2] ""
-"Повторяющееся правило полностью переписано. Обновленные позиции %(num)s, "
-"удаленные %(deleted)s за пределами диапазона правил."
+"Повторяющееся правило полностью перезаписано. Обновлено %(num)s записей, "
+"удалено записей вне диапазона правила: %(deleted)s."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"Rule split from %(split_start)s. Old rule preserved; removed %(num)s future "
-"old-rule entry."
+"Rule split from %(split_start)s. Old rule preserved; removed %(num)s "
+"future old-rule entry."
 msgid_plural ""
-"Rule split from %(split_start)s. Old rule preserved; removed %(num)s future "
-"old-rule entries."
+"Rule split from %(split_start)s. Old rule preserved; removed %(num)s "
+"future old-rule entries."
 msgstr[0] ""
-"Правило разделено на %(split_start)s. Сохранилось старое правило; удалена "
-"будущая запись старого правила %(num)s."
+"Правило разделено с %(split_start)s. Старое правило сохранено; удалена "
+"%(num)s будущая запись старого правила."
 msgstr[1] ""
-"Правило разделено на %(split_start)s. Сохранилось старое правило; удалены "
-"будущие записи старого правила %(num)s."
+"Правило разделено с %(split_start)s. Старое правило сохранено; удалены "
+"%(num)s будущие записи старого правила."
 msgstr[2] ""
-"Правило разделено на %(split_start)s. Сохранилось старое правило; удалены "
-"будущие записи старого правила %(num)s."
+"Правило разделено с %(split_start)s. Старое правило сохранено; удалено "
+"%(num)s будущих записей старого правила."
 
 #: app/blueprints/expenses.py
 #, python-format
@@ -1406,79 +1400,76 @@ msgid ""
 "Split at %(split_start)s would create an empty old rule window. Applied "
 "changes from %(effective_from)s on the same rule instead."
 msgstr ""
-"Разделение на %(split_start)s создает пустое окно правил. Применяемые "
-"изменения от %(effective_from)s по тому же правилу."
+"Разделение с %(split_start)s создало бы пустое окно старого правила. "
+"Вместо этого изменения применены к тому же правилу с %(effective_from)s."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid ""
-"Rule updated from %(effective_from)s. Kept %(num)s historical entry, rebuilt"
-" %(rebuilt)s from that date."
+"Rule updated from %(effective_from)s. Kept %(num)s historical entry, "
+"rebuilt %(rebuilt)s from that date."
 msgid_plural ""
 "Rule updated from %(effective_from)s. Kept %(num)s historical entries, "
 "rebuilt %(rebuilt)s from that date."
 msgstr[0] ""
-"Обновлено из %(effective_from)s. Сохранил %(num)s исторической записи, "
-"перестроил %(rebuilt)s с этой даты."
+"Правило обновлено с %(effective_from)s. Сохранена %(num)s историческая "
+"запись, пересоздано с этой даты: %(rebuilt)s."
 msgstr[1] ""
-"Обновлено из %(effective_from)s. Сохранил %(num)s исторических записей, "
-"перестроил %(rebuilt)s с этой даты."
+"Правило обновлено с %(effective_from)s. Сохранены %(num)s исторические "
+"записи, пересоздано с этой даты: %(rebuilt)s."
 msgstr[2] ""
-"Обновлено из %(effective_from)s. Сохранил %(num)s исторических записей, "
-"перестроил %(rebuilt)s с этой даты."
+"Правило обновлено с %(effective_from)s. Сохранено %(num)s исторических "
+"записей, пересоздано с этой даты: %(rebuilt)s."
 
 #: app/blueprints/expenses.py
 msgid "It has no generated entries."
-msgstr "Он не имеет генерируемых записей."
+msgstr "У него нет созданных записей."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "This also deletes its %(num)s generated entry (%(first)s to %(last)s)."
-msgid_plural ""
-"This also deletes its %(num)s generated entries (%(first)s to %(last)s)."
-msgstr[0] ""
-"Это также удаляет сгенерированную запись %(num)s (%(first)s to %(last)s)."
-msgstr[1] ""
-"Это также удаляет сгенерированные записи %(num)s (%(first)s to %(last)s)."
+msgid_plural "This also deletes its %(num)s generated entries (%(first)s to %(last)s)."
+msgstr[0] "Также будет удалена %(num)s созданная им запись (с %(first)s по %(last)s)."
+msgstr[1] "Также будут удалены %(num)s созданные им записи (с %(first)s по %(last)s)."
 msgstr[2] ""
-"Это также удаляет сгенерированные записи %(num)s (%(first)s to %(last)s)."
+"Также будут удалены %(num)s созданных им записей (с %(first)s по "
+"%(last)s)."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(num)s of them was edited by hand."
 msgid_plural "%(num)s of them were edited by hand."
-msgstr[0] "%(num)s из них были отредактированы вручную."
-msgstr[1] "%(num)s из них были отредактированы вручную."
-msgstr[2] "%(num)s из них были отредактированы вручную."
+msgstr[0] "%(num)s из них изменена вручную."
+msgstr[1] "%(num)s из них изменены вручную."
+msgstr[2] "%(num)s из них изменено вручную."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "Its %(num)s generated entry stays as history."
 msgid_plural "Its %(num)s generated entries stay as history."
-msgstr[0] "Его %(num)s генерируемый вход остается как история."
-msgstr[1] "Его %(num)s генерируемые записи остаются в виде истории."
-msgstr[2] "Его %(num)s генерируемые записи остаются в виде истории."
+msgstr[0] "Созданная им %(num)s запись останется в истории."
+msgstr[1] "Созданные им %(num)s записи останутся в истории."
+msgstr[2] "Созданные им %(num)s записей останутся в истории."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to delete rule."
-msgstr "Не разрешается удалять правило."
+msgstr "Нет прав на удаление правила."
 
 #: app/blueprints/expenses.py
 msgid "Recurring rule moved to the trash with its generated entries."
-msgstr ""
-"Повторяющееся правило перемещалось в мусор с его генерируемыми записями."
+msgstr "Повторяющееся правило перемещено в корзину вместе с созданными записями."
 
 #: app/blueprints/expenses.py
 msgid ""
 "Recurring rule moved to the trash. Its generated entries are kept as "
 "history."
 msgstr ""
-"Повторяющееся правило переместилось в мусор. Его созданные записи хранятся "
-"как история."
+"Повторяющееся правило перемещено в корзину. Созданные им записи сохранены"
+" в истории."
 
 #: app/blueprints/expenses.py
 msgid "Only admin can update settings."
-msgstr "Только администратор может обновлять настройки."
+msgstr "Только администратор может изменять настройки."
 
 #: app/blueprints/expenses.py
 msgid "Settings saved."
@@ -1491,32 +1482,32 @@ msgstr "Не удалось сохранить настройки."
 #: app/blueprints/expenses.py
 #, python-format
 msgid "Invalid budget for %(name)s."
-msgstr "Недействительный бюджет для %(name)s"
+msgstr "Некорректный бюджет для %(name)s."
 
 #: app/blueprints/expenses.py static/js/pages/expense_charts.js
 #: templates/expenses_recurring.html templates/index.html
 msgid "Overall"
-msgstr "В целом"
+msgstr "Всего"
 
 #: app/blueprints/expenses.py
 msgid "Budgets saved."
-msgstr "Сэкономленные бюджеты."
+msgstr "Бюджеты сохранены."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to delete entry."
-msgstr "Не разрешается удалять вход."
+msgstr "Нет прав на удаление записи."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to edit entry."
-msgstr "Не разрешается редактировать запись."
+msgstr "Нет прав на редактирование записи."
 
 #: app/blueprints/expenses.py
 msgid "Expense updated."
-msgstr "Расходы обновлены."
+msgstr "Расход обновлён."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to change entry."
-msgstr "Не разрешается менять вход."
+msgstr "Нет прав на изменение записи."
 
 #: app/blueprints/expenses.py
 msgid "Day skipped."
@@ -1528,155 +1519,153 @@ msgstr "День восстановлен."
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to restore this day."
-msgstr "Не разрешается восстанавливать этот день."
+msgstr "Нет прав на восстановление этого дня."
 
 #: app/blueprints/expenses.py
 msgid "That day is already there."
-msgstr "Этот день уже наступил."
+msgstr "Этот день уже есть."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(title)s added back for %(date)s."
-msgstr "%(title)s добавлено обратно для %(date)s."
+msgstr "Возвращено: %(title)s, %(date)s."
 
 #: app/blueprints/expenses.py
 msgid "Invalid settlement."
-msgstr "Недействительное урегулирование."
+msgstr "Некорректный взаиморасчёт."
 
 #: app/blueprints/expenses.py
 msgid "Only the people involved can record a settlement."
-msgstr "Только вовлеченные люди могут записать соглашение."
+msgstr "Записать взаиморасчёт могут только участвующие в нём люди."
 
 #: app/blueprints/expenses.py
 msgid "Settlement recorded."
-msgstr "Урегулирование зафиксировано."
+msgstr "Взаиморасчёт записан."
 
 #: app/blueprints/expenses.py
 msgid "No entries selected."
-msgstr "Никаких записей не выбрано."
+msgstr "Не выбрано ни одной записи."
 
 #: app/blueprints/expenses.py
 #, python-format
 msgid "%(num)s expense moved to the trash."
 msgid_plural "%(num)s expenses moved to the trash."
-msgstr[0] "Расходы %(num)s перемещаются в мусор."
-msgstr[1] "Расходы %(num)s перемещаются в мусор."
-msgstr[2] "Расходы %(num)s перемещаются в мусор."
+msgstr[0] "%(num)s расход перемещён в корзину."
+msgstr[1] "%(num)s расхода перемещены в корзину."
+msgstr[2] "%(num)s расходов перемещено в корзину."
 
 #: app/blueprints/expenses.py
 msgid "Invalid month parameter. Must be an integer between 1 and 12."
-msgstr "Недействительный параметр месяца. Должно быть целое число от 1 до 12."
+msgstr "Некорректный параметр месяца. Нужно целое число от 1 до 12."
 
 #: app/blueprints/expenses.py
 msgid "Choose either a month or a start and end date, not both."
-msgstr "Выберите месяц или дату начала и конца, а не оба."
+msgstr "Выберите либо месяц, либо дату начала и окончания, но не то и другое."
 
 #: app/blueprints/expenses.py
 msgid "Invalid date range. Use start and end dates like 2026-10-01."
 msgstr ""
-"Недействительный диапазон дат. Используйте даты начала и окончания, такие "
-"как 2026-10-01."
+"Некорректный диапазон дат. Используйте даты начала и окончания вида "
+"2026-10-01."
 
 #: app/blueprints/expenses.py
 msgid "The end date is before the start date."
-msgstr "Дата окончания - до даты начала."
+msgstr "Дата окончания раньше даты начала."
 
 #: app/blueprints/expenses.py
 msgid "Invalid month. Use a month like 2026-10."
-msgstr "Недействительный месяц. Используйте месяц как 2026-10."
+msgstr "Некорректный месяц. Используйте формат вида 2026-10."
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 msgid "Item added."
-msgstr "Пункт добавлен."
+msgstr "Позиция добавлена."
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 #, python-format
 msgid "%(item)s moved to the trash."
-msgstr "%(item)s перемещаются в мусорное ведро."
+msgstr "Перемещено в корзину: %(item)s."
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 msgid "Not allowed to delete item."
-msgstr "Не разрешается удалять элемент."
+msgstr "Нет прав на удаление позиции."
 
 #: app/blueprints/media_pdfs.py
 msgid "Invalid or disallowed URL. Only external http(s) URLs are allowed."
-msgstr ""
-"Недействительный или запрещенный URL. Допускаются только внешние http(s) "
-"URL."
+msgstr "Недопустимый или запрещённый URL. Разрешены только внешние URL http(s)."
 
 #: app/blueprints/media_pdfs.py
 msgid ""
-"This site is not supported. For a direct file link, open it in your browser "
-"and save it from there."
+"This site is not supported. For a direct file link, open it in your "
+"browser and save it from there."
 msgstr ""
-"Этот сайт не поддерживается. Для прямой ссылки на файл откройте ее в своем "
+"Этот сайт не поддерживается. Для прямой ссылки на файл откройте её в "
 "браузере и сохраните оттуда."
 
 #: app/blueprints/media_pdfs.py
 msgid "Download queued. You can switch tabs; refresh to check status."
 msgstr ""
-"Загрузить в очередь. Вы можете изменить вкладки; обновить, чтобы проверить "
-"статус."
+"Загрузка поставлена в очередь. Можно переключать вкладки; обновите "
+"страницу, чтобы проверить статус."
 
 #: app/blueprints/media_pdfs.py
 msgid "Download deleted."
-msgstr "Скачать удалено."
+msgstr "Загрузка удалена."
 
 #: app/blueprints/media_pdfs.py
 msgid "Not allowed to delete download."
-msgstr "Не разрешается удалять загрузку."
+msgstr "Нет прав на удаление загрузки."
 
 #: app/blueprints/media_pdfs.py
 msgid "Only PDF files are allowed."
-msgstr "Допускаются только PDF-файлы."
+msgstr "Разрешены только PDF-файлы."
 
 #: app/blueprints/media_pdfs.py
 msgid "Invalid filename."
-msgstr "Недействительное имя файла."
+msgstr "Некорректное имя файла."
 
 #: app/blueprints/media_pdfs.py
 msgid "PDF compressed."
-msgstr "PDF сжатый."
+msgstr "PDF сжат."
 
 #: app/blueprints/media_pdfs.py
 msgid "PDF deleted."
-msgstr "PDF удален."
+msgstr "PDF удалён."
 
 #: app/blueprints/media_pdfs.py
 msgid "Not allowed to delete PDF."
-msgstr "Не разрешается удалять PDF."
+msgstr "Нет прав на удаление PDF."
 
 #: app/blueprints/notes.py
 msgid "Note updated."
-msgstr "Записка обновлена."
+msgstr "Заметка обновлена."
 
 #: app/blueprints/notes.py
 msgid "Not allowed to edit note."
-msgstr "Не разрешается редактировать заметку."
+msgstr "Нет прав на редактирование заметки."
 
 #: app/blueprints/notes.py
 msgid "Note moved to the trash."
-msgstr "Записка переместилась в мусор."
+msgstr "Заметка перемещена в корзину."
 
 #: app/blueprints/notes.py
 msgid "Not allowed to delete note."
-msgstr "Не разрешается удалять примечание."
+msgstr "Нет прав на удаление заметки."
 
 #: app/blueprints/qr.py
 msgid "QR code created."
-msgstr "Создан QR-код."
+msgstr "QR-код создан."
 
 #: app/blueprints/qr.py
 msgid "QR code deleted."
-msgstr "QR-код удален."
+msgstr "QR-код удалён."
 
 #: app/blueprints/qr.py
 msgid "Not allowed to delete QR code."
-msgstr "Не разрешается удалять QR-код."
+msgstr "Нет прав на удаление QR-кода."
 
 #: app/blueprints/recipes.py
 msgid "Recipe updated."
-msgstr "Рецепт обновлен."
+msgstr "Рецепт обновлён."
 
 #: app/blueprints/recipes.py
 msgid "Recipe added."
@@ -1684,23 +1673,23 @@ msgstr "Рецепт добавлен."
 
 #: app/blueprints/recipes.py
 msgid "Not allowed to edit recipe."
-msgstr "Не разрешается редактировать рецепт."
+msgstr "Нет прав на редактирование рецепта."
 
 #: app/blueprints/recipes.py
 msgid "Not allowed to delete recipe."
-msgstr "Не разрешается удалять рецепт."
+msgstr "Нет прав на удаление рецепта."
 
 #: app/blueprints/shortener.py
 msgid "Please enter a valid http(s) URL."
-msgstr "Пожалуйста, введите действительный URL http(s)."
+msgstr "Введите корректный URL http(s)."
 
 #: app/blueprints/shortener.py
 msgid "Short link created."
-msgstr "Создана короткая ссылка."
+msgstr "Короткая ссылка создана."
 
 #: app/blueprints/shortener.py
 msgid "Invalid target URL."
-msgstr "Недействительный целевой URL."
+msgstr "Некорректный целевой URL."
 
 #: app/blueprints/shortener.py
 msgid "Short link deleted."
@@ -1708,23 +1697,23 @@ msgstr "Короткая ссылка удалена."
 
 #: app/blueprints/shortener.py
 msgid "Not allowed to delete short link."
-msgstr "Не разрешается удалять короткие ссылки."
+msgstr "Нет прав на удаление короткой ссылки."
 
 #: app/blueprints/uploads.py
 #, python-format
 msgid "%(num)s file uploaded."
 msgid_plural "%(num)s files uploaded."
-msgstr[0] "Загруженный файл %(num)s."
-msgstr[1] "Загруженные файлы %(num)s."
-msgstr[2] "Загруженные файлы %(num)s."
+msgstr[0] "%(num)s файл загружен."
+msgstr[1] "%(num)s файла загружены."
+msgstr[2] "%(num)s файлов загружено."
 
 #: app/blueprints/uploads.py
 msgid "File deleted."
-msgstr "Файл удален."
+msgstr "Файл удалён."
 
 #: app/blueprints/uploads.py
 msgid "Not allowed to delete file."
-msgstr "Не разрешается удалять файл."
+msgstr "Нет прав на удаление файла."
 
 #: app/trash.py templates/base.html templates/notes.html
 msgid "Shared Notes"
@@ -1736,52 +1725,52 @@ msgstr "Список покупок"
 
 #: app/trash.py templates/base.html
 msgid "Calendar"
-msgstr "Расписание"
+msgstr "Календарь"
 
 #: app/trash.py templates/base.html
 msgid "To-Do/Chores"
-msgstr "To-Do/Chores"
+msgstr "Задачи и дела"
 
 #: app/trash.py templates/base.html templates/recipes.html
 msgid "Recipe Book"
-msgstr "Рецепт книги"
+msgstr "Книга рецептов"
 
 #: app/trash.py templates/base.html templates/expiry.html
 msgid "Expiry Tracker"
-msgstr "Трекер Expiry"
+msgstr "Сроки годности"
 
 #: app/trash.py templates/base.html templates/expenses.html
 msgid "Expense Tracker"
-msgstr "Трекер расходов"
+msgstr "Учёт расходов"
 
 #: app/trash.py app/undo.py
 msgid "That is no longer in the trash."
-msgstr "Это больше не мусор."
+msgstr "Этого больше нет в корзине."
 
 #: app/trash.py
 #, python-format
 msgid "Not allowed to restore %(name)s."
-msgstr "Не допускается восстановление %(name)s."
+msgstr "Нет прав на восстановление: %(name)s."
 
 #: app/trash.py
 #, python-format
 msgid "Could not restore %(name)s."
-msgstr "Не удалось восстановить %(name)s."
+msgstr "Не удалось восстановить: %(name)s."
 
 #: app/trash.py
 #, python-format
 msgid "%(name)s restored."
-msgstr "%(name)s восстановлено."
+msgstr "Восстановлено: %(name)s."
 
 #: app/trash.py
 #, python-format
 msgid "Not allowed to delete %(name)s."
-msgstr "Не разрешается удалять %(name)s."
+msgstr "Нет прав на удаление: %(name)s."
 
 #: app/trash.py
 #, python-format
 msgid "%(name)s deleted for good."
-msgstr "%(name)s удаляется навсегда."
+msgstr "Удалено навсегда: %(name)s."
 
 #: app/api/expenses.py app/api/household.py app/blueprints/chores.py
 #: app/blueprints/expenses.py app/undo.py
@@ -1790,60 +1779,60 @@ msgstr "Это уже было удалено."
 
 #: app/undo.py
 msgid "It is too late to undo that."
-msgstr "Слишком поздно это отменить."
+msgstr "Отменить это уже поздно."
 
 #: app/undo.py static/js/base/app.js
 msgid "Could not undo that change."
-msgstr "Я не мог отменить это изменение."
+msgstr "Не удалось отменить это изменение."
 
 #: app/undo.py
 msgid "Change undone."
-msgstr "Перемены отменяются."
+msgstr "Изменение отменено."
 
 #: app/weather.py static/js/weather.js
 msgctxt "weather"
 msgid "Clear"
-msgstr "Чисто."
+msgstr "Сбросить"
 
 #: app/weather.py static/js/weather.js
 msgid "Mainly Clear"
-msgstr "В основном ясно"
+msgstr "Преимущественно ясно"
 
 #: app/weather.py static/js/weather.js
 msgid "Partly Cloudy"
-msgstr "частично облачный"
+msgstr "Переменная облачность"
 
 #: app/weather.py static/js/weather.js
 msgid "Overcast"
-msgstr "переполненный"
+msgstr "Пасмурно"
 
 #: app/weather.py static/js/weather.js
 msgid "Fog"
-msgstr "туман"
+msgstr "Туман"
 
 #: app/weather.py static/js/weather.js
 msgid "Freezing Fog"
-msgstr "Замораживание тумана"
+msgstr "Туман с изморозью"
 
 #: app/weather.py static/js/weather.js
 msgid "Light Drizzle"
-msgstr "Светлый Дриззл"
+msgstr "Лёгкая морось"
 
 #: app/weather.py static/js/weather.js
 msgid "Drizzle"
-msgstr "Дриззл"
+msgstr "Морось"
 
 #: app/weather.py static/js/weather.js
 msgid "Heavy Drizzle"
-msgstr "Тяжелый Дриззл"
+msgstr "Сильная морось"
 
 #: app/weather.py static/js/weather.js
 msgid "Light Rain"
-msgstr "Лёгкий дождь"
+msgstr "Небольшой дождь"
 
 #: app/weather.py static/js/weather.js
 msgid "Rain"
-msgstr "дождь"
+msgstr "Дождь"
 
 #: app/weather.py static/js/weather.js
 msgid "Heavy Rain"
@@ -1851,11 +1840,11 @@ msgstr "Сильный дождь"
 
 #: app/weather.py static/js/weather.js
 msgid "Light Snow"
-msgstr "Светлый снег"
+msgstr "Небольшой снег"
 
 #: app/weather.py static/js/weather.js
 msgid "Snow"
-msgstr "снег"
+msgstr "Снег"
 
 #: app/weather.py static/js/weather.js
 msgid "Heavy Snow"
@@ -1863,88 +1852,88 @@ msgstr "Сильный снег"
 
 #: app/weather.py static/js/weather.js
 msgid "Snow Grains"
-msgstr "Снежные зерна"
+msgstr "Снежные зёрна"
 
 #: app/weather.py static/js/weather.js
 msgid "Light Showers"
-msgstr "Световые душевые"
+msgstr "Небольшие ливни"
 
 #: app/weather.py static/js/weather.js
 msgid "Showers"
-msgstr "душевые"
+msgstr "Ливни"
 
 #: app/weather.py static/js/weather.js
 msgid "Heavy Showers"
-msgstr "Тяжелые ливни"
+msgstr "Сильные ливни"
 
 #: app/weather.py static/js/weather.js
 msgid "Snow Showers"
-msgstr "снегопады"
+msgstr "Ливневый снег"
 
 #: app/weather.py static/js/weather.js
 msgid "Heavy Snow Showers"
-msgstr "Сильные снегопады"
+msgstr "Сильный ливневый снег"
 
 #: app/weather.py static/js/weather.js
 msgid "Thunderstorm"
-msgstr "гроза"
+msgstr "Гроза"
 
 #: app/weather.py static/js/weather.js
 msgid "Thunderstorm + Hail"
-msgstr "Гроза + град"
+msgstr "Гроза с градом"
 
 #: app/weather.py static/js/weather.js templates/index.html
 msgid "Unknown"
-msgstr "неизвестный"
+msgstr "Неизвестно"
 
 #: static/js/base/app.js static/js/pages/home/reminders.js
 msgid "Undo"
-msgstr "Снять"
+msgstr "Отменить"
 
 #: static/js/base/app.js static/js/pages/shopping.js
 msgid "Could not reach the server."
-msgstr "Не удалось добраться до сервера."
+msgstr "Не удалось связаться с сервером."
 
 #: static/js/base/app.js
 msgid "Could not unlock admin."
-msgstr "Не удалось разблокировать админ."
+msgstr "Не удалось разблокировать режим администратора."
 
 #: static/js/base/app.js templates/base.html
 msgid "Expand sidebar"
-msgstr "Расширить боковую панель"
+msgstr "Развернуть боковую панель"
 
 #: static/js/base/app.js templates/base.html
 msgid "Collapse sidebar"
-msgstr "сбоку от обрушения"
+msgstr "Свернуть боковую панель"
 
 #: static/js/base/app.js
 #, python-brace-format
 msgid "Welcome, {name}! — {date}"
-msgstr "Добро пожаловать! (дата)"
+msgstr "Добро пожаловать, {name}! — {date}"
 
 #: static/js/base/ui.js static/js/pages/shopping.js
 #: templates/backup_restore.html templates/base.html templates/chores.html
 #: templates/expenses.html templates/expenses_recurring.html
 #: templates/index.html templates/notes.html templates/recipes.html
 msgid "Cancel"
-msgstr "отменить"
+msgstr "Отмена"
 
 #: static/js/base/ui.js
 msgid "OK"
-msgstr "Хорошо."
+msgstr "ОК"
 
 #: static/js/base/ui.js static/js/pages/shopping.js templates/chores.html
 #: templates/expenses_recurring.html templates/index.html templates/notes.html
 msgid "Save"
-msgstr "Спасти"
+msgstr "Сохранить"
 
 #: static/js/base/ui.js
 msgid "Dismiss"
-msgstr "Увольнение"
+msgstr "Закрыть"
 
 #: static/js/expense_split.js
 msgid "Nobody ticked: a personal expense that isn't shared."
-msgstr "Никто не тикал: личные расходы, которые не разделяются."
+msgstr "Никто не отмечен: личный расход, не разделённый ни с кем."
 
 #: static/js/expense_split.js
 msgid "Enter a value for at least one person."
@@ -1952,21 +1941,21 @@ msgstr "Введите значение хотя бы для одного чел
 
 #: static/js/expense_split.js
 msgid "Each person pays in proportion to their shares."
-msgstr "Каждый платит пропорционально своим акциям."
+msgstr "Каждый платит пропорционально своей доле."
 
 #: static/js/expense_split.js
 msgid "Percentages add up to 100%."
-msgstr "Проценты составляют до 100%."
+msgstr "Сумма процентов — 100%."
 
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "Percentages add up to {sum}: {left} left to assign."
-msgstr "Проценты складываются в {sum}: {left} Left to assign."
+msgstr "Сумма процентов — {sum}: осталось распределить {left}."
 
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "Percentages add up to {sum}: {over} too much."
-msgstr "Проценты складываются в {sum}: {over} слишком много."
+msgstr "Сумма процентов — {sum}: на {over} больше нужного."
 
 #: static/js/expense_split.js
 msgid "Enter the total amount first."
@@ -1975,22 +1964,22 @@ msgstr "Сначала введите общую сумму."
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "Amounts add up to {total}."
-msgstr "Суммы складываются в {тотальное}."
+msgstr "Итого: {total}."
 
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "Amounts add up to {sum} of {total}: {left} left to assign."
-msgstr "Суммы складываются в {сумму} {тотали}: {слева} слева для присвоения."
+msgstr "Распределено {sum} из {total}: осталось {left}."
 
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "Amounts add up to {sum} of {total}: {over} too much."
-msgstr "Суммы складываются в {sum} of {total}: {over} слишком много."
+msgstr "Распределено {sum} из {total}: превышение на {over}."
 
 #: static/js/expense_split.js
 #, python-brace-format
 msgid "{name} split value"
-msgstr "{имя} сплит-значение"
+msgstr "Доля для {name}"
 
 #: static/js/month-picker.js templates/expenses.html templates/index.html
 msgid "Choose month and year"
@@ -2002,28 +1991,28 @@ msgstr "Предыдущий год"
 
 #: static/js/month-picker.js
 msgid "Next year"
-msgstr "В следующем году"
+msgstr "Следующий год"
 
 #: static/js/month-picker.js
 msgid "This month"
-msgstr "В этом месяце"
+msgstr "Этот месяц"
 
 #: static/js/pages/api_access.js
 msgid "Copied"
-msgstr "Копирован"
+msgstr "Скопировано"
 
 #: static/js/pages/api_access.js
 msgid "Select the text and copy it."
-msgstr "Выберите текст и копируйте его."
+msgstr "Выделите текст и скопируйте его."
 
 #: static/js/pages/api_access.js
 msgid "Rename token"
-msgstr "Переименовать маркер"
+msgstr "Переименовать токен"
 
 #: static/js/pages/api_access.js
 #, python-brace-format
 msgid "Give {name} a new name. The token itself and its access stay the same."
-msgstr "Назовите новое имя. Сам токен и его доступ остаются прежними."
+msgstr "Укажите новое имя для {name}. Сам токен и его доступ не изменятся."
 
 #: static/js/pages/api_access.js
 msgid "New name"
@@ -2031,31 +2020,31 @@ msgstr "Новое имя"
 
 #: static/js/pages/api_access.js templates/api_access.html
 msgid "Rename"
-msgstr "имя"
+msgstr "Переименовать"
 
 #: static/js/pages/api_access.js
 #, python-brace-format
 msgid "The name can be at most {num} characters."
-msgstr "Имя может быть в большинстве символов."
+msgstr "Имя не может быть длиннее {num} симв."
 
 #: static/js/pages/backups.js
 #, python-brace-format
 msgid "{done} of {total}"
-msgstr "{done} {total}"
+msgstr "{done} из {total}"
 
 #: static/js/pages/chores.js
 msgid "Recurring chore ends in the past. Choose a future end date."
 msgstr ""
-"Повторяющаяся работа заканчивается в прошлом. Выберите будущую дату "
-"окончания."
+"Повторяющееся дело заканчивается в прошлом. Выберите дату окончания в "
+"будущем."
 
 #: static/js/pages/chores.js
 msgid "Save changes to this recurring chore?"
-msgstr "Сохраните изменения в этой повторяющейся работе?"
+msgstr "Сохранить изменения в этом повторяющемся деле?"
 
 #: static/js/pages/chores.js
 msgid "Its schedule and next due date are updated to match."
-msgstr "Его график и следующая дата обновлены, чтобы соответствовать."
+msgstr "Его расписание и следующий срок будут обновлены соответствующим образом."
 
 #: static/js/pages/chores.js static/js/pages/expenses_recurring.js
 #: static/js/pages/home/reminders.js
@@ -2065,27 +2054,27 @@ msgstr "Сохранить изменения"
 #: static/js/pages/chores_suggestions.js
 #, python-brace-format
 msgid "Hide suggestion {item}"
-msgstr "Скрыть предложение"
+msgstr "Скрыть подсказку {item}"
 
 #: static/js/pages/chores_suggestions.js static/js/pages/home/reminders.js
 msgid "Hide"
-msgstr "прятаться"
+msgstr "Скрыть"
 
 #: static/js/pages/expense_charts.js
 msgid "Show as table"
-msgstr "Показать как стол"
+msgstr "Показать таблицей"
 
 #: static/js/pages/expense_charts.js static/js/pages/expenses.js
 msgid "No spending this month."
-msgstr "Никаких расходов в этом месяце."
+msgstr "В этом месяце расходов нет."
 
 #: static/js/pages/expense_charts.js
 msgid "Other"
-msgstr "другой"
+msgstr "Другое"
 
 #: static/js/pages/expense_charts.js
 msgid "Uncategorised"
-msgstr "некатегоризированный"
+msgstr "Без категории"
 
 #: static/js/pages/expense_charts.js templates/expenses.html
 msgid "Spending by category"
@@ -2104,7 +2093,7 @@ msgstr "Категория"
 
 #: static/js/pages/expense_charts.js
 msgid "Paid"
-msgstr "Оплаченный"
+msgstr "Оплачено"
 
 #: static/js/pages/expense_charts.js
 msgid "Share after splits"
@@ -2113,15 +2102,15 @@ msgstr "Доля после разделения"
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "{name}: paid {paid}, share {share}"
-msgstr "{имя}: оплачено {оплачено}, акция {акция}"
+msgstr "{name}: оплачено {paid}, доля {share}"
 
 #: static/js/pages/expense_charts.js templates/expenses.html
 msgid "Paid and share by person"
-msgstr "Платить и делиться человеком"
+msgstr "Оплачено и доля по людям"
 
 #: static/js/pages/expense_charts.js
 msgid "Person"
-msgstr "человек"
+msgstr "Человек"
 
 #: static/js/pages/expense_charts.js
 msgid "today"
@@ -2130,16 +2119,16 @@ msgstr "сегодня"
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "Daily budget: {amount}"
-msgstr "Ежедневный бюджет: {сумма}"
+msgstr "Дневной бюджет: {amount}"
 
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "Highest day: {amount}"
-msgstr "Самый высокий день: {amount}"
+msgstr "Самый затратный день: {amount}"
 
 #: static/js/pages/expense_charts.js templates/expenses.html
 msgid "Spending by day"
-msgstr "Тратить на день"
+msgstr "Расходы по дням"
 
 #: static/js/pages/expense_charts.js templates/expenses.html
 #: templates/expenses_import.html
@@ -2149,21 +2138,21 @@ msgstr "Дата"
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "{amount} over budget"
-msgstr "Сумма над бюджетом"
+msgstr "Превышение бюджета: {amount}"
 
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "{amount} left"
-msgstr "слева"
+msgstr "Осталось {amount}"
 
 #: static/js/pages/expense_charts.js
 #, python-brace-format
 msgid "{spent} of {budget}"
-msgstr "{затраты} {бюджет}"
+msgstr "{spent} из {budget}"
 
 #: static/js/pages/expenses.js
 msgid "No entries this month."
-msgstr "Никаких записей в этом месяце."
+msgstr "В этом месяце записей нет."
 
 #: static/js/pages/expenses.js
 msgid "recurring"
@@ -2171,65 +2160,65 @@ msgstr "повторяющийся"
 
 #: static/js/pages/expenses.js
 msgid "manual"
-msgstr "ручной"
+msgstr "вручную"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "skipped {count} day"
 msgid_plural "skipped {count} days"
-msgstr[0] "Пропущенный день"
-msgstr[1] "Пропущенные дни"
-msgstr[2] "Пропущенные дни"
+msgstr[0] "пропущен {count} день"
+msgstr[1] "пропущено {count} дня"
+msgstr[2] "пропущено {count} дней"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "{qty} × {count} day @ {price}"
 msgid_plural "{qty} × {count} days @ {price}"
-msgstr[0] "{qty} × {count} day @{price}"
-msgstr[1] "{qty} × {count} days @{price}"
-msgstr[2] "{qty} × {count} days @{price}"
+msgstr[0] "{qty} × {count} день по {price}"
+msgstr[1] "{qty} × {count} дня по {price}"
+msgstr[2] "{qty} × {count} дней по {price}"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "{count} entry"
 msgid_plural "{count} entries"
-msgstr[0] "Вход"
-msgstr[1] "Записи"
-msgstr[2] "Записи"
+msgstr[0] "{count} запись"
+msgstr[1] "{count} записи"
+msgstr[2] "{count} записей"
 
 #: static/js/pages/expenses.js
 msgid "Select all entries in this period"
-msgstr "Выберите все записи в этот период"
+msgstr "Выбрать все записи за этот период"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "by {name}"
-msgstr "по названию"
+msgstr "от {name}"
 
 #: static/js/pages/expenses.js
 msgid "Pick a day on the calendar to view or add expenses."
-msgstr "Выберите день в календаре, чтобы просмотреть или добавить расходы."
+msgstr "Выберите день в календаре, чтобы посмотреть или добавить расходы."
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "Added by {name}"
-msgstr "Добавлено {имя}"
+msgstr "Добавлено: {name}"
 
 #: static/js/pages/expenses.js
 msgid "skipped"
-msgstr "пропущенный"
+msgstr "пропущено"
 
 #: static/js/pages/expenses.js
 msgid "settlement"
-msgstr "урегулирование"
+msgstr "взаиморасчёт"
 
 #: static/js/pages/expenses.js
 msgid "Split:"
-msgstr "Сплит:"
+msgstr "Разделение:"
 
 #: static/js/pages/expenses.js
 msgid "Skip day"
-msgstr "День пропуска"
+msgstr "Пропустить день"
 
 #: static/js/pages/expenses.js templates/backup_restore.html
 #: templates/backups.html templates/trash.html
@@ -2237,75 +2226,75 @@ msgid "Restore"
 msgstr "Восстановить"
 
 #: static/js/pages/expenses.js static/js/pages/home/reminders.js
-#: templates/chores.html templates/expenses_recurring.html
-#: templates/notes.html templates/recipes.html templates/shopping.html
+#: templates/chores.html templates/expenses_recurring.html templates/notes.html
+#: templates/recipes.html templates/shopping.html
 msgid "Edit"
-msgstr "Редактировать"
+msgstr "Изменить"
 
 #: static/js/pages/expenses.js
 msgid "Delete this expense?"
-msgstr "Удалить эти расходы?"
+msgstr "Удалить этот расход?"
 
 #: static/js/pages/expenses.js
 msgid "(removed)"
-msgstr "(снято)"
+msgstr "(удалено)"
 
 #: static/js/pages/expenses.js
 msgid "Add back"
-msgstr "Добавить обратно"
+msgstr "Вернуть"
 
 #: static/js/pages/expenses.js
 msgid "Expenses for"
-msgstr "Расходы на"
+msgstr "Расходы за"
 
 #: static/js/pages/expenses.js
 msgid "No expenses yet."
-msgstr "Никаких расходов."
+msgstr "Расходов пока нет."
 
 #: static/js/pages/expenses.js templates/expenses.html
 msgid "Add Expense"
-msgstr "Добавить расходы"
+msgstr "Добавить расход"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "gets back {amount}"
-msgstr "Возвращается (сумма)"
+msgstr "получит {amount}"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "owes {amount}"
-msgstr "Долги (сумма)"
+msgstr "отдаст {amount}"
 
 #: static/js/pages/expenses.js
 msgid "Everyone is settled up."
-msgstr "Все улажены."
+msgstr "Все в расчёте."
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "{from} owes {to} {amount}"
-msgstr "[скрыто] [скрыто] [скрыто] [скрыто]"
+msgstr "{from} отдаст {to} {amount}"
 
 #: static/js/pages/expenses.js
 msgid "Settle up"
-msgstr "Успокойся"
+msgstr "Рассчитаться"
 
 #: static/js/pages/expenses.js
 msgid "Nothing to settle."
-msgstr "Нечего улаживать."
+msgstr "Взаиморасчётов нет."
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "paid {paid} · share {share}"
-msgstr "Оплаченный (Payed) · Доля (share)"
+msgstr "оплачено {paid} · доля {share}"
 
 #: static/js/pages/expenses.js
 msgid "Record payment"
-msgstr "Рекордный платеж"
+msgstr "Записать платёж"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "Record a payment from {from} to {to}."
-msgstr "Запишите платеж от {от} до {то}."
+msgstr "Запишите платёж от {from} к {to}."
 
 #: static/js/pages/expenses.js
 msgid "Enter an amount greater than zero."
@@ -2313,19 +2302,19 @@ msgstr "Введите сумму больше нуля."
 
 #: static/js/pages/expenses.js
 msgid "Edit Expense"
-msgstr "Редактировать расходы"
+msgstr "Изменить расход"
 
 #: static/js/pages/expenses.js
 #, python-brace-format
 msgid "Delete {count} selected entry?"
 msgid_plural "Delete {count} selected entries?"
-msgstr[0] "Удалить выбранную запись?"
-msgstr[1] "Исключить выбранные записи?"
-msgstr[2] "Исключить выбранные записи?"
+msgstr[0] "Удалить {count} выбранную запись?"
+msgstr[1] "Удалить {count} выбранные записи?"
+msgstr[2] "Удалить {count} выбранных записей?"
 
 #: static/js/pages/expenses_recurring.js
 msgid "Rewrite the whole history of this rule?"
-msgstr "Переписать всю историю этого правила?"
+msgstr "Перезаписать всю историю этого правила?"
 
 #: static/js/pages/expenses_recurring.js
 msgid "Split this rule?"
@@ -2333,7 +2322,7 @@ msgstr "Разделить это правило?"
 
 #: static/js/pages/expenses_recurring.js
 msgid "Change entries that already exist?"
-msgstr "Изменить записи, которые уже существуют?"
+msgstr "Изменить уже существующие записи?"
 
 #: static/js/pages/expenses_recurring.js
 msgid "Save changes to this rule?"
@@ -2345,11 +2334,11 @@ msgstr "Это может изменить уже существующие за�
 
 #: static/js/pages/expenses_recurring.js
 msgid "Delete this recurring rule?"
-msgstr "Исключить это повторяющееся правило?"
+msgstr "Удалить это повторяющееся правило?"
 
 #: static/js/pages/expenses_recurring.js templates/expenses_recurring.html
 msgid "Delete Rule"
-msgstr "Исключить правило"
+msgstr "Удалить правило"
 
 #: static/js/pages/home/presence.js
 msgid "Status cleared"
@@ -2357,64 +2346,64 @@ msgstr "Статус очищен"
 
 #: static/js/pages/home/presence.js
 msgid "No status to clear"
-msgstr "Нет статуса для ясности"
+msgstr "Нет статуса для очистки"
 
 #: static/js/pages/home/presence.js
 msgid "Status updated"
-msgstr "Обновленный статус"
+msgstr "Статус обновлён"
 
 #: static/js/pages/home/presence.js
 msgid "Update failed"
-msgstr "Обновление провалилось"
+msgstr "Не удалось обновить"
 
 #: static/js/pages/home/presence.js
 msgid "Cannot save empty status"
-msgstr "Невозможно сохранить пустой статус"
+msgstr "Нельзя сохранить пустой статус"
 
 #: static/js/pages/home/presence.js
 msgid "Status saved"
-msgstr "Статус спасен"
+msgstr "Статус сохранён"
 
 #: static/js/pages/home/presence.js static/js/pages/home/reminders.js
 msgid "Save failed"
-msgstr "Спасти не удалось"
+msgstr "Не удалось сохранить"
 
 #: static/js/pages/home/presence.js
 msgid "Status removed"
-msgstr "Статус удален"
+msgstr "Статус удалён"
 
 #: static/js/pages/home/presence.js
 msgid "Remove failed"
-msgstr "Убрать не удалось"
+msgstr "Не удалось удалить"
 
 #: static/js/pages/home/reminders.js
 msgid "(No category)"
-msgstr "(без категории)"
+msgstr "(Без категории)"
 
 #: static/js/pages/home/reminders.js
 msgid "Moved to the trash."
-msgstr "Переехал в мусорку."
+msgstr "Перемещено в корзину."
 
 #: static/js/pages/home/reminders.js
 msgid "Deleted"
-msgstr "Удаленный"
+msgstr "Удалено"
 
 #: static/js/pages/home/reminders.js
 msgid "Delete failed"
-msgstr "Исключить не удалось"
+msgstr "Не удалось удалить"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "{count} reminder moved to the trash."
 msgid_plural "{count} reminders moved to the trash."
-msgstr[0] "Напоминание переместилось в мусор."
-msgstr[1] "Напоминания переместились в мусор."
-msgstr[2] "Напоминания переместились в мусор."
+msgstr[0] "{count} напоминание перемещено в корзину."
+msgstr[1] "{count} напоминания перемещены в корзину."
+msgstr[2] "{count} напоминаний перемещено в корзину."
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Deleted {count}"
-msgstr "Исключено {счет}"
+msgstr "Удалено: {count}"
 
 #: static/js/pages/home/reminders.js
 msgid "Day"
@@ -2426,59 +2415,59 @@ msgstr "Неделя"
 
 #: static/js/pages/home/reminders.js
 msgid "Month"
-msgstr "месяц"
+msgstr "Месяц"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Set repeat every {count} day"
 msgid_plural "Set repeat every {count} days"
-msgstr[0] "Повторяйте каждый день"
-msgstr[1] "Повторяйте каждый день"
-msgstr[2] "Повторяйте каждый день"
+msgstr[0] "Повторять каждый {count} день"
+msgstr[1] "Повторять каждые {count} дня"
+msgstr[2] "Повторять каждые {count} дней"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Set repeat every {count} week"
 msgid_plural "Set repeat every {count} weeks"
-msgstr[0] "Набор повторяется каждую неделю"
-msgstr[1] "Набор повторяется каждые недели"
-msgstr[2] "Набор повторяется каждые недели"
+msgstr[0] "Повторять каждую {count} неделю"
+msgstr[1] "Повторять каждые {count} недели"
+msgstr[2] "Повторять каждые {count} недель"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Set repeat every {count} month"
 msgid_plural "Set repeat every {count} months"
-msgstr[0] "Повторяйте каждый месяц"
-msgstr[1] "Повторяйте каждый месяц"
-msgstr[2] "Повторяйте каждый месяц"
+msgstr[0] "Повторять каждый {count} месяц"
+msgstr[1] "Повторять каждые {count} месяца"
+msgstr[2] "Повторять каждые {count} месяцев"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Set repeat every {count} year"
 msgid_plural "Set repeat every {count} years"
-msgstr[0] "Набор повторяется каждый год {count}"
-msgstr[1] "Набор повторяется каждые годы"
-msgstr[2] "Набор повторяется каждые годы"
+msgstr[0] "Повторять каждый {count} год"
+msgstr[1] "Повторять каждые {count} года"
+msgstr[2] "Повторять каждые {count} лет"
 
 #: static/js/pages/home/reminders.js
 msgid "This recurrence overlaps with the reminder duration."
-msgstr "Это повторение совпадает с продолжительностью напоминания."
+msgstr "Это повторение пересекается с длительностью напоминания."
 
 #: static/js/pages/home/reminders.js
 msgid "Choose one fix to continue:"
-msgstr "Выберите одно исправление для продолжения:"
+msgstr "Выберите один из вариантов, чтобы продолжить:"
 
 #: static/js/pages/home/reminders.js
 msgid "Remove end date/time"
-msgstr "Удалить дату/время окончания"
+msgstr "Убрать дату и время окончания"
 
 #: static/js/pages/home/reminders.js
 msgid "Keep as non-recurring"
-msgstr "Хранить как неповторяющийся"
+msgstr "Оставить без повторения"
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring schedule overlaps selected date range"
-msgstr "Периодическое перекрытие расписания выбранного диапазона дат"
+msgstr "Расписание повторения пересекается с выбранным диапазоном дат"
 
 #: static/js/pages/home/reminders.js
 msgid "Turn this into a single reminder?"
@@ -2486,57 +2475,55 @@ msgstr "Превратить это в одно напоминание?"
 
 #: static/js/pages/home/reminders.js
 msgid ""
-"The recurring reminder is removed with all its dates, past ones included. "
-"Only the single reminder stays."
+"The recurring reminder is removed with all its dates, past ones included."
+" Only the single reminder stays."
 msgstr ""
-"Повторяющееся напоминание удаляется со всеми датами, включая прошлые. Только"
-" одно напоминание остается."
+"Повторяющееся напоминание будет удалено со всеми датами, включая "
+"прошедшие. Останется только одно напоминание."
 
 #: static/js/pages/home/reminders.js
 msgid "Failed to delete rule after creating single"
-msgstr "Не удалось удалить правило после создания одного"
+msgstr "Не удалось удалить правило после создания одиночного напоминания"
 
 #: static/js/pages/home/reminders.js
 msgid "Failed to create single reminder"
-msgstr "Не удалось создать единое напоминание"
+msgstr "Не удалось создать одиночное напоминание"
 
 #: static/js/pages/home/reminders.js
 msgid "Save changes to this recurring reminder?"
-msgstr "Сохранить изменения в этом постоянном напоминании?"
+msgstr "Сохранить изменения в этом повторяющемся напоминании?"
 
 #: static/js/pages/home/reminders.js
 msgid "The changes apply from today. Earlier dates stay as they are."
 msgstr ""
-"Изменения применяются с сегодняшнего дня. Более ранние даты остаются такими,"
-" какие они есть."
+"Изменения применяются с сегодняшнего дня. Более ранние даты остаются без "
+"изменений."
 
 #: static/js/pages/home/reminders.js
 msgid "The changes apply to all its dates."
-msgstr "Изменения касаются всех дат."
+msgstr "Изменения применяются ко всем его датам."
 
 #: static/js/pages/home/reminders.js
 msgid "Failed to delete original reminder after creating recurring rule"
-msgstr ""
-"Не удалось удалить оригинальное напоминание после создания повторяющегося "
-"правила"
+msgstr "Не удалось удалить исходное напоминание после создания правила повторения"
 
 #: static/js/pages/home/reminders.js
 msgid "Failed to create recurring rule"
-msgstr "Не удалось создать повторяющееся правило"
+msgstr "Не удалось создать правило повторения"
 
 #: static/js/pages/home/reminders.js
 msgid "Saved"
-msgstr "Спасенный"
+msgstr "Сохранено"
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring reminder updated from today. Earlier dates are unchanged."
 msgstr ""
-"Повторяющееся напоминание, обновленное с сегодняшнего дня. Более ранние даты"
-" не изменились."
+"Повторяющееся напоминание обновлено с сегодняшнего дня. Более ранние даты"
+" не изменены."
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring rule updated"
-msgstr "Постоянно обновляемое правило"
+msgstr "Правило повторения обновлено"
 
 #: static/js/pages/home/reminders.js
 msgid "Reminder updated"
@@ -2544,7 +2531,7 @@ msgstr "Напоминание обновлено"
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring rule saved"
-msgstr "Повторяющееся правило сохранено"
+msgstr "Правило повторения сохранено"
 
 #: static/js/pages/home/reminders.js
 msgid "Reminder added"
@@ -2552,15 +2539,15 @@ msgstr "Напоминание добавлено"
 
 #: static/js/pages/home/reminders.js
 msgid "Network error"
-msgstr "Сетевая ошибка"
+msgstr "Ошибка сети"
 
 #: static/js/pages/home/reminders.js
 msgid "Reminder moved"
-msgstr "Напоминание сдвинулось"
+msgstr "Напоминание перенесено"
 
 #: static/js/pages/home/reminders.js
 msgid "Move failed"
-msgstr "Переезд провалился"
+msgstr "Не удалось перенести"
 
 #: static/js/pages/home/reminders.js
 msgid "Loading..."
@@ -2570,80 +2557,80 @@ msgstr "Загрузка..."
 #, python-brace-format
 msgid "Repeats every {count} day"
 msgid_plural "Repeats every {count} days"
-msgstr[0] "Повторяется каждый день"
-msgstr[1] "Повторяет каждый день"
-msgstr[2] "Повторяет каждый день"
+msgstr[0] "Повторяется каждый {count} день"
+msgstr[1] "Повторяется каждые {count} дня"
+msgstr[2] "Повторяется каждые {count} дней"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Repeats every {count} week"
 msgid_plural "Repeats every {count} weeks"
-msgstr[0] "Повторяется каждую неделю"
-msgstr[1] "Повторяет каждую неделю"
-msgstr[2] "Повторяет каждую неделю"
+msgstr[0] "Повторяется каждую {count} неделю"
+msgstr[1] "Повторяется каждые {count} недели"
+msgstr[2] "Повторяется каждые {count} недель"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Repeats every {count} month"
 msgid_plural "Repeats every {count} months"
-msgstr[0] "Повторяется каждый месяц"
-msgstr[1] "Повторяется каждый месяц"
-msgstr[2] "Повторяется каждый месяц"
+msgstr[0] "Повторяется каждый {count} месяц"
+msgstr[1] "Повторяется каждые {count} месяца"
+msgstr[2] "Повторяется каждые {count} месяцев"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Repeats every {count} year"
 msgid_plural "Repeats every {count} years"
-msgstr[0] "Повторяется каждый год"
-msgstr[1] "Повторяется каждые годы"
-msgstr[2] "Повторяется каждые годы"
+msgstr[0] "Повторяется каждый {count} год"
+msgstr[1] "Повторяется каждые {count} года"
+msgstr[2] "Повторяется каждые {count} лет"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "{repeat} till {date}"
-msgstr "[Повторить] до [даты]"
+msgstr "{repeat} до {date}"
 
 #: static/js/pages/home/reminders.js
 msgid "No reminders"
-msgstr "Никаких напоминаний"
+msgstr "Нет напоминаний"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "at {time}"
-msgstr "в {время}"
+msgstr "в {time}"
 
 #: static/js/pages/home/reminders.js
 msgid "Edit recurring"
-msgstr "Редактировать периодически"
+msgstr "Изменить повторяющееся"
 
 #: static/js/pages/home/reminders.js
 msgid "Delete recurring"
-msgstr "Исключить повторяющиеся"
+msgstr "Удалить повторяющееся"
 
 #: static/js/pages/home/reminders.js templates/index.html
 msgid "Recurring"
-msgstr "повторяющийся"
+msgstr "Повторяющееся"
 
 #: static/js/pages/home/reminders.js
 msgid "all-day"
-msgstr "целый день"
+msgstr "весь день"
 
 #: static/js/pages/home/reminders.js
 msgid "Select reminder"
-msgstr "Выберите напоминание"
+msgstr "Выбрать напоминание"
 
 #: static/js/pages/home/reminders.js
 msgid "Mark as done"
-msgstr "Марк как сделано"
+msgstr "Отметить выполненным"
 
 #: static/js/pages/home/reminders.js
 msgid "Move to Trash"
-msgstr "Переехать в мусор"
+msgstr "Переместить в корзину"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Completed ({count})"
-msgstr "Завершено ({count})"
+msgstr "Выполнено ({count})"
 
 #: static/js/pages/home/reminders.js
 msgid "Show"
@@ -2651,25 +2638,25 @@ msgstr "Показать"
 
 #: static/js/pages/home/reminders.js
 msgid "Done"
-msgstr "Сделано"
+msgstr "Готово"
 
 #: static/js/pages/home/reminders.js
 msgid "Mark as active"
-msgstr "Марк активен"
+msgstr "Отметить активным"
 
 #: static/js/pages/home/reminders.js
 msgid ""
-"This recurring reminder has already ended. Deleting it also removes its past"
-" dates from the calendar."
+"This recurring reminder has already ended. Deleting it also removes its "
+"past dates from the calendar."
 msgstr ""
-"Это повторяющееся напоминание уже закончилось. Удаление также удаляет даты "
-"из календаря."
+"Это повторяющееся напоминание уже закончилось. Его удаление также уберёт "
+"его прошлые даты из календаря."
 
 #: static/js/pages/home/reminders.js
-msgid ""
-"Dates from today onwards are removed. Earlier dates stay on the calendar."
+msgid "Dates from today onwards are removed. Earlier dates stay on the calendar."
 msgstr ""
-"Даты с сегодняшнего дня удаляются. Более ранние даты остаются в календаре."
+"Даты, начиная с сегодняшнего дня, будут удалены. Более ранние даты "
+"останутся в календаре."
 
 #: static/js/pages/home/reminders.js
 msgid "Delete this recurring reminder?"
@@ -2677,136 +2664,134 @@ msgstr "Удалить это повторяющееся напоминание?
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring reminder ended. Earlier dates were kept."
-msgstr "Повторяющееся напоминание закончилось. Ранее даты были сохранены."
+msgstr "Повторяющееся напоминание завершено. Более ранние даты сохранены."
 
 #: static/js/pages/home/reminders.js
 msgid "Recurring rule deleted"
-msgstr "Исключено повторяющееся правило"
+msgstr "Правило повторения удалено"
 
 #: static/js/pages/home/reminders.js
 msgid "Marked done"
-msgstr "Проверено"
+msgstr "Отмечено выполненным"
 
 #: static/js/pages/home/reminders.js
 msgid "Action failed"
-msgstr "Действия провалились"
+msgstr "Не удалось выполнить действие"
 
 #: static/js/pages/home/reminders.js
 msgid "Marked active"
-msgstr "Активный маркированный"
+msgstr "Отмечено активным"
 
 #: static/js/pages/home/reminders.js
 msgid "Snoozed"
-msgstr "сморщенный"
+msgstr "Отложено"
 
 #: static/js/pages/home/reminders.js
 msgid "Snooze failed"
-msgstr "Snooze провалился"
+msgstr "Не удалось отложить"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "All: {count}"
-msgstr "Все: [счет]"
+msgstr "Все: {count}"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Move {count} selected reminder to the trash?"
 msgid_plural "Move {count} selected reminders to the trash?"
-msgstr[0] "Переместите выбранное напоминание в мусор?"
-msgstr[1] "Переместите выбранные напоминания в мусор?"
-msgstr[2] "Переместите выбранные напоминания в мусор?"
+msgstr[0] "Переместить {count} выбранное напоминание в корзину?"
+msgstr[1] "Переместить {count} выбранных напоминания в корзину?"
+msgstr[2] "Переместить {count} выбранных напоминаний в корзину?"
 
 #: static/js/pages/home/reminders.js
 msgid "Upcoming (next 7 days)"
-msgstr "Предстоящий (следующие 7 дней)"
+msgstr "Предстоящие (ближайшие 7 дней)"
 
 #: static/js/pages/home/reminders.js
 msgid "No upcoming reminders."
-msgstr "Никаких напоминаний."
+msgstr "Предстоящих напоминаний нет."
 
 #: static/js/pages/media.js
 msgid "Downloading…"
-msgstr "Скачать..."
+msgstr "Загрузка…"
 
 #: static/js/pages/media.js templates/media.html
 msgid "Starting…"
-msgstr "Начать..."
+msgstr "Запуск…"
 
 #: static/js/pages/media.js templates/media.html
 msgid "Will take a while…"
-msgstr "Это займет некоторое время..."
+msgstr "Это займёт некоторое время…"
 
 #: static/js/pages/media.js
 #, python-brace-format
 msgid "Preview {name} in new tab"
-msgstr "Превью {имя} в новой вкладке"
+msgstr "Открыть предпросмотр {name} в новой вкладке"
 
 #: static/js/pages/media.js templates/media.html templates/pdfs.html
 #: templates/upload.html
 msgid "Preview"
-msgstr "Предварительный просмотр"
+msgstr "Предпросмотр"
 
 #: static/js/pages/media.js templates/backups.html templates/media.html
 #: templates/pdfs.html templates/qr.html templates/upload.html
 msgid "Download"
-msgstr "скачать"
+msgstr "Скачать"
 
 #: static/js/pages/media.js templates/media.html
 msgid "Site not supported"
 msgstr "Сайт не поддерживается"
 
 #: static/js/pages/media.js templates/media.html
-msgid ""
-"For a direct file link, open it in your browser and save it from there."
-msgstr ""
-"Для прямой ссылки на файл откройте ее в своем браузере и сохраните оттуда."
+msgid "For a direct file link, open it in your browser and save it from there."
+msgstr "Для прямой ссылки на файл откройте её в браузере и сохраните оттуда."
 
 #: static/js/pages/media.js
 msgid "Error"
-msgstr "ошибка"
+msgstr "Ошибка"
 
 #: static/js/pages/recipes.js
 msgid "Type here..."
-msgstr "Тип здесь..."
+msgstr "Введите текст..."
 
 #: static/js/pages/shopping.js
 msgid "Edit Item"
-msgstr "Редактировать пункт"
+msgstr "Изменить позицию"
 
 #: static/js/pages/shopping.js templates/api_activity.html
 #: templates/shopping.html
 msgid "Item"
-msgstr "Пункт"
+msgstr "Позиция"
 
 #: static/js/pages/shopping.js templates/recipes.html
 msgid "Tags"
-msgstr "Тэги"
+msgstr "Теги"
 
 #: static/js/pages/shopping.js templates/chores.html templates/recipes.html
 #: templates/shopping.html
 msgid "Add tag and press Enter"
-msgstr "Добавить тег и нажать Enter"
+msgstr "Добавьте тег и нажмите Enter"
 
 #: static/js/pages/shopping.js
 msgid "Item updated."
-msgstr "Пункт обновлен."
+msgstr "Позиция обновлена."
 
 #: static/js/pages/shopping.js
 msgid "Could not save the item."
-msgstr "Не удалось сохранить предмет."
+msgstr "Не удалось сохранить позицию."
 
 #: static/js/pages/shopping.js
 msgid "Delete suggestion"
-msgstr "Исключить предложение"
+msgstr "Удалить подсказку"
 
 #: static/js/pages/shopping.js
 #, python-brace-format
 msgid "Delete suggestion {item}"
-msgstr "Исключить предложение {пункт}"
+msgstr "Удалить подсказку {item}"
 
 #: static/js/tags.js
 msgid "remove"
-msgstr "удалять"
+msgstr "удалить"
 
 #: static/js/tags.js templates/chores.html templates/shopping.html
 msgid "Add"
@@ -2819,7 +2804,7 @@ msgstr "Добавить"
 #: templates/pdfs.html templates/qr.html templates/recipes.html
 #: templates/shopping.html templates/shorten.html templates/upload.html
 msgid "Delete"
-msgstr "Исключить"
+msgstr "Удалить"
 
 #: static/js/tags.js
 #, python-brace-format
@@ -2827,32 +2812,32 @@ msgid ""
 "Delete tag \"{tag}\"? This removes it from suggestions (items keep their "
 "tags)."
 msgstr ""
-"Удалить тег \"{tag}\"? Это исключает его из предложений (предметы сохраняют "
-"свои теги)."
+"Удалить тег «{tag}»? Он будет убран из подсказок (у позиций теги "
+"сохранятся)."
 
 #: static/js/weather.js
 msgid "Invalid weather data received"
-msgstr "Недействительные погодные данные"
+msgstr "Получены некорректные данные о погоде"
 
 #: static/js/weather.js
 msgid "No rain"
-msgstr "Без дождя."
+msgstr "Без дождя"
 
 #: static/js/weather.js
 msgid "Today's Forecast"
-msgstr "Сегодняшний прогноз"
+msgstr "Прогноз на сегодня"
 
 #: static/js/weather.js
 msgid "H:"
-msgstr "Н:"
+msgstr "Макс.:"
 
 #: static/js/weather.js
 msgid "L:"
-msgstr "L:"
+msgstr "Мин.:"
 
 #: static/js/weather.js
 msgid "Sunrise:"
-msgstr "Восход солнца:"
+msgstr "Восход:"
 
 #: static/js/weather.js
 msgid "Sunset:"
@@ -2860,7 +2845,7 @@ msgstr "Закат:"
 
 #: static/js/weather.js
 msgid "UV Index:"
-msgstr "Индекс УФ:"
+msgstr "УФ-индекс:"
 
 #: static/js/weather.js
 msgid "Rain:"
@@ -2868,7 +2853,7 @@ msgstr "Дождь:"
 
 #: static/js/weather.js
 msgid "Feels like:"
-msgstr "Такое чувство:"
+msgstr "Ощущается как:"
 
 #: static/js/weather.js
 msgid "Wind:"
@@ -2884,94 +2869,90 @@ msgstr "Влажность:"
 
 #: static/js/weather.js
 msgid "just now"
-msgstr "Только сейчас"
+msgstr "только что"
 
 #: static/js/weather.js
 #, python-brace-format
 msgid "{count} minute ago"
 msgid_plural "{count} minutes ago"
-msgstr[0] "Минутку назад"
-msgstr[1] "Несколько минут назад"
-msgstr[2] "Несколько минут назад"
+msgstr[0] "{count} минуту назад"
+msgstr[1] "{count} минуты назад"
+msgstr[2] "{count} минут назад"
 
 #: static/js/weather.js
 #, python-brace-format
 msgid "{count} hour ago"
 msgid_plural "{count} hours ago"
-msgstr[0] "Час назад"
-msgstr[1] "Часы назад"
-msgstr[2] "Часы назад"
+msgstr[0] "{count} час назад"
+msgstr[1] "{count} часа назад"
+msgstr[2] "{count} часов назад"
 
 #: static/js/weather.js
 #, python-brace-format
 msgid "Last updated: {time} ({ago})"
-msgstr "Последнее обновление: {time} ({ago})"
+msgstr "Обновлено: {time} ({ago})"
 
 #: static/js/weather.js
 #, python-brace-format
 msgid "Last updated: {time}"
-msgstr "Последнее обновление: {time}"
+msgstr "Обновлено: {time}"
 
 #: static/js/weather.js
-msgid ""
-"Invalid coordinates. Latitude must be -90 to 90, longitude -180 to 180."
+msgid "Invalid coordinates. Latitude must be -90 to 90, longitude -180 to 180."
 msgstr ""
-"Неверные координаты. Широта должна быть от -90 до 90, долгота от -180 до "
-"180."
+"Некорректные координаты. Широта должна быть от -90 до 90, долгота — от "
+"-180 до 180."
 
 #: static/js/weather.js
 msgid "Failed to load weather data"
-msgstr "Не удалось загрузить погодные данные"
+msgstr "Не удалось загрузить данные о погоде"
+
+#: static/js/weather.js
+msgid "Unable to get your location. Please configure coordinates in config.yml"
+msgstr "Не удалось определить ваше местоположение. Укажите координаты в config.yml"
 
 #: static/js/weather.js
 msgid ""
-"Unable to get your location. Please configure coordinates in config.yml"
+"Geolocation is not available in this context. This may be because the "
+"site is not served over HTTPS, or your browser does not support it. "
+"Please configure coordinates in config.yml"
 msgstr ""
-"Невозможность получить свое местоположение. Настройка координат в config.yml"
-
-#: static/js/weather.js
-msgid ""
-"Geolocation is not available in this context. This may be because the site "
-"is not served over HTTPS, or your browser does not support it. Please "
-"configure coordinates in config.yml"
-msgstr ""
-"Геолокация в этом контексте отсутствует. Это может быть связано с тем, что "
-"сайт не обслуживается по HTTPS, или ваш браузер не поддерживает его. "
-"Настройка координат в config.yml"
+"Геолокация недоступна в этом контексте. Возможно, сайт открыт не по HTTPS"
+" или ваш браузер её не поддерживает. Укажите координаты в config.yml"
 
 #: templates/_expense_split.html templates/expenses_import.html
 msgid "Split with"
-msgstr "Сплит с"
+msgstr "Разделить с"
 
 #: templates/_expense_split.html
 msgid "Split method"
-msgstr "Метод разделения"
+msgstr "Способ разделения"
 
 #: templates/_expense_split.html
 msgid "Equally"
-msgstr "одинаково"
+msgstr "Поровну"
 
 #: templates/_expense_split.html
 msgid "By shares"
-msgstr "По акциям"
+msgstr "По долям"
 
 #: templates/_expense_split.html
 msgid "By percentage"
-msgstr "в процентах"
+msgstr "В процентах"
 
 #: templates/_expense_split.html
 msgid "By amount"
-msgstr "По сумме"
+msgstr "По суммам"
 
 #: templates/_expense_split.html
 #, python-format
 msgid "%(name)s split value"
-msgstr "%(name)s расщепленное значение"
+msgstr "Доля для %(name)s"
 
 #: templates/_trash_link.html templates/base.html templates/index.html
 #: templates/trash.html
 msgid "Trash"
-msgstr "мусор"
+msgstr "Корзина"
 
 #: templates/api_access.html
 msgid "No access"
@@ -2980,15 +2961,16 @@ msgstr "Нет доступа"
 #: templates/api_access.html templates/api_access_locked.html
 #: templates/api_activity.html templates/base.html templates/index.html
 msgid "API access"
-msgstr "API доступ"
+msgstr "Доступ к API"
 
 #: templates/api_access.html
 msgid ""
-"Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use "
-"HomeHub. The API is off until you create a token."
+"Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use"
+" HomeHub. The API is off until you create a token."
 msgstr ""
-"Токены позволяют Home Assistant, ярлыки телефонов, скрипты и помощники ИИ "
-"использовать HomeHub. API отключается, пока вы не создадите токен."
+"Токены позволяют Home Assistant, ярлыкам на телефоне, скриптам и "
+"ИИ-ассистентам использовать HomeHub. Пока вы не создадите токен, API "
+"отключён."
 
 #: templates/api_access.html
 #, python-format
@@ -2997,19 +2979,19 @@ msgstr "Новый токен для %(name)s"
 
 #: templates/api_access.html
 msgid ""
-"Copy this token now. HomeHub keeps only a fingerprint of it and cannot show "
-"it again."
+"Copy this token now. HomeHub keeps only a fingerprint of it and cannot "
+"show it again."
 msgstr ""
-"Копируйте этот токен сейчас. HomeHub сохраняет только отпечаток пальца и не "
-"может показать его снова."
+"Скопируйте этот токен сейчас. HomeHub хранит только его отпечаток и не "
+"сможет показать его снова."
 
 #: templates/api_access.html
 msgid "Token"
-msgstr "токен"
+msgstr "Токен"
 
 #: templates/api_access.html
 msgid "Copy"
-msgstr "Копия"
+msgstr "Копировать"
 
 #: templates/api_access.html
 msgid "Try it:"
@@ -3017,16 +2999,16 @@ msgstr "Попробуйте:"
 
 #: templates/api_access.html
 msgid "Copy the example"
-msgstr "Копировать пример"
+msgstr "Скопировать пример"
 
 #: templates/api_access.html
 msgid ""
-"Keep it secret: anyone with this token can use what it gives access to. If "
-"it leaks, regenerate or revoke it below."
+"Keep it secret: anyone with this token can use what it gives access to. "
+"If it leaks, regenerate or revoke it below."
 msgstr ""
-"Держите это в секрете: любой, у кого есть этот токен, может использовать то,"
-" к чему он дает доступ. Если он просачивается, восстановить или отменить его"
-" ниже."
+"Храните его в тайне: любой, у кого есть этот токен, сможет использовать "
+"всё, к чему он даёт доступ. Если он утёк, перегенерируйте или отзовите "
+"его ниже."
 
 #: templates/api_access.html
 msgid "Create a token"
@@ -3038,38 +3020,38 @@ msgstr "Имя"
 
 #: templates/api_access.html
 msgid "For example Home Assistant or Hermes"
-msgstr "Home Assistant или Hermes"
+msgstr "Например, Home Assistant или Hermes"
 
 #: templates/api_access.html
 #, python-format
 msgid ""
-"Things this token adds without acting as a family member show this name as "
-"who added them. Up to %(num)s characters; it cannot be the name of a family "
-"member, the admin or another token."
+"Things this token adds without acting as a family member show this name "
+"as who added them. Up to %(num)s characters; it cannot be the name of a "
+"family member, the admin or another token."
 msgstr ""
-"Вещи, которые этот токен добавляет, не выступая в качестве члена семьи, "
-"показывают это имя. До %(num)s символов; это не может быть имя члена семьи, "
-"администратора или другого токена."
+"Всё, что этот токен добавляет без действий от имени члена семьи, будет "
+"показано с этим именем в качестве автора. До %(num)s символов; имя не "
+"может совпадать с именем члена семьи, администратора или другого токена."
 
 #: templates/api_access.html
 msgid "Start from a preset"
-msgstr "Начните с предустановленного"
+msgstr "Начать с шаблона"
 
 #: templates/api_access.html
 msgid "Read everything"
-msgstr "Читать все"
+msgstr "Читать всё"
 
 #: templates/api_access.html
 msgid "Home automation"
-msgstr "Домашняя автоматизация"
+msgstr "Умный дом"
 
 #: templates/api_access.html
 msgid "AI assistant"
-msgstr "Помощник AI"
+msgstr "ИИ-ассистент"
 
 #: templates/api_access.html
 msgid "Access per tool"
-msgstr "Доступ к инструменту"
+msgstr "Доступ по инструментам"
 
 #: templates/api_access.html
 msgid "Tool"
@@ -3077,7 +3059,7 @@ msgstr "Инструмент"
 
 #: templates/api_access.html
 msgid "Read & write:"
-msgstr "Читать и писать:"
+msgstr "Чтение и запись:"
 
 #: templates/api_access.html
 #, python-format
@@ -3086,26 +3068,26 @@ msgstr "%(tool)s: %(level)s"
 
 #: templates/api_access.html
 msgid "Act as family members"
-msgstr "Действовать как члены семьи"
+msgstr "Действовать от имени членов семьи"
 
 #: templates/api_access.html
 msgid ""
-"Lets the client say which family member a change is for (the \"by\" field), "
-"for example the person who messaged an AI assistant. Needed to set who is "
-"home or a person's status. Never includes the admin."
+"Lets the client say which family member a change is for (the \"by\" "
+"field), for example the person who messaged an AI assistant. Needed to "
+"set who is home or a person's status. Never includes the admin."
 msgstr ""
-"Позволяет клиенту сказать, для какого члена семьи происходит изменение (в "
-"поле «по»), например, человек, который отправил сообщение помощнику ИИ. "
-"Необходимо установить, кто является домом или статусом человека. Никогда не "
-"включайте админ."
+"Позволяет клиенту указать, для кого из членов семьи сделано изменение "
+"(поле «by»), например для человека, который написал ИИ-ассистенту. Нужно,"
+" чтобы задавать, кто дома, или статус человека. Администратор сюда "
+"никогда не входит."
 
 #: templates/api_access.html
 msgid ""
 "Act as family members was turned on, because setting who is home or a "
 "person's status needs it."
 msgstr ""
-"Действовать как члены семьи было включено, потому что установка, кто дома "
-"или статус человека нуждается в нем."
+"Параметр «Действовать от имени членов семьи» включён, потому что он "
+"нужен, чтобы задавать, кто дома, или статус человека."
 
 #: templates/api_access.html
 msgid "Allow deleting"
@@ -3115,22 +3097,23 @@ msgstr "Разрешить удаление"
 msgid ""
 "Lets the token move items to the trash, where they can be restored for 7 "
 "days: reminders, shopping items, one-off chores, notes, recipes, expiry "
-"items and expenses, in the tools it has with Read & write. Leave it off for "
-"AI agents: text they read can try to trick them into removing things."
+"items and expenses, in the tools it has with Read & write. Leave it off "
+"for AI agents: text they read can try to trick them into removing things."
 msgstr ""
-"Позволяет токену перемещать предметы в мусор, где они могут быть "
-"восстановлены в течение 7 дней: напоминания, предметы покупок, разовые дела,"
-" заметки, рецепты, предметы и расходы, в инструментах, которые он имеет с "
-"Read & write. Оставьте это для агентов ИИ: текст, который они читают, может "
-"попытаться обмануть их."
+"Позволяет токену перемещать элементы в корзину, откуда их можно "
+"восстановить в течение 7 дней: напоминания, позиции списка покупок, "
+"разовые дела, заметки, рецепты, позиции со сроком годности и расходы — в "
+"тех инструментах, где у него есть «Чтение и запись». Для ИИ-агентов лучше"
+" не включать: текст, который они читают, может попытаться обманом "
+"заставить их что-то удалить."
 
 #: templates/api_access.html
 msgid ""
-"Whatever a token can read can leave your home if the client passes it on. AI"
-" agents usually send what they read to their provider."
+"Whatever a token can read can leave your home if the client passes it on."
+" AI agents usually send what they read to their provider."
 msgstr ""
-"Все, что может прочитать токен, может покинуть ваш дом, если клиент передает"
-" его. Агенты ИИ обычно отправляют то, что они читают своему провайдеру."
+"Всё, что токен может читать, может покинуть ваш дом, если клиент передаст"
+" это дальше. ИИ-агенты обычно отправляют прочитанное своему провайдеру."
 
 #: templates/api_access.html
 msgid "Create token"
@@ -3142,73 +3125,72 @@ msgstr "Токены"
 
 #: templates/api_access.html templates/api_access_locked.html
 msgid "API guide"
-msgstr "Руководство API"
+msgstr "руководстве по API"
 
 #: templates/api_access.html templates/api_access_locked.html
 #, python-format
 msgid ""
-"Endpoints, examples for Home Assistant and scripts, and tips for AI agents "
-"are in the %(link)s."
+"Endpoints, examples for Home Assistant and scripts, and tips for AI "
+"agents are in the %(link)s."
 msgstr ""
-"Конечные точки, примеры для домашнего помощника и скриптов, а также советы "
-"для агентов ИИ находятся в %(link)s."
+"Конечные точки, примеры для Home Assistant и скриптов и советы для "
+"ИИ-агентов описаны в %(link)s."
 
 #: templates/api_access.html
 msgid "Revoked"
-msgstr "отмененный"
+msgstr "Отозван"
 
 #: templates/api_access.html
 msgid "Switched off in config.yml"
-msgstr "Выключен в config.yml"
+msgstr "Отключено в config.yml"
 
 #: templates/api_access.html
 msgid "Acts as family members"
-msgstr "Действует как члены семьи"
+msgstr "Действует от имени членов семьи"
 
 #: templates/api_access.html
 msgid "Can move reminders to the trash"
-msgstr "Может переместить напоминания в мусор"
+msgstr "Может перемещать напоминания в корзину"
 
 #: templates/api_access.html
 msgid "Can move items to the trash"
-msgstr "Может перемещать предметы в мусор"
+msgstr "Может перемещать элементы в корзину"
 
 #: templates/api_access.html
 msgid ""
-"Made when Allow deleting covered reminders only, so it still does. To let a "
-"client delete in other tools too, create a new token."
+"Made when Allow deleting covered reminders only, so it still does. To let"
+" a client delete in other tools too, create a new token."
 msgstr ""
-"При этом они могут быть только напоминанием о том, что они есть. Чтобы "
-"позволить клиенту удалить и другие инструменты, создайте новый токен."
+"Создан, когда «Разрешить удаление» распространялось только на "
+"напоминания, поэтому так и остаётся. Чтобы клиент мог удалять и в других "
+"инструментах, создайте новый токен."
 
 #: templates/api_access.html
 msgid ""
-"This token has the same name as a family member or the admin, so its changes"
-" would look like theirs. Writes are blocked until it is renamed."
+"This token has the same name as a family member or the admin, so its "
+"changes would look like theirs. Writes are blocked until it is renamed."
 msgstr ""
-"Этот токен имеет то же имя, что и член семьи или администратор, поэтому его "
-"изменения будут выглядеть как их. Писания блокируются до тех пор, пока их не"
-" переименуют."
+"У этого токена то же имя, что у члена семьи или администратора, поэтому "
+"его изменения выглядели бы как их изменения. Запись заблокирована, пока "
+"токен не будет переименован."
 
 #: templates/api_access.html
 msgid "Currently reaches nothing: its tools are switched off in config.yml."
-msgstr ""
-"В настоящее время ничего не достигает: его инструменты выключены на "
-"config.yml."
+msgstr "Сейчас ни к чему не даёт доступа: его инструменты отключены в config.yml."
 
 #: templates/api_access.html
 #, python-format
 msgid "Created %(time)s"
-msgstr "Создано %(time)s"
+msgstr "Создан %(time)s"
 
 #: templates/api_access.html
 #, python-format
 msgid "Last used %(time)s"
-msgstr "Последний использованный %(time)s"
+msgstr "Последнее использование: %(time)s"
 
 #: templates/api_access.html
 msgid "Not used yet"
-msgstr "Не используется пока"
+msgstr "Ещё не использовался"
 
 #: templates/api_access.html
 #, python-format
@@ -3216,50 +3198,50 @@ msgid ""
 "Make a new token for %(name)s? The current one stops working at once, so "
 "update whatever uses it."
 msgstr ""
-"Создать новый токен для %(name)s? Текущий перестает работать сразу, поэтому "
-"обновляйте все, что его использует."
+"Создать новый токен для %(name)s? Текущий сразу перестанет работать, "
+"поэтому обновите всё, что его использует."
 
 #: templates/api_access.html
 #, python-format
 msgid "Make a new token for %(name)s? It gets the same access as before."
-msgstr ""
-"Создать новый токен для %(name)s? Доступ к нему такой же, как и раньше."
+msgstr "Создать новый токен для %(name)s? Он получит тот же доступ, что и раньше."
 
 #: templates/api_access.html
 msgid "Regenerate"
-msgstr "восстанавливать"
+msgstr "Перегенерировать"
 
 #: templates/api_access.html
 #, python-format
 msgid "Delete %(name)s? Its activity history is deleted too."
-msgstr "Удалить %(name)s? Историю его деятельности также удаляют."
+msgstr "Удалить %(name)s? История его активности тоже будет удалена."
 
 #: templates/api_access.html
 msgid ""
-"Deleting it also deletes its activity history. To keep a copy, download it "
-"as CSV first."
+"Deleting it also deletes its activity history. To keep a copy, download "
+"it as CSV first."
 msgstr ""
-"Удаление также удаляет историю его деятельности. Чтобы сохранить копию, "
-"сначала загрузите ее как CSV."
+"Вместе с ним удаляется и история его активности. Чтобы сохранить копию, "
+"сначала скачайте её в формате CSV."
 
 #: templates/api_access.html
 #, python-format
 msgid "Revoke %(name)s? Anything that uses this token stops working at once."
 msgstr ""
-"Отзыв %(name)s? Все, что использует этот токен, перестает работать сразу."
+"Отозвать %(name)s? Всё, что использует этот токен, сразу перестанет "
+"работать."
 
 #: templates/api_access.html
 msgid "Revoke"
-msgstr "отозвать"
+msgstr "Отозвать"
 
 #: templates/api_access.html
 msgid "Recent activity"
-msgstr "Последние события"
+msgstr "Последняя активность"
 
 #: templates/api_access.html
 #, python-format
 msgid "View all (%(num)s)"
-msgstr "Смотреть все (%(num)s)"
+msgstr "Показать все (%(num)s)"
 
 #: templates/api_access.html templates/api_activity.html
 msgid "Download CSV"
@@ -3267,69 +3249,69 @@ msgstr "Скачать CSV"
 
 #: templates/api_access.html templates/api_activity.html
 msgid "No changes made with this token yet."
-msgstr "Никаких изменений с этим токеном пока нет."
+msgstr "С помощью этого токена пока не вносилось изменений."
 
 #: templates/api_access.html
 msgid "No tokens yet. The API is off."
-msgstr "Никаких токенов. API выключен."
+msgstr "Токенов пока нет. API отключён."
 
 #: templates/api_access.html
 msgid "On the server you can do the same with:"
-msgstr "На сервере вы можете сделать то же самое:"
+msgstr "На сервере то же самое можно сделать так:"
 
 #: templates/api_access_locked.html
 msgid ""
-"Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use "
-"HomeHub."
+"Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use"
+" HomeHub."
 msgstr ""
-"Токены позволяют Home Assistant, ярлыки телефонов, скрипты и помощники ИИ "
-"использовать HomeHub."
+"Токены позволяют Home Assistant, ярлыкам на телефоне, скриптам и "
+"ИИ-ассистентам использовать HomeHub."
 
 #: templates/api_access_locked.html
 msgid "Set an admin password first"
-msgstr "Сначала установите пароль admin"
+msgstr "Сначала задайте пароль администратора"
 
 #: templates/api_access_locked.html
 msgid ""
 "Tokens can read and change your household's data, so this page needs an "
 "admin password. On the server, run:"
 msgstr ""
-"Токены могут читать и изменять данные вашего дома, поэтому на этой странице "
-"нужен пароль администратора. На сервере запустите:"
+"Токены могут читать и изменять данные вашего дома, поэтому для этой "
+"страницы нужен пароль администратора. На сервере выполните:"
 
 #: templates/api_access_locked.html
 msgid ""
-"Then switch to the admin user, unlock it, and open Admin tools > API access "
-"again."
+"Then switch to the admin user, unlock it, and open Admin tools > API "
+"access again."
 msgstr ""
-"Затем переключитесь на пользователя администратора, разблокируйте его и "
-"снова откройте инструменты администратора > доступ к API."
+"Затем переключитесь на пользователя-администратора, разблокируйте его и "
+"снова откройте «Инструменты администратора» > «Доступ к API»."
 
 #: templates/api_access_locked.html
 msgid "Until then, you can manage tokens on the server instead, for example:"
-msgstr "До тех пор вы можете управлять токенами на сервере, например:"
+msgstr "А пока можно управлять токенами на сервере, например:"
 
 #: templates/api_activity.html
 #, python-format
 msgid "Activity of %(name)s"
-msgstr "Активность %(name)s"
+msgstr "Активность: %(name)s"
 
 #: templates/api_activity.html
 #, python-format
 msgid ""
-"Every change made with this token, newest first. HomeHub keeps the latest "
-"%(num)s."
+"Every change made with this token, newest first. HomeHub keeps the latest"
+" %(num)s."
 msgstr ""
-"Каждое изменение, сделанное с помощью этого токена, сначала новейшее. "
-"HomeHub сохраняет последние %(num)s"
+"Все изменения, сделанные с этим токеном, сначала новые. HomeHub хранит "
+"последние %(num)s."
 
 #: templates/api_activity.html
 #, python-format
 msgid "%(num)s change"
 msgid_plural "%(num)s changes"
-msgstr[0] "Изменение %(num)s"
-msgstr[1] "изменения %(num)s"
-msgstr[2] "изменения %(num)s"
+msgstr[0] "%(num)s изменение"
+msgstr[1] "%(num)s изменения"
+msgstr[2] "%(num)s изменений"
 
 #: templates/api_activity.html
 msgid "Time"
@@ -3337,15 +3319,15 @@ msgstr "Время"
 
 #: templates/api_activity.html
 msgid "Acting as"
-msgstr "Действовать как"
+msgstr "Действует как"
 
 #: templates/api_activity.html
 msgid "Action"
-msgstr "Меры"
+msgstr "Действие"
 
 #: templates/backup_restore.html
 msgid "Back to backups"
-msgstr "Вернуться в Backups"
+msgstr "Назад к резервным копиям"
 
 #: templates/backup_restore.html
 msgid "Restore a backup"
@@ -3353,7 +3335,7 @@ msgstr "Восстановить резервную копию"
 
 #: templates/backup_restore.html
 msgid "Created:"
-msgstr "Создано:"
+msgstr "Создана:"
 
 #: templates/backup_restore.html
 #, python-format
@@ -3366,14 +3348,14 @@ msgstr "Размер:"
 
 #: templates/backup_restore.html
 msgid "What to restore"
-msgstr "Что восстанавливать"
+msgstr "Что восстановить"
 
 #: templates/backup_restore.html
 #, python-format
 msgid "%(num)s file"
 msgid_plural "%(num)s files"
 msgstr[0] "%(num)s файл"
-msgstr[1] "%(num)s файлов"
+msgstr[1] "%(num)s файла"
 msgstr[2] "%(num)s файлов"
 
 #: templates/backup_restore.html
@@ -3381,33 +3363,34 @@ msgid ""
 "Everything in the database is replaced together: notes, lists, expenses, "
 "reminders, settings and the admin password."
 msgstr ""
-"Все в базе данных заменяется вместе: заметки, списки, расходы, напоминания, "
-"настройки и пароль администратора."
+"Всё в базе данных заменяется целиком: заметки, списки, расходы, "
+"напоминания, настройки и пароль администратора."
 
 #: templates/backup_restore.html
 msgid ""
 "Your current config.yml is not changed. The backup's copy is shown "
 "afterwards so you can bring back custom settings yourself."
 msgstr ""
-"Ваш текущий config.yml не изменяется. Копия резервной копии отображается "
-"позже, так что вы можете вернуть пользовательские настройки самостоятельно."
+"Ваш текущий config.yml не изменяется. После восстановления показывается "
+"копия из резервной копии, чтобы вы могли вручную вернуть свои настройки."
 
 #: templates/backup_restore.html
 msgid ""
-"Restoring the database without its files, or files without the database, can"
-" leave entries that point at missing files and files that nothing points to."
+"Restoring the database without its files, or files without the database, "
+"can leave entries that point at missing files and files that nothing "
+"points to."
 msgstr ""
-"Восстановление базы данных без ее файлов или файлов без базы данных может "
-"оставить записи, которые указывают на недостающие файлы и файлы, на которые "
-"ничего не указывает."
+"Если восстановить базу данных без файлов или файлы без базы данных, могут"
+" остаться записи, указывающие на отсутствующие файлы, и файлы, на которые"
+" ничего не указывает."
 
 #: templates/backup_restore.html
 msgid ""
-"Before anything is replaced, the current data is saved as a safety backup in"
-" the list."
+"Before anything is replaced, the current data is saved as a safety backup"
+" in the list."
 msgstr ""
-"Прежде чем что-либо будет заменено, текущие данные будут сохранены в "
-"качестве резервной копии в списке."
+"Перед заменой текущие данные сохраняются в списке как страховочная "
+"резервная копия."
 
 #: templates/backup_restore.html templates/base.html
 msgid "Admin password"
@@ -3423,63 +3406,58 @@ msgstr "Резервные копии"
 
 #: templates/backups.html
 msgid ""
-"Backups are saved on the server in data/backups/. The flask backup command "
-"saves to the same folder, so its backups show up here too."
+"Backups are saved on the server in data/backups/. The flask backup "
+"command saves to the same folder, so its backups show up here too."
 msgstr ""
-"Резервные копии сохраняются на сервере в данных / резервных копиях /. "
-"Команда резервного копирования флакона сохраняется в той же папке, поэтому "
-"ее резервные копии также отображаются здесь."
+"Резервные копии хранятся на сервере в data/backups/. Команда flask backup"
+" сохраняет в ту же папку, поэтому её копии тоже появятся здесь."
 
 #: templates/backups.html
 msgid "Data was restored. Restart HomeHub so everything uses it."
-msgstr ""
-"Данные были восстановлены. Перезагрузите HomeHub, чтобы все его "
-"использовали."
+msgstr "Данные восстановлены. Перезапустите HomeHub, чтобы всё использовало их."
 
 #: templates/backups.html
 msgid "On the server, run:"
-msgstr "На сервере запустите:"
+msgstr "На сервере выполните:"
 
 #: templates/backups.html
 msgid "Config from the restored backup"
-msgstr "Config из восстановленной резервной копии"
+msgstr "Конфигурация из восстановленной резервной копии"
 
 #: templates/backups.html
 msgid ""
-"This is the config.yml from the backup. HomeHub did not change your current "
-"config.yml. To bring back your custom settings, copy what you need from it "
-"into config.yml on the server and restart HomeHub."
+"This is the config.yml from the backup. HomeHub did not change your "
+"current config.yml. To bring back your custom settings, copy what you "
+"need from it into config.yml on the server and restart HomeHub."
 msgstr ""
-"Это config.yml из резервной копии. HomeHub не изменил ваш текущий "
-"config.yml. Чтобы вернуть ваши пользовательские настройки, скопируйте то, "
-"что вам нужно из него в config.yml на сервере и перезагрузите HomeHub."
+"Это config.yml из резервной копии. HomeHub не менял ваш текущий "
+"config.yml. Чтобы вернуть свои настройки, скопируйте нужное из него в "
+"config.yml на сервере и перезапустите HomeHub."
 
 #: templates/backups.html
 #, python-format
-msgid ""
-"Passwords and keys are hidden below. The full file is saved as %(path)s."
-msgstr "Пароли и ключи скрыты ниже. Полный файл сохраняется как %(path)s."
+msgid "Passwords and keys are hidden below. The full file is saved as %(path)s."
+msgstr "Пароли и ключи ниже скрыты. Полный файл сохранён как %(path)s."
 
 #: templates/backups.html
 msgid "Delete the saved config from the backup?"
-msgstr "Удалить сохраненный конфигуратор из резервной копии?"
+msgstr "Удалить сохранённую конфигурацию из резервной копии?"
 
 #: templates/backups.html
 msgid "Done, delete this copy"
-msgstr "Сделано, удалите эту копию"
+msgstr "Готово, удалить эту копию"
 
 #: templates/backups.html
 msgid "Restoring backup…"
-msgstr "Восстановление резервного..."
+msgstr "Восстановление резервной копии…"
 
 #: templates/backups.html
 msgid "Creating backup…"
-msgstr "Создание резервного..."
+msgstr "Создание резервной копии…"
 
 #: templates/backups.html
 msgid "You can leave this page; the work carries on in the background."
-msgstr ""
-"Вы можете оставить эту страницу; работа продолжается в фоновом режиме."
+msgstr "Эту страницу можно покинуть; работа продолжится в фоновом режиме."
 
 #: templates/backups.html
 msgid "Create a backup"
@@ -3487,30 +3465,29 @@ msgstr "Создать резервную копию"
 
 #: templates/backups.html
 msgid "What to include"
-msgstr "Что включать"
+msgstr "Что включить"
 
 #: templates/backups.html
 msgid ""
-"Backups that include config.yml may contain the site password in plain text."
-" Keep them somewhere safe."
+"Backups that include config.yml may contain the site password in plain "
+"text. Keep them somewhere safe."
 msgstr ""
-"Резервные копии, которые включают config.yml, могут содержать пароль сайта в"
-" простом тексте. Держите их в безопасном месте."
+"Резервные копии, включающие config.yml, могут содержать пароль сайта в "
+"открытом виде. Храните их в надёжном месте."
 
 #: templates/backups.html
 msgid "Total before compression:"
-msgstr "Всего перед сжатием:"
+msgstr "Всего до сжатия:"
 
 #: templates/backups.html
 msgid ""
-"This backup is large. It can take a long time to create and download, and "
-"needs that much free disk space on the server. For very large backups, the "
-"flask backup command on the server is quicker."
+"This backup is large. It can take a long time to create and download, and"
+" needs that much free disk space on the server. For very large backups, "
+"the flask backup command on the server is quicker."
 msgstr ""
-"Эта резервная копия большая. Это может занять много времени для создания и "
-"загрузки и требует много свободного дискового пространства на сервере. Для "
-"очень больших резервных копий команда резервного копирования на сервере "
-"быстрее."
+"Эта резервная копия большая. Её создание и скачивание может занять много "
+"времени, и на сервере нужно столько же свободного места на диске. Для "
+"очень больших копий команда flask backup на сервере работает быстрее."
 
 #: templates/backups.html
 msgid "Create backup"
@@ -3518,39 +3495,39 @@ msgstr "Создать резервную копию"
 
 #: templates/backups.html
 msgid "Saved backups"
-msgstr "Спасенные резервные копии"
+msgstr "Сохранённые резервные копии"
 
 #: templates/backups.html
 #, python-format
 msgid "%(num)s backup, %(size)s in total"
 msgid_plural "%(num)s backups, %(size)s in total"
-msgstr[0] "%(num)s backup, %(size)s in total"
-msgstr[1] "%(num)s backups, %(size)s in total"
-msgstr[2] "%(num)s backups, %(size)s in total"
+msgstr[0] "%(num)s резервная копия, всего %(size)s"
+msgstr[1] "%(num)s резервные копии, всего %(size)s"
+msgstr[2] "%(num)s резервных копий, всего %(size)s"
 
 #: templates/backups.html
 msgid ""
-"A backup only protects you once it is copied to another device, such as a "
-"laptop, a USB drive or cloud storage. Download it after creating it; you can"
-" then delete it here to free up space on the server."
+"A backup only protects you once it is copied to another device, such as a"
+" laptop, a USB drive or cloud storage. Download it after creating it; you"
+" can then delete it here to free up space on the server."
 msgstr ""
-"Резервное копирование защищает вас только после его копирования на другое "
-"устройство, такое как ноутбук, USB-накопитель или облачное хранилище. "
-"Загрузите его после создания; затем вы можете удалить его здесь, чтобы "
+"Резервная копия защищает вас только после того, как будет скопирована на "
+"другое устройство: ноутбук, USB-накопитель или облачное хранилище. "
+"Скачайте её после создания; затем её можно удалить здесь, чтобы "
 "освободить место на сервере."
 
 #: templates/backups.html
 msgid "Safety backup"
-msgstr "Резервное копирование"
+msgstr "Страховочная копия"
 
 #: templates/backups.html
 #, python-format
 msgid ""
-"Made automatically before the restore at %(time)s. Restore it to undo that "
-"restore."
+"Made automatically before the restore at %(time)s. Restore it to undo "
+"that restore."
 msgstr ""
-"Сделано автоматически перед восстановлением в %(time)s. Восстановите его, "
-"чтобы отменить это восстановление."
+"Создана автоматически перед восстановлением в %(time)s. Восстановите её, "
+"чтобы отменить то восстановление."
 
 #: templates/backups.html
 #, python-format
@@ -3559,70 +3536,70 @@ msgstr "Удалить резервную копию %(name)s?"
 
 #: templates/backups.html
 msgid "No backups yet."
-msgstr "Никаких подкреплений."
+msgstr "Резервных копий пока нет."
 
 #: templates/backups.html
 msgid "Restore from a backup file"
-msgstr "Восстановление из резервного файла"
+msgstr "Восстановить из файла резервной копии"
 
 #: templates/backups.html
 msgid ""
-"Choose a HomeHub backup zip. Next you pick what to restore. The file is only"
-" kept on the server until the restore is done or cancelled."
+"Choose a HomeHub backup zip. Next you pick what to restore. The file is "
+"only kept on the server until the restore is done or cancelled."
 msgstr ""
-"Выберите резервную копию HomeHub. Затем выберите, что восстановить. Файл "
-"хранится на сервере только до тех пор, пока восстановление не будет "
-"завершено или отменено."
+"Выберите ZIP-архив резервной копии HomeHub. Затем вы выберете, что "
+"восстанавливать. Файл хранится на сервере только до завершения или отмены"
+" восстановления."
 
 #: templates/backups.html
 msgid "Backup zip"
-msgstr "Запасной зип"
+msgstr "ZIP-архив копии"
 
 #: templates/backups.html templates/base.html templates/login.html
 msgid "Continue"
-msgstr "Продолжать"
+msgstr "Продолжить"
 
 #: templates/backups.html
 msgid ""
 "Larger than the upload limit? Raise max_upload_mb in config.yml (and the "
-"limit of any reverse proxy in front of HomeHub), or restore it on the server"
-" with flask restore."
+"limit of any reverse proxy in front of HomeHub), or restore it on the "
+"server with flask restore."
 msgstr ""
-"Больше, чем лимит загрузки? Поднимите max upload mb на config.yml (и предел "
-"любого обратного прокси перед HomeHub), или восстановите его на сервере с "
-"помощью фляжки восстановления."
+"Больше лимита загрузки? Увеличьте max_upload_mb в config.yml (и лимит "
+"любого обратного прокси перед HomeHub) или восстановите копию на сервере "
+"командой flask restore."
 
 #: templates/base.html
 msgid "Close menu"
-msgstr "Закрытое меню"
+msgstr "Закрыть меню"
 
 #: templates/base.html
 msgid "Welcome"
-msgstr "Добро пожаловать."
+msgstr "Добро пожаловать"
 
 #: templates/base.html templates/upload.html
 msgid "Shared Cloud"
-msgstr "Совместное облако"
+msgstr "Shared Cloud"
 
 #: templates/base.html templates/shorten.html
 msgid "URL Shortener"
-msgstr "Укороченный URL"
+msgstr "Сокращатель ссылок"
 
 #: templates/base.html templates/media.html
 msgid "Media Downloader"
-msgstr "Media Downloader"
+msgstr "Загрузчик медиа"
 
 #: templates/base.html templates/pdfs.html
 msgid "PDF Compressor"
-msgstr "PDF компрессор"
+msgstr "Сжатие PDF"
 
 #: templates/base.html
 msgid "QR Generator"
-msgstr "QR генератор"
+msgstr "Генератор QR-кодов"
 
 #: templates/base.html
 msgid "Admin"
-msgstr "администратор"
+msgstr "Администратор"
 
 #: templates/base.html
 msgid "Menu"
@@ -3630,7 +3607,7 @@ msgstr "Меню"
 
 #: templates/base.html
 msgid "Switch user"
-msgstr "Пользователь Switch"
+msgstr "Сменить пользователя"
 
 #: templates/base.html
 msgid "Current user"
@@ -3638,20 +3615,20 @@ msgstr "Текущий пользователь"
 
 #: templates/base.html
 msgid "Log out"
-msgstr "Выходи."
+msgstr "Выйти"
 
 #: templates/base.html
 msgid "Logout"
-msgstr "Выход"
+msgstr "Выйти"
 
 #: templates/base.html
 msgid "buying me a coffee"
-msgstr "Купи мне кофе"
+msgstr "угостить меня кофе"
 
 #: templates/base.html
 #, python-format
 msgid "If you found this useful, consider %(link)s"
-msgstr "Если вам это было полезно, рассмотрите %(link)s"
+msgstr "Если это было полезно, подумайте о том, чтобы %(link)s"
 
 #: templates/base.html
 #, python-format
@@ -3672,8 +3649,7 @@ msgstr "Выберите пользователя"
 
 #: templates/base.html
 msgid "Pick your name to personalize your HomeHub experience."
-msgstr ""
-"Выберите свое имя, чтобы персонализировать свой опыт работы на HomeHub."
+msgstr "Выберите своё имя, чтобы персонализировать работу с HomeHub."
 
 #: templates/base.html
 msgid "User"
@@ -3681,65 +3657,65 @@ msgstr "Пользователь"
 
 #: templates/chores.html
 msgid "To-Do / Chores"
-msgstr "Для дела / Chores"
+msgstr "Задачи и дела"
 
 #: templates/chores.html
 #, python-format
 msgid "%(count)s open, %(done)s done"
-msgstr "%(count)s open, %(done)s done"
+msgstr "открыто: %(count)s, выполнено: %(done)s"
 
 #: templates/chores.html
 #, python-format
 msgid "%(count)s open"
-msgstr "%(count)s открыт"
+msgstr "открыто: %(count)s"
 
 #: templates/chores.html
 msgid "Show on welcome page"
-msgstr "Показать на странице Welcome"
+msgstr "Показывать на странице приветствия"
 
 #: templates/chores.html
 msgid "Chore"
-msgstr "хор"
+msgstr "Дело"
 
 #: templates/chores.html
 msgid "Add a chore"
-msgstr "Добавить ручку"
+msgstr "Добавить дело"
 
 #: templates/chores.html
 msgid "Tags (assignees, context)"
-msgstr "Tags (адресаты, контекст)"
+msgstr "Теги (исполнители, контекст)"
 
 #: templates/chores.html templates/index.html
 msgid "Update"
-msgstr "обновление"
+msgstr "Обновить"
 
 #: templates/chores.html
 msgid "Recurring chore"
-msgstr "Повторяющаяся работа"
+msgstr "Повторяющееся дело"
 
 #: templates/chores.html templates/index.html
 msgid "Repeat this every"
-msgstr "Повторяйте каждый"
+msgstr "Повторять каждые"
 
 #: templates/chores.html
 msgid "Unit"
-msgstr "Подразделение"
+msgstr "Единица"
 
 #: templates/chores.html templates/index.html
 msgid "day"
-msgstr "день"
+msgstr "дн."
 
 #: templates/chores.html templates/index.html
 msgid "week"
-msgstr "неделя"
+msgstr "нед."
 
 #: templates/chores.html templates/index.html
 msgid "month"
-msgstr "месяц"
+msgstr "мес."
 
 #: templates/chores.html templates/index.html
 msgid "year"
-msgstr "год"
+msgstr "г."
 
 #: templates/chores.html
 msgid "Starting from"
@@ -3747,7 +3723,7 @@ msgstr "Начиная с"
 
 #: templates/chores.html
 msgid "Till"
-msgstr "Пока"
+msgstr "До"
 
 #: templates/chores.html templates/recipes.html templates/shopping.html
 msgid "Filter by tag:"
@@ -3756,82 +3732,82 @@ msgstr "Фильтр по тегу:"
 #: templates/chores.html templates/index.html templates/recipes.html
 #: templates/shopping.html
 msgid "Clear"
-msgstr "Чисто."
+msgstr "Сбросить"
 
 #: templates/chores.html
 msgid "No chores yet."
-msgstr "Никаких дел."
+msgstr "Дел пока нет."
 
 #: templates/chores.html
 msgid "Completed · Undo"
-msgstr "Завершено · Undo"
+msgstr "Выполнено · Отменить"
 
 #: templates/chores.html
 msgid "Mark Completed"
-msgstr "Марк закончил"
+msgstr "Отметить выполненным"
 
 #: templates/chores.html
 #, python-format
 msgid "Undo completed: %(item)s"
-msgstr "Undo completed: %(item)s"
+msgstr "Отменить выполнение: %(item)s"
 
 #: templates/chores.html
 #, python-format
 msgid "Mark completed: %(item)s"
-msgstr "Маркировка завершена: %(item)s"
+msgstr "Отметить выполненным: %(item)s"
 
 #: templates/chores.html templates/expiry.html templates/media.html
 #: templates/notes.html templates/pdfs.html templates/qr.html
 #: templates/shopping.html templates/shorten.html templates/upload.html
 #, python-format
 msgid "By %(name)s at %(time)s"
-msgstr "По %(name)s в %(time)s"
+msgstr "%(name)s, %(time)s"
 
 #: templates/chores.html
 msgid "Completed. That was its last date."
-msgstr "Закончено. Это было его последнее свидание."
+msgstr "Выполнено. Это была последняя дата."
 
 #: templates/chores.html
 #, python-format
 msgid "Done. Next due on %(date)s"
-msgstr "Готово. Следующий Due on %(date)s"
+msgstr "Готово. Следующий срок: %(date)s"
 
 #: templates/chores.html
 #, python-format
 msgid "Next due on %(date)s"
-msgstr "Следующий Due on %(date)s"
+msgstr "Следующий срок: %(date)s"
 
 #: templates/chores.html templates/index.html
 #, python-format
 msgid "Due %(date)s"
-msgstr "Due %(date)s"
+msgstr "Срок: %(date)s"
 
 #: templates/chores.html templates/shopping.html
 #, python-format
 msgid "Edit %(item)s"
-msgstr "Редактировать %(item)s"
+msgstr "Изменить: %(item)s"
 
 #: templates/chores.html
 msgid "Delete this recurring chore and its schedule?"
-msgstr "Исключить эту повторяющуюся работу и ее график?"
+msgstr "Удалить это повторяющееся дело и его расписание?"
 
 #: templates/chores.html
 msgid "Delete this chore?"
-msgstr "Удалить эту работу?"
+msgstr "Удалить это дело?"
 
 #: templates/chores.html templates/expiry.html templates/media.html
 #: templates/pdfs.html templates/shopping.html templates/upload.html
 #, python-format
 msgid "Delete %(item)s"
-msgstr "Исключить %(item)s"
+msgstr "Удалить: %(item)s"
 
 #: templates/expenses.html
 msgid "Spending by day, with shared balances."
-msgstr "Расходы по дням, с общим балансом."
+msgstr "Расходы по дням с общими балансами."
 
 #: templates/expenses.html
 msgid "Recurring rules & config"
-msgstr "Повторяющиеся правила и конфигурация"
+msgstr "Правила повторения и настройки"
 
 #: templates/expenses.html
 msgid "Total This Month"
@@ -3847,7 +3823,7 @@ msgstr "Ваша доля после разделения"
 
 #: templates/expenses.html
 msgid "Charts"
-msgstr "диаграммы"
+msgstr "Графики"
 
 #: templates/expenses.html
 msgid "People"
@@ -3855,7 +3831,7 @@ msgstr "Люди"
 
 #: templates/expenses.html templates/expenses_recurring.html
 msgid "Daily"
-msgstr "ежедневно"
+msgstr "По дням"
 
 #: templates/expenses.html
 msgid "Budgets"
@@ -3875,77 +3851,77 @@ msgstr "Следующий месяц"
 
 #: templates/expenses.html
 msgid "Sun"
-msgstr "Солнце"
+msgstr "Вс"
 
 #: templates/expenses.html
 msgid "Mon"
-msgstr "Мон"
+msgstr "Пн"
 
 #: templates/expenses.html
 msgid "Tue"
-msgstr "Туи"
+msgstr "Вт"
 
 #: templates/expenses.html
 msgid "Wed"
-msgstr "Свадьба"
+msgstr "Ср"
 
 #: templates/expenses.html
 msgid "Thu"
-msgstr "Ту"
+msgstr "Чт"
 
 #: templates/expenses.html
 msgid "Fri"
-msgstr "Фри"
+msgstr "Пт"
 
 #: templates/expenses.html
 msgid "Sat"
-msgstr "Сидеть"
+msgstr "Сб"
 
 #: templates/expenses.html
 msgid "Entries This Month"
-msgstr "Входы Этот месяц"
+msgstr "Записи за этот месяц"
 
 #: templates/expenses.html
 msgid "Select all"
-msgstr "Выберите все"
+msgstr "Выбрать все"
 
 #: templates/expenses.html
 msgid "Delete Selected"
-msgstr "Удалить выбранный"
+msgstr "Удалить выбранные"
 
 #: templates/expenses.html
 msgid "Download this month's entries as a CSV file"
-msgstr "Скачать записи этого месяца в виде файла CSV"
+msgstr "Скачать записи за этот месяц в виде CSV-файла"
 
 #: templates/expenses.html
 msgid "Export CSV"
-msgstr "Экспорт CSV"
+msgstr "Экспорт в CSV"
 
 #: templates/expenses.html
 msgid "Import CSV"
-msgstr "Импорт CSV"
+msgstr "Импорт из CSV"
 
 #: templates/expenses.html
 msgid "Month Total:"
-msgstr "Месяц тотал:"
+msgstr "Итого за месяц:"
 
 #: templates/expenses.html
 msgid "Export a date range"
-msgstr "Экспорт диапазона дат"
+msgstr "Экспорт за период"
 
 #: templates/expenses.html
 msgctxt "date range"
 msgid "From"
-msgstr "из"
+msgstr "С"
 
 #: templates/expenses.html
 msgctxt "date range"
 msgid "To"
-msgstr "To"
+msgstr "По"
 
 #: templates/expenses.html
 msgid "Export"
-msgstr "экспорт"
+msgstr "Экспорт"
 
 #: templates/expenses.html
 msgid "Balances"
@@ -3953,19 +3929,19 @@ msgstr "Балансы"
 
 #: templates/expenses.html
 msgid "Shared expenses, all months"
-msgstr "Общие расходы, все месяцы"
+msgstr "Общие расходы за все месяцы"
 
 #: templates/expenses.html
 msgid "Net balance"
-msgstr "Чистый баланс"
+msgstr "Итоговый баланс"
 
 #: templates/expenses.html
 msgid "To settle up"
-msgstr "Чтобы успокоиться"
+msgstr "К расчёту"
 
 #: templates/expenses.html
 msgid "This month: paid vs share"
-msgstr "В этом месяце: оплаченная акция"
+msgstr "Этот месяц: оплачено и доля"
 
 #: templates/expenses.html templates/expenses_import.html
 #: templates/expenses_recurring.html templates/index.html
@@ -3978,16 +3954,16 @@ msgstr "Например, продукты"
 
 #: templates/expenses.html templates/expenses_import.html
 msgid "Quantity"
-msgstr "количество"
+msgstr "Количество"
 
 #: templates/expenses.html
 msgid "optional"
-msgstr "необязательный"
+msgstr "необязательно"
 
 #: templates/expenses.html templates/expenses_import.html
 #: templates/expenses_recurring.html
 msgid "Unit Price"
-msgstr "Стоимость единицы"
+msgstr "Цена за единицу"
 
 #: templates/expenses.html
 msgid "Total Amount"
@@ -3995,23 +3971,23 @@ msgstr "Общая сумма"
 
 #: templates/expenses.html templates/expenses_import.html
 msgid "Paid by"
-msgstr "Оплаченный"
+msgstr "Кто заплатил"
 
 #: templates/expenses.html
 msgid "Save Expense"
-msgstr "Экономия расходов"
+msgstr "Сохранить расход"
 
 #: templates/expenses_import.html
 msgid "Settlement"
-msgstr "Урегулирование"
+msgstr "Взаиморасчёт"
 
 #: templates/expenses_import.html
 msgid "Automatic (day before month)"
-msgstr "Автоматический (за день до месяца)"
+msgstr "Автоматически (день перед месяцем)"
 
 #: templates/expenses_import.html
 msgid "Year-month-day (2026-10-21)"
-msgstr "Годовой месяц (2026-10-21)"
+msgstr "Год-месяц-день (2026-10-21)"
 
 #: templates/expenses_import.html
 msgid "Day/month/year (21/10/2026)"
@@ -4023,49 +3999,51 @@ msgstr "Месяц/день/год (10/21/2026)"
 
 #: templates/expenses_import.html
 msgid "Back to expenses"
-msgstr "Вернуться к расходам"
+msgstr "Назад к расходам"
 
 #: templates/expenses_import.html
 msgid "Import expenses"
-msgstr "Импортные расходы"
+msgstr "Импорт расходов"
 
 #: templates/expenses_import.html
 msgid ""
-"Add expenses from a CSV file: one exported from HomeHub, or a bank or UPI "
-"statement. You see every row before anything is saved."
+"Add expenses from a CSV file: one exported from HomeHub, or a bank or UPI"
+" statement. You see every row before anything is saved."
 msgstr ""
-"Добавьте расходы из файла CSV: один экспортируется из HomeHub, или банк или "
-"отчет UPI. Вы видите каждую строку, прежде чем что-либо будет сохранено."
+"Добавьте расходы из CSV-файла: экспортированного из HomeHub или "
+"банковской выписки (в т. ч. UPI). Вы увидите все строки, прежде чем "
+"что-либо будет сохранено."
 
 #: templates/expenses_import.html
 msgid "CSV file"
-msgstr "Файл CSV"
+msgstr "CSV-файл"
 
 #: templates/expenses_import.html
 msgid ""
-"The first row should name the columns. Rows need at least a date, a title "
-"and an amount; you can match the columns on the next step."
+"The first row should name the columns. Rows need at least a date, a title"
+" and an amount; you can match the columns on the next step."
 msgstr ""
-"Первая строка должна называть колонны. Строки должны иметь, по крайней мере,"
-" дату, название и сумму; вы можете сопоставить столбцы на следующем шаге."
+"В первой строке должны быть названия столбцов. В строках нужны как "
+"минимум дата, название и сумма; столбцы можно сопоставить на следующем "
+"шаге."
 
 #: templates/expenses_import.html
 msgid "Preview import"
-msgstr "Предварительный импорт"
+msgstr "Предпросмотр импорта"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "Columns in %(name)s"
-msgstr "Колонки в %(name)s"
+msgstr "Столбцы в %(name)s"
 
 #: templates/expenses_import.html
 msgid "(not in file)"
-msgstr "(не в файле)"
+msgstr "(нет в файле)"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "Column %(num)s"
-msgstr "Колонка %(num)s"
+msgstr "Столбец %(num)s"
 
 #: templates/expenses_import.html
 msgid "Date format"
@@ -4073,11 +4051,11 @@ msgstr "Формат даты"
 
 #: templates/expenses_import.html
 msgid "Paid by, when the file does not say"
-msgstr "Оплачено, если в файле не указано"
+msgstr "Кто заплатил, если в файле не указано"
 
 #: templates/expenses_import.html
 msgid "Choose…"
-msgstr "Выберите..."
+msgstr "Выберите…"
 
 #: templates/expenses_import.html
 #, python-format
@@ -4086,86 +4064,86 @@ msgstr "Выберите столбец для: %(fields)s."
 
 #: templates/expenses_import.html
 msgid "Update preview"
-msgstr "Обновление Preview"
+msgstr "Обновить предпросмотр"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "%(num)s new"
 msgid_plural "%(num)s new"
-msgstr[0] "%(num)s новый"
-msgstr[1] "%(num)s новый"
-msgstr[2] "%(num)s новый"
+msgstr[0] "новых: %(num)s"
+msgstr[1] "новых: %(num)s"
+msgstr[2] "новых: %(num)s"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "%(num)s already saved"
 msgid_plural "%(num)s already saved"
-msgstr[0] "%(num)s уже сэкономлено"
-msgstr[1] "%(num)s уже сэкономлено"
-msgstr[2] "%(num)s уже сэкономлено"
+msgstr[0] "уже сохранено: %(num)s"
+msgstr[1] "уже сохранено: %(num)s"
+msgstr[2] "уже сохранено: %(num)s"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "%(num)s repeated in the file"
 msgid_plural "%(num)s repeated in the file"
-msgstr[0] "%(num)s повторяется в файле"
-msgstr[1] "%(num)s повторяется в файле"
-msgstr[2] "%(num)s повторяется в файле"
+msgstr[0] "повторяется в файле: %(num)s"
+msgstr[1] "повторяется в файле: %(num)s"
+msgstr[2] "повторяется в файле: %(num)s"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "%(num)s cannot be imported"
 msgid_plural "%(num)s cannot be imported"
-msgstr[0] "%(num)s не может быть импортирован"
-msgstr[1] "%(num)s не может быть импортирован"
-msgstr[2] "%(num)s не может быть импортирован"
+msgstr[0] "нельзя импортировать: %(num)s"
+msgstr[1] "нельзя импортировать: %(num)s"
+msgstr[2] "нельзя импортировать: %(num)s"
 
 #: templates/expenses_import.html
 msgid ""
-"Rows that match a saved expense (same date, title, amount and payer), or an "
-"earlier row in this file, start unticked. Tick them if they really are "
-"separate expenses."
+"Rows that match a saved expense (same date, title, amount and payer), or "
+"an earlier row in this file, start unticked. Tick them if they really are"
+" separate expenses."
 msgstr ""
-"Строки, которые соответствуют сохраненным расходам (та же дата, название, "
-"сумма и плательщик) или более ранней строке в этом файле, начинаются без "
-"галочки. Отметьте их, если это действительно отдельные расходы."
+"Строки, совпадающие с сохранённым расходом (та же дата, название, сумма и"
+" плательщик) или с более ранней строкой этого файла, по умолчанию не "
+"отмечены. Отметьте их, если это действительно отдельные расходы."
 
 #: templates/expenses_import.html
 msgid "Import"
-msgstr "импорт"
+msgstr "Импортировать"
 
 #: templates/expenses_import.html
 msgid "Status"
-msgstr "статус"
+msgstr "Статус"
 
 #: templates/expenses_import.html
 #, python-format
 msgid "Import row %(num)s"
-msgstr "Импортный ряд %(num)s"
+msgstr "Импортировать строку %(num)s"
 
 #: templates/expenses_import.html
 msgid "New"
-msgstr "Новый"
+msgstr "Новая"
 
 #: templates/expenses_import.html
 msgid "Already saved"
-msgstr "Уже спасенный"
+msgstr "Уже сохранено"
 
 #: templates/expenses_import.html
 msgid "Repeated in the file"
-msgstr "Повторяется в файле"
+msgstr "Повтор в файле"
 
 #: templates/expenses_import.html
 msgid "Start over"
-msgstr "Начинай сначала."
+msgstr "Начать заново"
 
 #: templates/expenses_import.html
 msgid "Import ticked rows"
-msgstr "Импортные тикающие ряды"
+msgstr "Импортировать отмеченные строки"
 
 #: templates/expenses_recurring.html
 msgid "Back to Calendar"
-msgstr "Вернуться в Календарь"
+msgstr "Назад к календарю"
 
 #: templates/expenses_recurring.html
 msgid "Recurring Expense Rules"
@@ -4173,7 +4151,7 @@ msgstr "Правила повторяющихся расходов"
 
 #: templates/expenses_recurring.html
 msgid "Recurring Rules"
-msgstr "повторяющиеся правила"
+msgstr "Правила повторения"
 
 #: templates/expenses_recurring.html
 msgid "General Settings"
@@ -4193,65 +4171,65 @@ msgstr "ежемесячно"
 
 #: templates/expenses_recurring.html
 msgid "day_of_month"
-msgstr "день месяц"
+msgstr "день месяца"
 
 #: templates/expenses_recurring.html
 msgid "calendar"
-msgstr "календарь"
+msgstr "календарный месяц"
 
 #: templates/expenses_recurring.html
 msgid "by shares"
-msgstr "акциями"
+msgstr "по долям"
 
 #: templates/expenses_recurring.html
 msgid "by percentage"
-msgstr "в процентах"
+msgstr "по процентам"
 
 #: templates/expenses_recurring.html
 msgid "by amount"
-msgstr "сумма"
+msgstr "по суммам"
 
 #: templates/expenses_recurring.html
 msgid "Active Rules"
-msgstr "Активные правила"
+msgstr "Действующие правила"
 
 #: templates/expenses_recurring.html
 #, python-format
 msgid "by %(name)s"
-msgstr "%(name)s"
+msgstr "от %(name)s"
 
 #: templates/expenses_recurring.html
 #, python-format
 msgid "split with %(names)s"
-msgstr "Разделение на %(names)s"
+msgstr "разделено с %(names)s"
 
 #: templates/expenses_recurring.html
 msgid ""
-"Editing a recurring rule can affect generated entries. Choose a strategy to "
-"avoid accidental history loss."
+"Editing a recurring rule can affect generated entries. Choose a strategy "
+"to avoid accidental history loss."
 msgstr ""
-"Редактирование повторяющегося правила может повлиять на генерируемые записи."
-" Выберите стратегию, чтобы избежать случайной потери истории."
+"Изменение повторяющегося правила может затронуть созданные записи. "
+"Выберите стратегию, чтобы случайно не потерять историю."
 
 #: templates/expenses_recurring.html
 msgid "Default Qty"
-msgstr "По умолчанию Qty"
+msgstr "Кол-во по умолчанию"
 
 #: templates/expenses_recurring.html
 msgid "Frequency"
-msgstr "частота"
+msgstr "Периодичность"
 
 #: templates/expenses_recurring.html
 msgid "Weekly"
-msgstr "еженедельно"
+msgstr "Еженедельно"
 
 #: templates/expenses_recurring.html
 msgid "Monthly"
-msgstr "ежемесячно"
+msgstr "Ежемесячно"
 
 #: templates/expenses_recurring.html
 msgid "Monthly Mode"
-msgstr "Ежемесячный режим"
+msgstr "Режим для месяца"
 
 #: templates/expenses_recurring.html
 msgid "Same day-of-month"
@@ -4271,39 +4249,39 @@ msgstr "Дата окончания"
 
 #: templates/expenses_recurring.html
 msgid "Edit Strategy"
-msgstr "Редактировать стратегию"
+msgstr "Стратегия изменения"
 
 #: templates/expenses_recurring.html
 msgid "Keep history, apply changes from effective date"
-msgstr "Сохраняйте историю, применяйте изменения с даты вступления в силу"
+msgstr "Сохранить историю, применить изменения с даты вступления в силу"
 
 #: templates/expenses_recurring.html
 msgid "Create new rule from effective date (split)"
-msgstr "Создание нового правила с даты вступления в силу (сплит)"
+msgstr "Создать новое правило с даты вступления в силу (разделение)"
 
 #: templates/expenses_recurring.html
 msgid "Rewrite entire rule history (destructive)"
-msgstr "Переписать всю историю правил (разрушительное)"
+msgstr "Перезаписать всю историю правила (необратимо)"
 
 #: templates/expenses_recurring.html
 msgid "Effective From"
-msgstr "Эффективный от"
+msgstr "Действует с"
 
 #: templates/expenses_recurring.html
 msgid "Used by apply/split strategies."
-msgstr "Используется при применении/разделении стратегий."
+msgstr "Используется стратегиями с применением изменений и с разделением."
 
 #: templates/expenses_recurring.html
 msgid "Delete generated entries (unchecked = keep history)"
-msgstr "Удалить сгенерированные записи (unchecked = keep history)"
+msgstr "Удалить созданные записи (если не отмечено — история сохраняется)"
 
 #: templates/expenses_recurring.html
 msgid "This permanently removes linked generated entries."
-msgstr "Это навсегда удаляет связанные сгенерированные записи."
+msgstr "Это безвозвратно удалит связанные созданные записи."
 
 #: templates/expenses_recurring.html
 msgid "No recurring rules yet. Add one below."
-msgstr "Повторных правил пока нет. Добавьте один ниже."
+msgstr "Повторяющихся правил пока нет. Добавьте первое ниже."
 
 #: templates/expenses_recurring.html
 msgid "Add New Rule"
@@ -4315,31 +4293,31 @@ msgstr "Название (например, молоко)"
 
 #: templates/expenses_recurring.html
 msgid "Category (opt)"
-msgstr "Категория (opt)"
+msgstr "Категория (необяз.)"
 
 #: templates/expenses_recurring.html
 msgid "Unit price"
-msgstr "Стоимость единицы"
+msgstr "Цена за единицу"
 
 #: templates/expenses_recurring.html
 msgid "Default qty"
-msgstr "По умолчанию qty"
+msgstr "Кол-во по умолчанию"
 
 #: templates/expenses_recurring.html
 msgid "Monthly mode: Same day-of-month"
-msgstr "Ежемесячный режим: тот же день месяца"
+msgstr "Режим месяца: тот же день месяца"
 
 #: templates/expenses_recurring.html
 msgid "Monthly mode: Calendar boundary"
-msgstr "Месячный режим: Граница календаря"
+msgstr "Режим месяца: границы календарного месяца"
 
 #: templates/expenses_recurring.html
 msgid "Start"
-msgstr "Начинать"
+msgstr "Начало"
 
 #: templates/expenses_recurring.html
 msgid "End (optional)"
-msgstr "Конец (факультативно)"
+msgstr "Окончание (необязательно)"
 
 #: templates/expenses_recurring.html
 msgid "Add Recurring Rule"
@@ -4355,23 +4333,23 @@ msgstr "Символ валюты"
 
 #: templates/expenses_recurring.html
 msgid "Fraction factor"
-msgstr "коэффициент дробления"
+msgstr "Коэффициент дробности"
 
 #: templates/expenses_recurring.html
 msgid ""
 "How many lower currency units make one main unit, like ₹1 contains 100 "
 "paise. Common values: 1, 100, 1000."
 msgstr ""
-"Сколько единиц более низкой валюты составляют одну основную единицу, как .1 "
-"содержит 100 пайсов. Общие значения: 1, 100, 1000."
+"Сколько мелких денежных единиц составляют одну основную, например в 1 ₽ "
+"содержится 100 копеек. Типичные значения: 1, 100, 1000."
 
 #: templates/expenses_recurring.html
 msgid "Categories (comma separated)"
-msgstr "Категории (разделенная запятая)"
+msgstr "Категории (через запятую)"
 
 #: templates/expenses_recurring.html
 msgid "Groceries, Utilities, Housing"
-msgstr "Продукты, коммунальные услуги, жилье"
+msgstr "Продукты, Коммунальные услуги, Жильё"
 
 #: templates/expenses_recurring.html
 msgid "Save Settings"
@@ -4383,41 +4361,41 @@ msgstr "Ежемесячные бюджеты"
 
 #: templates/expenses_recurring.html
 msgid ""
-"Spending limits for the household, the same every month. Leave a box empty "
-"for no budget. The expenses page shows how much of each is used, amber from "
-"80% and red once it is passed."
+"Spending limits for the household, the same every month. Leave a box "
+"empty for no budget. The expenses page shows how much of each is used, "
+"amber from 80% and red once it is passed."
 msgstr ""
-"Ограничения расходов для домохозяйства одинаковые каждый месяц. Оставьте "
-"пустую коробку без бюджета. Страница расходов показывает, сколько каждый из "
-"них используется, янтарный от 80% и красный после его прохождения."
+"Лимиты расходов для всего дома, одинаковые каждый месяц. Оставьте поле "
+"пустым, чтобы не задавать бюджет. На странице расходов видно, какая часть"
+" каждого использована: жёлтым начиная с 80% и красным при превышении."
 
 #: templates/expenses_recurring.html
 msgid "No budget"
-msgstr "Нет бюджета"
+msgstr "Без бюджета"
 
 #: templates/expenses_recurring.html
 msgid "Add categories above to set a budget for each one."
-msgstr "Добавьте категории выше, чтобы установить бюджет для каждого из них."
+msgstr "Добавьте категории выше, чтобы задать бюджет для каждой из них."
 
 #: templates/expenses_recurring.html
 msgid "Save budgets"
-msgstr "Экономим бюджеты"
+msgstr "Сохранить бюджеты"
 
 #: templates/expiry.html
 msgid "Food, medicines and documents, soonest first."
-msgstr "Продовольствие, лекарства и документы, в первую очередь."
+msgstr "Продукты, лекарства и документы; сначала с ближайшим сроком."
 
 #: templates/expiry.html
 msgid "Item name"
-msgstr "Название пункта"
+msgstr "Название позиции"
 
 #: templates/expiry.html
 msgid "Expiry date"
-msgstr "Срок годности"
+msgstr "Дата окончания срока"
 
 #: templates/expiry.html
 msgid "Add item"
-msgstr "Добавить пункт"
+msgstr "Добавить позицию"
 
 #: templates/expiry.html
 msgid "Nothing tracked yet."
@@ -4427,17 +4405,17 @@ msgstr "Пока ничего не отслеживается."
 #, python-format
 msgid "%(num)s day left"
 msgid_plural "%(num)s days left"
-msgstr[0] "%(num)s оставшийся день"
-msgstr[1] "%(num)s дней осталось"
-msgstr[2] "%(num)s дней осталось"
+msgstr[0] "остался %(num)s день"
+msgstr[1] "осталось %(num)s дня"
+msgstr[2] "осталось %(num)s дней"
 
 #: templates/expiry.html
 msgid "Expired"
-msgstr "истекший"
+msgstr "Просрочено"
 
 #: templates/expiry.html templates/shopping.html
 msgid "Delete this item?"
-msgstr "Удалить этот пункт?"
+msgstr "Удалить эту позицию?"
 
 #: templates/index.html
 #, python-format
@@ -4450,45 +4428,45 @@ msgstr "Выберите инструмент слева, чтобы начат�
 
 #: templates/index.html
 msgid "Loading weather data..."
-msgstr "Данные о погоде..."
+msgstr "Загрузка данных о погоде..."
 
 #: templates/index.html
 #, python-format
 msgid "A budget is over this month"
 msgid_plural "%(num)s budgets are over this month"
-msgstr[0] "Бюджет в этом месяце"
-msgstr[1] "%(num)s бюджетов за этот месяц"
-msgstr[2] "%(num)s бюджетов за этот месяц"
+msgstr[0] "Превышен бюджет в этом месяце"
+msgstr[1] "Превышено %(num)s бюджета в этом месяце"
+msgstr[2] "Превышено %(num)s бюджетов в этом месяце"
 
 #: templates/index.html
 #, python-format
 msgid "%(name)s: %(spent)s of %(budget)s"
-msgstr "%(name)s: %(spent)s %(budget)s"
+msgstr "%(name)s: %(spent)s из %(budget)s"
 
 #: templates/index.html
 msgid "Family Notice Board"
-msgstr "Семейный совет уведомлений"
+msgstr "Семейная доска объявлений"
 
 #: templates/index.html
 #, python-format
 msgid "Last updated by %(name)s at %(time)s"
-msgstr "Последнее обновление %(name)s at %(time)s"
+msgstr "Обновлено: %(name)s, %(time)s"
 
 #: templates/index.html
 msgid "No notices yet. Admin can post one below."
-msgstr "Пока никаких уведомлений. Администратор может разместить один ниже."
+msgstr "Объявлений пока нет. Администратор может опубликовать его ниже."
 
 #: templates/index.html
 msgid "Notice text"
-msgstr "Уведомить текст"
+msgstr "Текст объявления"
 
 #: templates/index.html
 msgid "Leave blank and submit to clear the notice"
-msgstr "Оставить пустым и подать, чтобы очистить уведомление"
+msgstr "Оставьте пустым и отправьте, чтобы очистить объявление"
 
 #: templates/index.html
 msgid "Update Notice (Admin)"
-msgstr "Уведомление об обновлении (Admin)"
+msgstr "Обновить объявление (администратор)"
 
 #: templates/index.html
 msgid "Who is Home?"
@@ -4500,7 +4478,7 @@ msgstr "Мой статус"
 
 #: templates/index.html
 msgid "Clear my status"
-msgstr "Очистить свой статус"
+msgstr "Очистить мой статус"
 
 #: templates/index.html
 msgid "Personal Status"
@@ -4508,15 +4486,15 @@ msgstr "Личный статус"
 
 #: templates/index.html
 msgid "Remove my status"
-msgstr "Удалить свой статус"
+msgstr "Удалить мой статус"
 
 #: templates/index.html
 msgid "Open full list"
-msgstr "Открыт полный список"
+msgstr "Открыть полный список"
 
 #: templates/index.html
 msgid "No open chores right now."
-msgstr "Прямо сейчас никаких открытых дел."
+msgstr "Сейчас нет открытых дел."
 
 #: templates/index.html
 msgid "Admin tools"
@@ -4533,26 +4511,25 @@ msgstr "Управление резервными копиями"
 #: templates/index.html
 msgid "Set an admin password to use backups. On the server, run:"
 msgstr ""
-"Установите пароль администратора для использования резервных копий. На "
-"сервере запустите:"
+"Задайте пароль администратора, чтобы пользоваться резервными копиями. На "
+"сервере выполните:"
 
 #: templates/index.html
 #, python-format
 msgid ""
-"Until then, you can make and restore backups on the server with flask backup"
-" and flask restore. See the %(link)s for details."
+"Until then, you can make and restore backups on the server with flask "
+"backup and flask restore. See the %(link)s for details."
 msgstr ""
-"До тех пор вы можете создавать и восстанавливать резервные копии на сервере "
-"с помощью резервного копирования колбы и восстановления колбы. См. %(link)s "
-"для деталей."
+"А пока можно создавать и восстанавливать резервные копии на сервере "
+"командами flask backup и flask restore. Подробности — в %(link)s."
 
 #: templates/index.html
 msgid ""
 "API tokens are managed on the server with flask api-token until an admin "
 "password is set."
 msgstr ""
-"Токены API управляются на сервере с помощью фляжки api-токена до тех пор, "
-"пока не будет установлен пароль администратора."
+"Пока не задан пароль администратора, токенами API можно управлять на "
+"сервере с помощью flask api-token."
 
 #: templates/index.html
 msgid "Calendar & Reminders"
@@ -4560,7 +4537,7 @@ msgstr "Календарь и напоминания"
 
 #: templates/index.html
 msgid "Back to Today"
-msgstr "Вернуться в Сегодня"
+msgstr "Назад к сегодняшнему дню"
 
 #: templates/index.html
 msgid "Add Reminder"
@@ -4568,35 +4545,35 @@ msgstr "Добавить напоминание"
 
 #: templates/index.html
 msgid "Open calendar"
-msgstr "Открытый календарь"
+msgstr "Открыть календарь"
 
 #: templates/index.html
 msgid "Search reminders"
-msgstr "Поисковые напоминания"
+msgstr "Поиск напоминаний"
 
 #: templates/index.html
 msgid "Search reminders by title or description"
-msgstr "Поисковые напоминания по названию или описанию"
+msgstr "Поиск напоминаний по названию или описанию"
 
 #: templates/index.html
 msgid "Deleted reminders, restorable for 7 days"
-msgstr "Удаленные напоминания, восстанавливаемые в течение 7 дней"
+msgstr "Удалённые напоминания, их можно восстановить в течение 7 дней"
 
 #: templates/index.html
 msgid "Drag reminder cards onto a date to reschedule."
-msgstr "Перетащите карты напоминания на дату перепланировки."
+msgstr "Перетащите карточки напоминаний на дату, чтобы перенести их."
 
 #: templates/index.html
 msgid "Reminder title"
-msgstr "Название напоминание"
+msgstr "Название напоминания"
 
 #: templates/index.html
 msgid "Start Time"
-msgstr "Время старта"
+msgstr "Время начала"
 
 #: templates/index.html
 msgid "(Optional)"
-msgstr "(необязательно)"
+msgstr "(Необязательно)"
 
 #: templates/index.html
 msgid "Start time (optional)"
@@ -4604,11 +4581,11 @@ msgstr "Время начала (необязательно)"
 
 #: templates/index.html
 msgid "End date (optional)"
-msgstr "Дата окончания (факультативно)"
+msgstr "Дата окончания (необязательно)"
 
 #: templates/index.html
 msgid "End Time"
-msgstr "Время конца"
+msgstr "Время окончания"
 
 #: templates/index.html
 msgid "End time (optional)"
@@ -4619,17 +4596,17 @@ msgid ""
 "If Start Time and End Date/Time are blank, this is treated as an all-day "
 "reminder. If End Date/Time is set, this reminder spans that duration."
 msgstr ""
-"Если время начала и время окончания пусты, это рассматривается как "
-"напоминание на весь день. Если установлена дата/время окончания, это "
-"напоминание охватывает эту продолжительность."
+"Если время начала и дата/время окончания не заданы, напоминание считается"
+" событием на весь день. Если задана дата/время окончания, напоминание "
+"охватывает этот промежуток."
 
 #: templates/index.html
 msgid "Recurrence interval"
-msgstr "Интервал рецидива"
+msgstr "Интервал повторения"
 
 #: templates/index.html
 msgid "Recurrence unit"
-msgstr "Блок повторения"
+msgstr "Единица повторения"
 
 #: templates/index.html
 msgid "till"
@@ -4642,11 +4619,11 @@ msgstr "Описание"
 #: templates/index.html
 #, python-format
 msgid "%(count)s selected"
-msgstr "выбранный %(count)s"
+msgstr "Выбрано: %(count)s"
 
 #: templates/index.html
 msgid "Delete selected"
-msgstr "Выбранное исключение"
+msgstr "Удалить выбранные"
 
 #: templates/index.html
 msgid "Reminders list"
@@ -4654,11 +4631,11 @@ msgstr "Список напоминаний"
 
 #: templates/index.html
 msgid ""
-"JavaScript disabled: reminders editing requires JS. Existing reminder counts"
-" are shown on the calendar only."
+"JavaScript disabled: reminders editing requires JS. Existing reminder "
+"counts are shown on the calendar only."
 msgstr ""
-"JavaScript отключен: редактирование напоминаний требует JS. Существующие "
-"напоминания приведены только в календаре."
+"JavaScript отключён: для редактирования напоминаний нужен JS. Количество "
+"существующих напоминаний показано только в календаре."
 
 #: templates/login.html
 msgid "Sign in"
@@ -4666,7 +4643,7 @@ msgstr "Войти"
 
 #: templates/login.html
 msgid "This instance requires a password to access."
-msgstr "В этом случае требуется пароль для доступа."
+msgstr "Для доступа к этому экземпляру нужен пароль."
 
 #: templates/login.html
 msgid "Enter password"
@@ -4675,19 +4652,19 @@ msgstr "Введите пароль"
 #: templates/login.html
 #, python-format
 msgid "Too many attempts. Try again in %(seconds)s s."
-msgstr "Слишком много попыток Попробуйте еще раз в %(seconds)s."
+msgstr "Слишком много попыток. Повторите через %(seconds)s с."
 
 #: templates/media.html
 msgid "Save a video or its audio from a link."
-msgstr "Сохранить видео или его аудио из ссылки."
+msgstr "Сохраните видео или его аудиодорожку по ссылке."
 
 #: templates/media.html
 msgid "Media URL"
-msgstr "Медийный URL"
+msgstr "Ссылка на медиа"
 
 #: templates/media.html
 msgid "Paste a media URL"
-msgstr "Вставить медиа URL"
+msgstr "Вставьте ссылку на медиа"
 
 #: templates/media.html
 msgid "Format"
@@ -4707,7 +4684,7 @@ msgstr "Качество"
 
 #: templates/media.html
 msgid "Best Available"
-msgstr "Лучший доступный"
+msgstr "Лучшее доступное"
 
 #: templates/media.html
 msgid "Up to 1080p"
@@ -4724,7 +4701,7 @@ msgstr "Загрузок пока нет."
 #: templates/media.html templates/pdfs.html templates/upload.html
 #, python-format
 msgid "Preview %(name)s in new tab"
-msgstr "Preview %(name)s в новой вкладке"
+msgstr "Открыть предпросмотр %(name)s в новой вкладке"
 
 #: templates/media.html
 msgid "Not available"
@@ -4732,7 +4709,7 @@ msgstr "Недоступно"
 
 #: templates/media.html
 msgid "Delete this download and its file?"
-msgstr "Удалить эту загрузку и ее файл?"
+msgstr "Удалить эту загрузку и её файл?"
 
 #: templates/notes.html
 msgid "Quick notes the whole family can see."
@@ -4740,31 +4717,31 @@ msgstr "Быстрые заметки, которые видит вся семь
 
 #: templates/notes.html
 msgid "Note"
-msgstr "Примечание"
+msgstr "Заметка"
 
 #: templates/notes.html
 msgid "Write a note..."
-msgstr "Напишите записку..."
+msgstr "Напишите заметку..."
 
 #: templates/notes.html
 msgid "No notes yet."
-msgstr "Никаких заметок."
+msgstr "Заметок пока нет."
 
 #: templates/notes.html
 msgid "Edit note"
-msgstr "Редактировать записку"
+msgstr "Изменить заметку"
 
 #: templates/notes.html
 msgid "Delete this note?"
-msgstr "Удалить эту записку?"
+msgstr "Удалить эту заметку?"
 
 #: templates/notes.html
 msgid "Delete note"
-msgstr "Исключить записку"
+msgstr "Удалить заметку"
 
 #: templates/pdfs.html
 msgid "Shrink a PDF so it is easier to share."
-msgstr "Сократите PDF, чтобы было проще делиться."
+msgstr "Уменьшите PDF, чтобы им было проще делиться."
 
 #: templates/pdfs.html
 msgid "PDF to compress"
@@ -4772,7 +4749,7 @@ msgstr "PDF для сжатия"
 
 #: templates/pdfs.html
 msgid "Compress PDF"
-msgstr "Сжатие PDF"
+msgstr "Сжать PDF"
 
 #: templates/pdfs.html
 msgid "No PDFs yet."
@@ -4789,11 +4766,11 @@ msgstr "Удалить этот PDF?"
 
 #: templates/qr.html
 msgid "QR Code Generator"
-msgstr "Генератор QR-кода"
+msgstr "Генератор QR-кодов"
 
 #: templates/qr.html
 msgid "Make a QR code for any text, link or Wi-Fi network."
-msgstr "Сделайте QR-код для любого текста, ссылки или сети Wi-Fi."
+msgstr "Создайте QR-код для любого текста, ссылки или сети Wi-Fi."
 
 #: templates/qr.html
 msgid "Text to encode"
@@ -4805,55 +4782,51 @@ msgstr "Текст или URL для кодирования"
 
 #: templates/qr.html
 msgid "Generate QR"
-msgstr "Генерировать QR"
+msgstr "Создать QR"
 
 #: templates/qr.html
 msgid "Wi-Fi QR code instructions"
-msgstr "Инструкции QR-кода Wi-Fi"
+msgstr "Инструкция по QR-коду для Wi-Fi"
 
 #: templates/qr.html
 msgid ""
-"To generate a QR code for your wireless network, enter your details in the "
-"following format:"
+"To generate a QR code for your wireless network, enter your details in "
+"the following format:"
 msgstr ""
-"Чтобы создать QR-код для беспроводной сети, введите свои данные в следующем "
-"формате:"
+"Чтобы создать QR-код для вашей беспроводной сети, введите данные в "
+"следующем формате:"
 
 #: templates/qr.html
 msgid "your WiFi network name"
-msgstr "Имя вашей сети WiFi"
+msgstr "название вашей сети Wi-Fi"
 
 #: templates/qr.html
 msgid "your WiFi password"
-msgstr "Ваш пароль WiFi"
+msgstr "пароль вашей сети Wi-Fi"
 
 #: templates/qr.html
 #, python-format
-msgid ""
-"encryption type (%(wpa)s, %(wep)s, or %(nopass)s), default is %(default)s"
-msgstr ""
-"Тип шифрования (%(wpa)s, %(wep)s или %(nopass)s), по умолчанию %(default)s"
+msgid "encryption type (%(wpa)s, %(wep)s, or %(nopass)s), default is %(default)s"
+msgstr "тип шифрования (%(wpa)s, %(wep)s или %(nopass)s), по умолчанию %(default)s"
 
 #: templates/qr.html
 #, python-format
 msgid ""
 "%(true)s if the network is hidden, %(false)s otherwise (default is "
 "%(default)s)"
-msgstr ""
-"%(true)s, если сеть скрыта, %(false)s иначе (по умолчанию %(default)s)"
+msgstr "%(true)s, если сеть скрытая, иначе %(false)s (по умолчанию %(default)s)"
 
 #: templates/qr.html
 msgid ""
 "You can copy and edit the code block above for your network. The minimum "
 "required information is ssid:your_network_name pass:your_wifi_password"
 msgstr ""
-"Вы можете скопировать и отредактировать блок кода выше для вашей сети. "
-"Минимальная требуемая информация: ssid:your network name pass:your wifi "
-"password"
+"Вы можете скопировать и изменить блок кода выше под свою сеть. Минимально"
+" необходимая информация: ssid:your_network_name pass:your_wifi_password"
 
 #: templates/qr.html
 msgid "For other QR codes, enter any text or URL as usual."
-msgstr "Для других QR-кодов введите любой текст или URL-адрес, как обычно."
+msgstr "Для других QR-кодов введите любой текст или URL как обычно."
 
 #: templates/qr.html
 msgid "QR Code"
@@ -4869,15 +4842,15 @@ msgstr "QR-кодов пока нет."
 
 #: templates/qr.html
 msgid "Generated"
-msgstr "сгенерированный"
+msgstr "Создан"
 
 #: templates/qr.html
 msgid "View"
-msgstr "Посмотреть"
+msgstr "Открыть"
 
 #: templates/qr.html
 msgid "Delete this QR code?"
-msgstr "Удалить QR-код?"
+msgstr "Удалить этот QR-код?"
 
 #: templates/qr.html
 msgid "Delete QR code"
@@ -4885,7 +4858,7 @@ msgstr "Удалить QR-код"
 
 #: templates/recipes.html
 msgid "The family's recipes, with ingredients and steps."
-msgstr "Рецепты семьи, с ингредиентами и шагами."
+msgstr "Семейные рецепты с ингредиентами и шагами."
 
 #: templates/recipes.html
 msgid "Recipe Title"
@@ -4893,7 +4866,7 @@ msgstr "Название рецепта"
 
 #: templates/recipes.html
 msgid "Chocolate Chip Cookies"
-msgstr "Шоколадное печенье"
+msgstr "Печенье с шоколадной крошкой"
 
 #: templates/recipes.html
 msgid "Link (optional)"
@@ -4901,7 +4874,7 @@ msgstr "Ссылка (необязательно)"
 
 #: templates/recipes.html
 msgid "Ingredients"
-msgstr "ингредиенты"
+msgstr "Ингредиенты"
 
 #: templates/recipes.html
 msgid "Instructions"
@@ -4909,7 +4882,7 @@ msgstr "Инструкции"
 
 #: templates/recipes.html
 msgid "Update Recipe"
-msgstr "Рецепт обновления"
+msgstr "Обновить рецепт"
 
 #: templates/recipes.html
 msgid "Add Recipe"
@@ -4922,7 +4895,7 @@ msgstr "%(name)s • %(date)s"
 
 #: templates/recipes.html
 msgid "View Original Recipe"
-msgstr "Посмотреть оригинальный рецепт"
+msgstr "Открыть оригинальный рецепт"
 
 #: templates/recipes.html
 msgid "Delete this recipe?"
@@ -4931,12 +4904,12 @@ msgstr "Удалить этот рецепт?"
 #: templates/shopping.html
 #, python-format
 msgid "%(count)s to buy, %(done)s purchased"
-msgstr "%(count)s to buy, %(done)s buy"
+msgstr "купить: %(count)s, куплено: %(done)s"
 
 #: templates/shopping.html
 #, python-format
 msgid "%(count)s to buy"
-msgstr "%(count)s для покупки"
+msgstr "купить: %(count)s"
 
 #: templates/shopping.html
 msgid "Tags (stores, categories)"
@@ -4944,29 +4917,29 @@ msgstr "Теги (магазины, категории)"
 
 #: templates/shopping.html
 msgid "Nothing on the list yet."
-msgstr "Пока ничего в списке."
+msgstr "В списке пока ничего нет."
 
 #: templates/shopping.html
 msgid "Purchased · Undo"
-msgstr "Покупка: Undo"
+msgstr "Куплено · Отменить"
 
 #: templates/shopping.html
 msgid "Mark Purchased"
-msgstr "Марк купил"
+msgstr "Отметить купленным"
 
 #: templates/shopping.html
 #, python-format
 msgid "Undo purchased: %(item)s"
-msgstr "Undo Купленные: %(item)s"
+msgstr "Отменить покупку: %(item)s"
 
 #: templates/shopping.html
 #, python-format
 msgid "Mark purchased: %(item)s"
-msgstr "Марка приобретена: %(item)s"
+msgstr "Отметить купленным: %(item)s"
 
 #: templates/shorten.html
 msgid "Turn a long link into a short one for the home network."
-msgstr "Превратите длинное звено в короткое для домашней сети."
+msgstr "Превратите длинную ссылку в короткую для домашней сети."
 
 #: templates/shorten.html
 msgid "Long URL"
@@ -4978,11 +4951,11 @@ msgstr "Вставьте длинный URL"
 
 #: templates/shorten.html
 msgid "Shorten"
-msgstr "сокращать"
+msgstr "Сократить"
 
 #: templates/shorten.html
 msgid "No short links yet."
-msgstr "Никаких коротких ссылок."
+msgstr "Коротких ссылок пока нет."
 
 #: templates/shorten.html
 msgid "Delete this short link?"
@@ -4997,17 +4970,17 @@ msgid ""
 "What was deleted in the last 7 days, newest first. After 7 days it is "
 "deleted for good."
 msgstr ""
-"То, что было удалено за последние 7 дней, самое новое. Через 7 дней его "
-"удаляют навсегда."
+"Что было удалено за последние 7 дней, сначала новые. Через 7 дней оно "
+"удаляется навсегда."
 
 #: templates/trash.html
 #, python-format
 msgid "Back to %(page)s"
-msgstr "Назад к %(page)s"
+msgstr "Назад: %(page)s"
 
 #: templates/trash.html
 msgid "Show deleted items from"
-msgstr "Показать удаленные предметы из"
+msgstr "Показать удалённое из раздела"
 
 #: templates/trash.html
 msgid "All"
@@ -5015,22 +4988,22 @@ msgstr "Все"
 
 #: templates/trash.html
 msgid "Nothing here. Deleted items stay in the trash for 7 days."
-msgstr "Здесь ничего. Удаленные предметы остаются в мусоре в течение 7 дней."
+msgstr "Здесь пусто. Удалённые элементы хранятся в корзине 7 дней."
 
 #: templates/trash.html
 #, python-format
 msgid "Deleted by %(name)s at %(time)s"
-msgstr "Удаление по %(name)s в %(time)s"
+msgstr "Удалено: %(name)s, %(time)s"
 
 #: templates/trash.html
 #, python-format
 msgid "Deleted at %(time)s"
-msgstr "Удалено в %(time)s"
+msgstr "Удалено: %(time)s"
 
 #: templates/trash.html
 #, python-format
 msgid "Delete %(name)s for good? This cannot be undone."
-msgstr "Удалить %(name)s для хорошего? Это нельзя отменить."
+msgstr "Удалить «%(name)s» навсегда? Это нельзя отменить."
 
 #: templates/trash.html
 msgid "Delete forever"
@@ -5039,7 +5012,7 @@ msgstr "Удалить навсегда"
 #: templates/trash.html
 #, python-format
 msgid "Only %(name)s or the admin can restore this."
-msgstr "Только %(name)s или администратор могут восстановить это."
+msgstr "Восстановить это могут только %(name)s или администратор."
 
 #: templates/trash.html
 msgid "Only the admin can restore this."
@@ -5047,7 +5020,7 @@ msgstr "Восстановить это может только админист
 
 #: templates/upload.html
 msgid "Files shared with everyone on the home network."
-msgstr "Файлы делятся со всеми в домашней сети."
+msgstr "Файлы, доступные всем в домашней сети."
 
 #: templates/upload.html
 msgid "Files to upload"
@@ -5059,8 +5032,9 @@ msgstr "Загрузить"
 
 #: templates/upload.html
 msgid "No files yet."
-msgstr "Никаких файлов."
+msgstr "Файлов пока нет."
 
 #: templates/upload.html
 msgid "Delete this file? It is removed from the server."
-msgstr "Удалить этот файл? Он удаляется с сервера."
+msgstr "Удалить этот файл? Он будет удалён с сервера."
+
