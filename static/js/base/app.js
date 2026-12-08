@@ -308,14 +308,3 @@
             }
         }
         // renderWelcome/applyUserContext are invoked from DOMContentLoaded
-        document.addEventListener('DOMContentLoaded', function () {
-            const title = document.getElementById('homeWelcomeTitle');
-        
-            if (!title || !window.HomeHubTelegramAuthenticated) return;
-        
-            const name = localStorage.getItem('username');
-        
-            if (name) {
-                title.textContent = `${name}, добро пожаловать в ${title.textContent.trim()}!`;
-            }
-        });

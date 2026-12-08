@@ -28,8 +28,12 @@ window.REMINDERS_CAL_START = (function(){
 		<div class="card p-6">
 			<div class="flex flex-col md:flex-row justify-between md:items-center gap-3">
 				<div class="flex-1">
-					<h1 id="homeWelcomeTitle" class="text-2xl md:text-[1.75rem] md:leading-9 font-bold tracking-tight mb-1">
-						{{ config.instance_name }}
+					<h1 class="text-2xl md:text-[1.75rem] md:leading-9 font-bold tracking-tight mb-1">
+						{% if session.get('telegram_authenticated') and session.get('telegram_user') %}
+							{{ session.get('telegram_user') }}, добро пожаловать в {{ config.instance_name }}!
+						{% else %}
+							{{ _('Welcome to %(name)s', name=config.instance_name) }}
+						{% endif %}
 					</h1>
 					<p class="text-sm text-gray-500">{{ _('Pick a tool from the left to get started.') }}</p>
 				</div>
