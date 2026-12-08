@@ -15,3 +15,4 @@ services:
     environment:
       - SECRET_KEY=${SECRET_KEY:-} # optional, from .env; left empty, a key is generated once and kept in data/secret_key
       #- TZ=Asia/Kolkata # optional; your timezone for due dates and recurring items (default UTC)
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}

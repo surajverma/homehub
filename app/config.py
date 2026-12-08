@@ -198,43 +198,84 @@ def light_variant(hex_colour, card='#ffffff'):
     return _shade_for(hex_colour, card, 0)
 
 
-def _apply_member_colours(config):
-    """family_members entries are names or {name, color}; keep plain names and collect the colours.
 
-    Everything else reads config['family_members'] as a list of names, so the colours go to
-    config['member_colors'] ({name: {'light', 'dark', 'var'}}, 'var' being the CSS variable base.html
-    sets), with the admin's from admin_color.
-    """
+def _apply_member_colours(config):
+    """Normalize family members and collect colours and Telegram IDs."""
     names, colours = [], {}
+    telegram_members = {}
     members = config.get('family_members')
+
     for entry in members if isinstance(members, list) else []:
         colour = None
+        telegram_id = None
+
         if isinstance(entry, dict):
             name = str(entry.get('name') or '').strip()
             if not name:
-                log.warning('Ignoring a family_members entry without a name in config.yml: %r', entry)
+                log.warning(
+                    'Ignoring a family_members entry without a name: %r',
+                    entry
+                )
                 continue
-            if 'color' in entry and entry['color'] in (None, ''):
-                log.warning('The colour for %s in config.yml is empty, so the default is used. '
-                            'Write a colour name or a hex colour, for example color: "#7c3aed".', name)
-            colour = _hex_colour(entry.get('color'), name)
+
+            if entry.get('color') not in (None, ''):
+                colour = _hex_colour(entry.get('color'), name)
+
+            raw_id = entry.get('telegram_id')
+            if raw_id not in (None, ''):
+                try:
+                    telegram_id = int(raw_id)
+                    if telegram_id <= 0:
+                        raise ValueError()
+                except (TypeError, ValueError):
+                    raise ValueError(
+                        f'Invalid telegram_id for family member {name}'
+                    )
+
         else:
             name = str(entry).strip()
             if not name:
                 continue
+
         names.append(name)
+
         if colour:
             colours[name] = colour
+
+        if telegram_id is not None:
+            if telegram_id in telegram_members:
+                raise ValueError(
+                    f'Duplicate Telegram ID: {telegram_id}'
+                )
+
+            telegram_members[telegram_id] = name
+
     config['family_members'] = names
-    admin_colour = _hex_colour(config.pop('admin_color', None), 'admin_color')
+    config['telegram_members'] = telegram_members
+
+    admin_colour = _hex_colour(
+        config.pop('admin_color', None),
+        'admin_color'
+    )
+
     if admin_colour:
         colours[config['admin_name']] = admin_colour
-    # Light mode is checked against the configured card colour (white unless the theme changes it)
-    card = _parse_colour((config.get('theme') or {}).get('card_background_color')) or '#ffffff'
+
+    card = _parse_colour(
+        (config.get('theme') or {}).get('card_background_color')
+    ) or '#ffffff'
+
     config['member_colors'] = {
-        name: {'light': light_variant(c, card), 'dark': dark_variant(c), 'var': f'--member-{i}'}
-        for i, (name, c) in enumerate(colours.items(), start=1)
+        name: {
+            'light': light_variant(c, card),
+            'dark': dark_variant(c),
+            'var': f'--member-{i}'
+        }
+        for i, (name, c) in enumerate(
+            colours.items(), start=1
+        )
     }
+
 
 
 def _apply_theme_defaults(theme):

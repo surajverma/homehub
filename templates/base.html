@@ -58,6 +58,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>window.I18N = {{ i18n_js | tojson }};</script>
     <script src="{{ asset_url('js/base/i18n.js') }}"></script>
     <script src="{{ asset_url('js/base/ui.js') }}"></script>
@@ -223,6 +224,7 @@
         </footer>
         </div>
     </div>
+    <script src="{{ asset_url('js/base/telegram_auth.js') }}"></script>
     <script src="{{ asset_url('js/base/app.js') }}"></script>
     <!-- Admin password prompt -->
     <div id="adminPasswordModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50" style="z-index:60">

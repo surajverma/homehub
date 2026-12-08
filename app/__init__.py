@@ -83,6 +83,17 @@ def create_app(test_config: dict | None = None):
     # There are no CSRF tokens (forms are simple and the app runs on a home network).
     # Lax keeps the session cookie off requests that other sites make in the background.
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    # Telegram authentication
+    app.config['TELEGRAM_BOT_TOKEN'] = os.environ.get(
+        'TELEGRAM_BOT_TOKEN', ''
+    )
+
+    # Cookie security
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SECURE'] = (
+        os.environ.get('SESSION_COOKIE_SECURE', 'false').lower()
+        in ('1', 'true', 'yes')
+    )
 
     # Load config.yml
     app.config['HOMEHUB_CONFIG'] = load_config()
