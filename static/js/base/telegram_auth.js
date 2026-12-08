@@ -38,6 +38,12 @@
 
             window.HomeHubTelegramAuthenticated = true;
 
+            // If Telegram authentication happened on the login page,
+            // redirect to the HomeHub main page.
+            if (window.location.pathname === '/login') {
+                window.location.replace('/');
+            }
+
             return true;
 
         } catch (error) {

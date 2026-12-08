@@ -59,7 +59,12 @@ def reload_config_and_auth():
     cfg = current_app.config.get('HOMEHUB_CONFIG', {})
     endpoint = request.endpoint or ''
     if cfg.get('password_hash'):
-        if not session.get('authed') and not endpoint.startswith('static') and endpoint not in _OPEN_ENDPOINTS:
+        if (
+            not session.get('authed')
+            and not session.get('telegram_authenticated')
+            and not endpoint.startswith('static')
+            and endpoint not in _OPEN_ENDPOINTS
+        ):
             # /api/v1 (app/api): a valid token gets through, anything else gets the API's own 401.
             # Every other page logs in as before; a token opens nothing outside /api/v1.
             if api.is_api_request():
