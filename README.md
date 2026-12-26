@@ -319,7 +319,7 @@ If it leaks, change the token in `config.yml`; old links stop working straight a
 
 HomeHub has a token-protected JSON API at `/api/v1/` and a built-in [MCP](https://modelcontextprotocol.io) endpoint at `/api/v1/mcp`, so Home Assistant, phone shortcuts, NFC tags, Node-RED, scripts and AI agents (such as Hermes or Claude) can read and update who is home, reminders, the shopping list, chores, notes, recipes, the expiry tracker and expenses, and read the notice board and the weather.
 
-The API is off until you create a token. Switch to the admin user and open **Admin tools > API access** on the Welcome page (it needs an [admin password](#admin-password-optional)), or use the command line:
+The API is off until you create a token. Switch to the admin user and open **Admin > API access** on the Welcome page (it needs an [admin password](#admin-password-optional)), or use the command line:
 
 ```bash
 docker exec -it homehub flask api-token create "Home Assistant" --tool presence=write --tool reminders=read --act-as-members

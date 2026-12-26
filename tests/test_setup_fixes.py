@@ -212,13 +212,13 @@ def test_qr_history_is_served_from_the_stored_text(client, tmp_path, monkeypatch
     static_dir = tmp_path / 'static'
     static_dir.mkdir()
     monkeypatch.setattr(qr, 'STATIC_DIR', str(static_dir))
-    page = client.post('/qr', data={'qrtext': 'https://example.com', 'creator': 'Alice'}).get_data(as_text=True)
+    page = client.post('/qr', data={'qrtext': 'https://example.com', 'creator': 'Alice'}, follow_redirects=True).get_data(as_text=True)
     with client.application.app_context():
         rec = QRCode.query.one()
         assert rec.filename == ''
     # Nothing is written next to the app's own static files any more
     assert os.listdir(static_dir) == []
-    assert f'href="/qr/image/{rec.id}.png"' in page
+    assert f'src="/qr/image/{rec.id}.png"' in page
     view = client.get(f'/qr/image/{rec.id}.png')
     assert view.status_code == 200 and view.mimetype == 'image/png' and view.data.startswith(b'\x89PNG')
     assert 'attachment' not in view.headers.get('Content-Disposition', '')

@@ -15,6 +15,46 @@
     };
     HomeHub.refresh = function(){ return HomeHub.open(here()); };
 
+    // Buttons with data-copy="text", or data-copy-from="id" for the text of another element
+    document.addEventListener('click', async function(ev){
+        const button = ev.target.closest('[data-copy], [data-copy-from]');
+        if (!button) return;
+        const source = document.getElementById(button.dataset.copyFrom || '');
+        const done = await copyText(source ? source.value || source.textContent : button.dataset.copy);
+        if (!done && source) getSelection().selectAllChildren(source);
+        globalToast(done ? t('Copied') : t('Select the text and copy it.'), done ? 'success' : 'info');
+    });
+    async function copyText(text){
+        try { await navigator.clipboard.writeText(text); return true; } catch(e) {}
+        // Browsers offer the clipboard only over https, which a home network rarely has
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(field);
+        field.select();
+        let done = false;
+        try { done = document.execCommand('copy'); } catch(e) {}
+        field.remove();
+        return done;
+    }
+
+    // Uploads are normal page loads; the button says that one is on its way (data-busy)
+    document.addEventListener('submit', function(ev){
+        const text = ev.target.dataset.busy;
+        if (!text || ev.defaultPrevented) return;
+        const button = ev.target.querySelector('button[type="submit"]');
+        button.dataset.label = button.textContent;
+        button.lastChild.textContent = text;
+        button.classList.add('is-busy');
+    });
+    // The page as it was, brought back by the back button
+    window.addEventListener('pageshow', function(ev){
+        if (ev.persisted) document.querySelectorAll('.is-busy').forEach(function(button){
+            button.classList.remove('is-busy');
+            button.lastChild.textContent = button.dataset.label;
+        });
+    });
+
     // The back button goes back through what was opened (a recipe, another month, a filter). Saving a form, or
     // cancelling it, takes the place of the view with the form instead.
     document.addEventListener('htmx:before:history:update', function(ev){
@@ -118,9 +158,12 @@
         lastRow = null;
     }
 
-    // Answers that are not a page: the page stays as it is and a message says why
+    // Answers that are not a page: the page stays as it is and a message says why. What asks again by itself
+    // every few seconds (data-quiet) just tries once more.
+    function isQuiet(ctx){ return !!(ctx && ctx.sourceElement && ctx.sourceElement.matches && ctx.sourceElement.matches('[data-quiet]')); }
     document.addEventListener('htmx:response:error', function(ev){
         const ctx = ev.detail.ctx;
+        if (isQuiet(ctx)) return;
         const status = ctx.response.status;
         if (status === 404 && ctx.request.method === 'POST'){
             globalToast(t('That is no longer there. The page was updated.'), 'info');
@@ -130,6 +173,7 @@
         }
     });
     document.addEventListener('htmx:error', function(ev){
+        if (isQuiet(ev.detail.ctx)) return;
         // No answer at all, or the page was left while it was on its way
         if (ev.detail.ctx && !ev.detail.ctx.response) globalToast(t('Could not reach the server.'), 'error');
         else console.error(ev.detail.error);

@@ -1,6 +1,5 @@
 // Shared dialogs and toasts for every page. Loaded in <head>, so the elements are created on first use.
 //   confirmDialog({ title, message, details, confirmText, cancelText, danger }) -> Promise<boolean>
-//   promptDialog({ title, message, label, value, type, min, step, confirmText, validate }) -> Promise<string|null>
 //   globalToast(message, type, { action: { label, onClick }, duration }) -> { dismiss }
 (function(){
     if (window.confirmDialog) return;
@@ -12,8 +11,8 @@
         return node;
     }
 
-    // Builds a modal <dialog>, resolves with done(value) and removes it. Esc and a backdrop click cancel.
-    function openDialog(opts, build){
+    // Builds a modal <dialog>, resolves with its answer and removes it. Esc and a backdrop click cancel.
+    function openDialog(opts){
         return new Promise(function(resolve){
             const dialog = el('dialog', 'hh-dialog');
             const form = el('form', 'hh-dialog-body');
@@ -40,7 +39,7 @@
                 opts.details.forEach(function(line){ list.appendChild(el('li', '', line)); });
                 form.appendChild(list);
             }
-            const focusFirst = build(form, done);
+            form.addEventListener('submit', function(ev){ ev.preventDefault(); done(true); });
 
             const actions = el('div', 'hh-dialog-actions');
             const cancel = el('button', 'btn btn-secondary', opts.cancelText || t('Cancel'));
@@ -59,48 +58,13 @@
             document.body.appendChild(dialog);
             if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
             // A destructive dialog starts on Cancel so a stray Enter does nothing
-            (focusFirst || (opts.danger ? cancel : confirm)).focus();
+            (opts.danger ? cancel : confirm).focus();
         });
     }
 
     window.confirmDialog = function(options){
         const opts = Object.assign({ cancelValue: false }, typeof options === 'string' ? { message: options } : options);
-        return openDialog(opts, function(form, done){
-            form.addEventListener('submit', function(ev){ ev.preventDefault(); done(true); });
-            return null;
-        });
-    };
-
-    window.promptDialog = function(options){
-        const opts = Object.assign({ cancelValue: null, confirmText: t('Save') }, options);
-        return openDialog(opts, function(form, done){
-            const field = el('div', 'hh-dialog-field');
-            const input = el('input', 'w-full');
-            input.type = opts.type || 'text';
-            input.id = 'hhDialogInput' + Date.now();
-            ['min', 'max', 'step', 'placeholder', 'inputMode'].forEach(function(name){
-                if (opts[name] !== undefined && opts[name] !== null) input[name] = opts[name];
-            });
-            input.value = opts.value === undefined || opts.value === null ? '' : String(opts.value);
-            if (opts.label){
-                const label = el('label', 'hh-dialog-label', opts.label);
-                label.htmlFor = input.id;
-                field.appendChild(label);
-            }
-            const error = el('p', 'hh-dialog-error');
-            error.setAttribute('role', 'alert');
-            field.appendChild(input);
-            field.appendChild(error);
-            form.appendChild(field);
-            form.addEventListener('submit', function(ev){
-                ev.preventDefault();
-                const problem = opts.validate ? opts.validate(input.value) : '';
-                if (problem){ error.textContent = problem; input.focus(); return; }
-                done(input.value);
-            });
-            setTimeout(function(){ try{ input.select(); }catch(e){} }, 0);
-            return input;
-        });
+        return openDialog(opts);
     };
 
     // Toasts stack, newest at the bottom; each one has its own timer

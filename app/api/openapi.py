@@ -118,7 +118,7 @@ def build_openapi(operations=None, server_url: str = '/api/v1') -> dict:
             'title': 'HomeHub API',
             'version': '1',
             'description': ('Token-protected JSON API for HomeHub. Send the token as "Authorization: Bearer <token>". '
-                            'Create tokens in HomeHub under Admin tools, API access, or with "flask api-token create". '
+                            'Create tokens in HomeHub under Admin, API access, or with "flask api-token create". '
                             'See docs/api.md for examples.'),
         },
         'servers': [{'url': server_url}],

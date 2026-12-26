@@ -1,15 +1,15 @@
-import base64
 import os
 import re
 from io import BytesIO
 
-from flask import render_template, request, redirect, url_for, current_app, send_file, flash
+from flask import render_template, request, current_app, send_file, flash
 from flask_babel import gettext as _
 import qrcode
 
 from ..models import db, QRCode
 from ..blueprints import main_bp
 from ..admin import can_modify
+from ..pages import back_to, number_arg, plain
 from ..security import sanitize_text
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -48,37 +48,31 @@ def _wifi_to_qrtext(raw: str) -> str | None:
 
 @main_bp.route('/qr', methods=['GET', 'POST'])
 def qr_view():
-    qr_img = None
     if request.method == 'POST':
         text = sanitize_text(request.form.get('qrtext', ''))
         creator = sanitize_text(request.form.get('creator', ''))
         if not text:
-            return redirect(url_for('main.qr_view'))
+            return back_to('main.qr_view')
         # Convert wifi shorthand format if applicable
-        wifi_text = _wifi_to_qrtext(text)
-        payload = wifi_text or text
-        # Generate QR
-        img = qrcode.make(payload)
-        buf = BytesIO()
-        img.save(buf, format='PNG')
-        b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-        qr_img = b64
+        payload = sanitize_text(_wifi_to_qrtext(plain(text)) or plain(text))
         # Only the text is kept; the history draws the image again when it is asked for
         rec = QRCode(text=payload, original_input=text, filename='', creator=creator)
         db.session.add(rec)
         db.session.commit()
         flash(_('QR code created.'), 'success')
+        return back_to('main.qr_view', show=rec.id)
+    shown = db.session.get(QRCode, number_arg('show', 0))
     history = QRCode.query.order_by(QRCode.timestamp.desc()).limit(50).all()
     config = current_app.config['HOMEHUB_CONFIG']
-    return render_template('qr.html', qr_img=qr_img, history=history, config=config)
+    return render_template('qr.html', shown=shown, history=history, config=config)
 
 
 @main_bp.route('/qr/image/<int:qr_id>.png')
 def qr_image(qr_id: int):
-    """A history entry's QR code, drawn from its stored text."""
+    """A history entry's QR code, drawn from its stored text (which sanitising wrote with "&amp;" for "&")."""
     rec = db.get_or_404(QRCode, qr_id)
     buf = BytesIO()
-    qrcode.make(rec.text).save(buf, format='PNG')
+    qrcode.make(plain(rec.text)).save(buf, format='PNG')
     buf.seek(0)
     return send_file(buf, mimetype='image/png', download_name=f'qr-{rec.id}.png',
                      as_attachment=bool(request.args.get('download')))
@@ -102,4 +96,4 @@ def qr_delete(qr_id: int):
         flash(_('QR code deleted.'), 'success')
     else:
         flash(_('Not allowed to delete QR code.'), 'error')
-    return redirect(url_for('main.qr_view'))
+    return back_to('main.qr_view')

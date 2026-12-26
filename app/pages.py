@@ -39,6 +39,12 @@ def redirect_from_htmx(target: str):
     return response
 
 
+def leave_to(endpoint: str, **values):
+    """Redirect to another page. A redirect alone would put that page inside the one that is open when htmx asked."""
+    target = url_for(endpoint, **values)
+    return redirect_from_htmx(target) if wants_partial() else redirect(target)
+
+
 def _source():
     """The address of the page that sent this request, split into its parts."""
     try:

@@ -75,7 +75,7 @@ def _sw_cache_version():
 
 
 # Static files the service worker keeps for offline use, as asset_url() names them
-PRECACHED_ASSETS = ('vendor/base.css', 'output.css', 'js/reminders_api.js')
+PRECACHED_ASSETS = ('vendor/base.css', 'output.css', 'js/base/page.js')
 
 
 @main_bp.route('/sw.js')

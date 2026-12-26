@@ -1,11 +1,12 @@
 import os, re, secrets, shutil, subprocess
 from flask_babel import gettext as _
 from threading import Thread
-from flask import render_template, request, redirect, url_for, send_from_directory, jsonify, current_app, flash
+from flask import render_template, request, send_from_directory, current_app, flash
 from ..models import db, Media, PDF
 from ..blueprints import main_bp
 from ..clock import utcnow
 from ..admin import can_modify
+from ..pages import back_to, plain
 from ..security import sanitize_text, is_url_safe_for_fetch
 from werkzeug.utils import secure_filename
 from ..storage import unique_name
@@ -17,6 +18,12 @@ PDF_FOLDER = os.path.join(BASE_DIR, 'pdfs')
 # yt-dlp prints these when no supported-site extractor matches the link
 UNSUPPORTED_MARKERS = ('Unsupported URL', 'No suitable extractor')
 _site_extractors = []
+BEST_FORMAT = 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best'
+FORMATS = {
+    'best': BEST_FORMAT,
+    '1080': f'bestvideo[height<=1080]+bestaudio/best[height<=1080]/{BEST_FORMAT}',
+    '720': f'bestvideo[height<=720]+bestaudio/best[height<=720]/{BEST_FORMAT}',
+}
 
 
 def is_supported_site(url: str) -> bool:
@@ -34,22 +41,22 @@ def is_supported_site(url: str) -> bool:
 @main_bp.route('/media', methods=['GET', 'POST'])
 def media():
     if request.method == 'POST':
-        url = sanitize_text(request.form['url'])
+        # The link itself: sanitising writes "&" as "&amp;", which is another address
+        url = plain(sanitize_text(request.form['url']))
         creator = sanitize_text(request.form['creator'])
         if not is_url_safe_for_fetch(url):
             flash(_('Invalid or disallowed URL. Only external http(s) URLs are allowed.'), 'error')
-            return redirect(url_for('main.media'))
+            return back_to('main.media')
         if not is_supported_site(url):
             flash(_('This site is not supported. For a direct file link, open it in your browser and save it from there.'), 'error')
-            return redirect(url_for('main.media'))
+            return back_to('main.media')
         fmt = sanitize_text(request.form.get('format', 'mp4'))
-        quality = sanitize_text(request.form.get('quality', 'best'))
         base = f"media_{int(utcnow().timestamp())}"
         output_tmpl = os.path.join(MEDIA_FOLDER, base + ".%(ext)s")
-        media_obj = Media(title=url, url=url, creator=creator, filepath='', status='pending')
+        media_obj = Media(title=sanitize_text(url), url=sanitize_text(url), creator=creator, filepath='', status='pending')
         db.session.add(media_obj)
         db.session.commit()
-        flash(_('Download queued. You can switch tabs; refresh to check status.'), 'info')
+        flash(_('Download started. It carries on when you leave this page.'), 'info')
         cmd = ["yt-dlp", "-o", output_tmpl]
         # yt-dlp's generic extractor downloads any URL and follows redirects past the address
         # check above, e.g. a short link pointing at the home network, so only supported sites are used
@@ -57,11 +64,7 @@ def media():
         if fmt == 'mp3':
             cmd += ["-x", "--audio-format", "mp3"]
         else:
-            selected = quality or 'best'
-            if selected == 'best':
-                fmt_string = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
-            else:
-                fmt_string = f"{selected}/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best"
+            fmt_string = FORMATS.get(request.form.get('quality'), BEST_FORMAT)
             cmd += ["-f", fmt_string, "--merge-output-format", "mp4"]
         cmd += [url]
 
@@ -110,16 +113,10 @@ def media():
                     db.session.commit()
 
         Thread(target=worker, args=(app_obj, media_obj.id, base, cmd), daemon=True).start()
-        return redirect(url_for('main.media'))
+        return back_to('main.media')
     media_list = Media.query.order_by(Media.download_time.desc()).all()
     config = current_app.config['HOMEHUB_CONFIG']
     return render_template('media.html', media_list=media_list, config=config)
-
-
-@main_bp.route('/media/status/<int:media_id>')
-def media_status(media_id):
-    m = db.get_or_404(Media, media_id)
-    return jsonify({'status': m.status, 'progress': m.progress, 'filepath': m.filepath})
 
 
 @main_bp.route('/media/<filename>')
@@ -157,7 +154,7 @@ def delete_media(media_id):
         flash(_('Download deleted.'), 'success')
     else:
         flash(_('Not allowed to delete download.'), 'error')
-    return redirect(url_for('main.media'))
+    return back_to('main.media')
 
 
 @main_bp.route('/pdfs', methods=['GET', 'POST'])
@@ -167,16 +164,16 @@ def pdfs():
         creator = sanitize_text(request.form['creator'])
         filename = pdf_file.filename
         if not filename:
-            return redirect(url_for('main.pdfs'))
+            return back_to('main.pdfs')
         # Only allow .pdf uploads
         if not filename.lower().endswith('.pdf'):
             flash(_('Only PDF files are allowed.'), 'error')
-            return redirect(url_for('main.pdfs'))
+            return back_to('main.pdfs')
         # Normalize and secure the user-provided filename to avoid traversal or odd chars
         safe_name = secure_filename(os.path.basename(filename))
         if not safe_name:
             flash(_('Invalid filename.'), 'error')
-            return redirect(url_for('main.pdfs'))
+            return back_to('main.pdfs')
         # The upload is only needed while it is being compressed, so it gets a throwaway name
         input_path = os.path.join(PDF_FOLDER, f"upload_{secrets.token_hex(8)}.pdf")
         pdf_file.save(input_path)
@@ -202,7 +199,7 @@ def pdfs():
         db.session.add(pdf_obj)
         db.session.commit()
         flash(_('PDF compressed.'), 'success')
-        return redirect(url_for('main.pdfs'))
+        return back_to('main.pdfs')
     pdfs = PDF.query.order_by(PDF.upload_time.desc()).all()
     config = current_app.config['HOMEHUB_CONFIG']
     return render_template('pdfs.html', pdfs=pdfs, config=config)
@@ -249,4 +246,4 @@ def delete_pdf(pdf_id):
         flash(_('PDF deleted.'), 'success')
     else:
         flash(_('Not allowed to delete PDF.'), 'error')
-    return redirect(url_for('main.pdfs'))
+    return back_to('main.pdfs')

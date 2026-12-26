@@ -118,59 +118,12 @@
 /* ========================================
    Dark bridge for Tailwind colour utilities still used in templates and scripts
    ======================================== */
-[data-theme="dark"] .text-gray-900,
-[data-theme="dark"] .text-gray-800,
 [data-theme="dark"] .text-gray-700 { color: var(--text-color) !important; }
 [data-theme="dark"] .text-gray-600 { color: #cbd5e1 !important; }
 [data-theme="dark"] .text-gray-500 { color: var(--muted-text) !important; }
 [data-theme="dark"] .text-gray-400 { color: var(--subtle-text) !important; }
-[data-theme="dark"] .bg-gray-100 { background-color: #1f2937 !important; }
-[data-theme="dark"] .bg-gray-200 { background-color: #374151 !important; }
 [data-theme="dark"] .border { border-color: var(--border-color) !important; }
-[data-theme="dark"] .hover\:bg-gray-100:hover { background-color: #1f2937 !important; }
-[data-theme="dark"] .bg-white { background-color: var(--card-background-color) !important; }
-[data-theme="dark"] .bg-blue-50 { background-color: rgba(59,130,246,0.12) !important; }
-[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: rgba(59,130,246,0.20) !important; }
-[data-theme="dark"] .calendar-day { background: #0f172a; }
-[data-theme="dark"] .calendar-day:hover { background: rgba(59,130,246,0.20) !important; }
-[data-theme="dark"] .calendar-day[aria-pressed="true"] { background: rgba(59,130,246,0.28) !important; border-color: rgba(147,197,253,0.55) !important; }
-[data-theme="dark"] #remindersScroll { background: #0f172a !important; }
-[data-theme="dark"] .rem-cat-pill { background:#1e293b !important; color:#e2e8f0 !important; }
-[data-theme="dark"] .rem-cat-pill:hover { background:#334155 !important; }
-[data-theme="dark"] .day-count-badge { background: rgba(59,130,246,0.65) !important; }
-[data-theme="dark"] .status-pill { filter: brightness(1.15); }
-[data-theme="dark"] .border-blue-300 { border-color: rgba(147,197,253,0.35) !important; }
-[data-theme="dark"] .bg-yellow-50 { background-color: rgba(234,179,8,0.10) !important; }
-[data-theme="dark"] .border-yellow-200 { border-color: rgba(234,179,8,0.28) !important; }
-[data-theme="dark"] .bg-amber-50 { background-color: rgba(245,158,11,0.10) !important; }
-[data-theme="dark"] .border-amber-300 { border-color: rgba(245,158,11,0.30) !important; }
-[data-theme="dark"] .text-amber-800 { color: #fcd34d !important; }
-[data-theme="dark"] .bg-green-50 { background-color: rgba(34,197,94,0.10) !important; }
-[data-theme="dark"] .border-green-200 { border-color: rgba(34,197,94,0.28) !important; }
-[data-theme="dark"] .text-green-700 { color: #4ade80 !important; }
-[data-theme="dark"] .bg-green-100 { background-color: rgba(34,197,94,0.15) !important; }
-[data-theme="dark"] .border-green-300 { border-color: rgba(34,197,94,0.35) !important; }
-[data-theme="dark"] .bg-red-50 { background-color: rgba(248,113,113,0.10) !important; }
-[data-theme="dark"] .border-red-200 { border-color: rgba(248,113,113,0.28) !important; }
-[data-theme="dark"] .text-red-700 { color: #fca5a5 !important; }
-[data-theme="dark"] .bg-red-100 { background-color: rgba(248,113,113,0.16) !important; }
-[data-theme="dark"] .text-red-800 { color: #fca5a5 !important; }
-[data-theme="dark"] .bg-amber-100 { background-color: rgba(245,158,11,0.16) !important; }
-[data-theme="dark"] .text-amber-700 { color: #fcd34d !important; }
-[data-theme="dark"] .bg-indigo-100 { background-color: rgba(99,102,241,0.18) !important; }
-[data-theme="dark"] .text-indigo-700 { color: #a5b4fc !important; }
-[data-theme="dark"] .bg-blue-100 { background-color: rgba(59,130,246,0.18) !important; }
-[data-theme="dark"] .text-blue-700 { color: #93c5fd !important; }
-[data-theme="dark"] .bg-yellow-100 { background-color: rgba(234,179,8,0.16) !important; }
-[data-theme="dark"] .text-yellow-800 { color: #fde047 !important; }
-[data-theme="dark"] #remindersScroll .group:hover { background-color: #1e293b !important; }
-[data-theme="dark"] .hover\:bg-gray-50:hover { background-color: #1e293b !important; }
-[data-theme="dark"] .bg-gray-50 { background-color: #1e293b !important; }
-[data-theme="dark"] .dark\:bg-slate-800\/60 { background-color: #1e293b !important; }
-[data-theme="dark"] .dark\:bg-slate-700 { background-color: #334155 !important; }
-[data-theme="dark"] .dark\:hover\:bg-slate-600:hover { background-color: #475569 !important; }
 [data-theme="dark"] .border-t { border-top-color: var(--border-color) !important; }
-[data-theme="dark"] .border-b { border-bottom-color: var(--border-color) !important; }
 
 /* ========================================
    Base
@@ -366,7 +319,7 @@ select.user-chip-select {
 .page-lead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.25rem; margin-bottom: 0.75rem; font-size: 0.84375rem; color: var(--muted-text); }
 .page-lead-actions { display: flex; align-items: center; flex-shrink: 0; gap: 0.25rem; }
 .section-title { font-size: 0.9375rem; font-weight: 600; display: flex; align-items: center; gap: 0.5625rem; }
-.section-title > i, .section-icon { color: var(--subtle-text); font-size: 0.875rem; }
+.section-title > i { color: var(--subtle-text); font-size: 0.875rem; }
 .meta { font-size: 0.78125rem; color: var(--muted-text); }
 .group-label { padding: 0.75rem 1.25rem 0.375rem; font-size: 0.71875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-text); }
 .field-label { display: block; margin-bottom: 0.25rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted-text); }
@@ -453,18 +406,6 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
     border-radius: var(--radius);
     box-shadow: var(--card-shadow);
 }
-
-/* A list of rows inside one card, separated by dividers */
-.list-card { padding: 0; overflow: hidden; }
-.list-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-}
-.list-row + .list-row { border-top: 1px solid var(--divider-color); }
-.list-row:hover { background-color: color-mix(in srgb, var(--hover-bg) 60%, transparent); }
-.list-empty { padding: 1.5rem 1rem; text-align: center; font-size: 0.875rem; color: var(--muted-text); }
 
 /* A card with a title line and content below it */
 .card-head { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding: 0.5rem 1.25rem; }
@@ -560,9 +501,53 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
     .add-form > button[type="submit"] { grid-column: 3; }
     .add-form > button[type="submit"] { min-width: 6rem; }
 }
+/* Nothing between the text and the button */
+@media (min-width: 768px) { .add-form.add-form-short { grid-template-columns: minmax(0, 1fr) auto; } .add-form-short > button[type="submit"] { grid-column: 2; } }
 .add-more > summary, .quiet-summary { width: fit-content; padding: 0.125rem 0.25rem; border-radius: 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted-text); cursor: pointer; }
 .add-more > summary:hover, .quiet-summary:hover { color: var(--text-color); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+
+/* Choices next to each other: a filter (links) or a preset (buttons); the one in use is filled */
+.chip { display: inline-flex; align-items: center; gap: 0.4375rem; padding: 0.3125rem 0.75rem; border: 1px solid var(--border-color); border-radius: 9999px; background-color: var(--card-background-color); font-size: 0.78125rem; font-weight: 500; }
+.chip > i { font-size: 0.75rem; color: var(--subtle-text); }
+.chip:hover { border-color: color-mix(in srgb, var(--primary-color) 55%, transparent); }
+.chip:is([aria-current], [aria-pressed="true"]) { border-color: transparent; background-color: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+.chip:is([aria-current], [aria-pressed="true"]) > i { color: inherit; }
+
+/* Files: the browser's own file field and one button */
+.file-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 0.75rem; }
+.file-form > input[type="file"] { flex: 1 1 14rem; min-width: 0; }
+.is-busy { pointer-events: none; opacity: 0.7; }
+.qr-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1rem; margin-bottom: 1rem; padding: 1rem 1.25rem; }
+.qr-card > img { width: 12rem; height: 12rem; border-radius: var(--control-radius); image-rendering: pixelated; }
+.qr-card > figcaption { flex: 1 1 12rem; min-width: 0; font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
+
+/* Explanations with commands or examples in them */
+.code-block { overflow: auto; padding: 0.625rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--control-radius); background-color: var(--hover-bg); font-size: 0.75rem; line-height: 1.125rem; }
+.prose-help { display: grid; gap: 0.5rem; max-width: 42rem; padding: 0.5rem 0.25rem 0.25rem; font-size: 0.8125rem; color: var(--muted-text); }
+.prose-help pre { overflow-x: auto; padding: 0.5rem 0.75rem; border-radius: var(--control-radius); background-color: var(--hover-bg); }
+.prose-help ul { list-style: disc; padding-left: 1.25rem; }
+.text-link { color: var(--primary-text); }
+.text-link:hover { text-decoration: underline; }
+
+/* A checkbox with its explanation */
+.option { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.25rem 0; font-size: 0.875rem; font-weight: 500; }
+.option > input { flex-shrink: 0; width: 1rem; height: 1rem; margin-top: 0.125rem; }
+.option .field-hint { font-weight: 400; margin-top: 0.125rem; }
+
+/* API access: something to copy, the table of tools, and what a token did */
+.is-highlighted { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15); }
+.copy-line { display: flex; align-items: stretch; gap: 0.5rem; margin-top: 0.5rem; }
+.copy-line > code { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border-radius: var(--control-radius); background-color: var(--hover-bg); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.copy-line > .btn { flex-shrink: 0; align-self: flex-start; }
+.access-table th[scope="row"] { color: inherit; }
+.access-table th[scope="row"] > .meta { display: block; font-weight: 400; }
+.access-table :is(td, th:not(:first-child)) { width: 5.5rem; text-align: center; }
+.activity { display: grid; gap: 0.25rem; margin-top: 0.375rem; font-size: 0.78125rem; overflow-wrap: anywhere; }
+
+.login { width: 100%; max-width: 23rem; margin: 12vh auto 0; }
+.login > .brand { justify-content: center; margin-bottom: 1.25rem; font-size: 1.125rem; }
+.login > .card { padding: 1.5rem; }
 
 /* Home: a strip for the notice and for budgets, then two columns */
 .strip { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.875rem; padding: 0.5rem 1.25rem; min-height: 2.75rem; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--kind) 28%, transparent); background-color: color-mix(in srgb, var(--kind) 9%, transparent); font-size: 0.875rem; --kind: var(--kind-expiry); }
@@ -766,14 +751,12 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .btn-primary { background-color: var(--primary-color); color: #fff; }
 .btn-primary:hover { filter: brightness(0.92); }
 
-.btn-secondary,
-.btn-success {
+.btn-secondary {
     background-color: var(--card-background-color);
     color: var(--text-color);
     border-color: var(--border-color);
 }
-.btn-secondary:hover,
-.btn-success:hover { background-color: var(--hover-bg); }
+.btn-secondary:hover { background-color: var(--hover-bg); }
 
 .btn-danger {
     background-color: var(--card-background-color);
@@ -823,10 +806,6 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
     border-radius: var(--control-radius);
 }
 .hh-dialog-details li + li { margin-top: 0.25rem; }
-.hh-dialog-field { display: flex; flex-direction: column; gap: 0.25rem; }
-.hh-dialog-label { font-size: 0.8125rem; font-weight: 500; color: var(--muted-text); }
-.hh-dialog-error { font-size: 0.8125rem; color: var(--danger-color); }
-.hh-dialog-error:empty { display: none; }
 .hh-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .btn-danger-solid { background-color: #dc2626; color: #fff; }
 .btn-danger-solid:hover { filter: brightness(0.92); }
@@ -911,6 +890,7 @@ form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-
 .rule-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.625rem; }
 .rule-delete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid var(--border-color); }
 .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.settings-grid > .add-card { margin: 0; }
 .budget-field { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.1875rem 0; font-size: 0.875rem; }
 .budget-field input { width: 10rem; }
 .split-box { padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--control-radius); }
@@ -964,37 +944,6 @@ form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-
 .chart-table table { width: 100%; margin-top: 0.25rem; font-size: 0.75rem; }
 .chart-table :is(th, td) { padding: 0.125rem 0; text-align: left; }
 .chart-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
-
-/* API access page: preset chips. Same look as secondary buttons in both themes; the applied one is filled */
-.preset-chip {
-    -webkit-appearance: none;
-    appearance: none;
-    background-color: var(--card-background-color);
-    color: var(--text-color);
-    border-color: var(--border-color);
-}
-.preset-chip:hover { background-color: var(--hover-bg); }
-.preset-chip[aria-pressed="true"],
-.preset-chip[aria-pressed="true"]:hover {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-    color: #fff;
-    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.25);
-}
-
-/* Trash page: module filter links, the same look as the preset chips; the one shown is filled */
-.filter-chip {
-    background-color: var(--card-background-color);
-    color: var(--text-color);
-    border-color: var(--border-color);
-}
-.filter-chip:hover { background-color: var(--hover-bg); }
-.filter-chip[aria-current="page"],
-.filter-chip[aria-current="page"]:hover {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-    color: #fff;
-}
 
 /* ========================================
    Movement: rows slide to their new place when a page updates (htmx), and pages fade into each other.

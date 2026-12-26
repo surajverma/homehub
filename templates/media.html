@@ -1,57 +1,55 @@
-{% extends "base.html" %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Media Downloader') }}{% endblock %}
+
 {% block content %}
-<div class="mx-auto max-w-4xl">
-    <div class="page-header">
-        <h1 class="page-title">{{ _('Media Downloader') }}</h1>
-        <p class="page-subtitle">{{ _('Save a video or its audio from a link.') }}</p>
-    </div>
-    <form method="POST" class="card p-4 mb-4 grid gap-3 md:grid-cols-12 grid-cols-1 items-end">
-        <input type="url" name="url" aria-label="{{ _('Media URL') }}" class="w-full md:col-span-6" placeholder="{{ _('Paste a media URL') }}" required>
-        <select name="format" aria-label="{{ _('Format') }}" class="md:col-span-2">
+{{ ui.page_lead(_('Save a video or its audio from a link.')) }}
+
+<form method="POST" action="{{ url_for('main.media') }}" hx-boost="true" data-reset id="mediaForm" class="card add-form">
+    {{ ui.user_field('creator') }}
+    <div class="add-main"><input type="url" name="url" data-first aria-label="{{ _('Media URL') }}" placeholder="{{ _('Paste a media URL') }}" required></div>
+    <div class="add-extra grid grid-cols-2 gap-2.5">
+        <select name="format" aria-label="{{ _('Format') }}">
             <option value="mp4">{{ _('MP4 (video)') }}</option>
             <option value="mp3">{{ _('MP3 (audio)') }}</option>
         </select>
-        <select name="quality" aria-label="{{ _('Quality') }}" class="md:col-span-2">
+        <select name="quality" aria-label="{{ _('Quality') }}">
             <option value="best">{{ _('Best Available') }}</option>
-            <option value="bestvideo[height<=1080]+bestaudio/best[height<=1080]">{{ _('Up to 1080p') }}</option>
-            <option value="bestvideo[height<=720]+bestaudio/best[height<=720]">{{ _('Up to 720p') }}</option>
+            <option value="1080">{{ _('Up to 1080p') }}</option>
+            <option value="720">{{ _('Up to 720p') }}</option>
         </select>
-        <input type="hidden" name="creator" id="creator">
-        <button type="submit" class="btn btn-primary md:col-span-2"><i class="fa-solid fa-download" aria-hidden="true"></i> {{ _('Download') }}</button>
-    </form>
-    {% if not media_list %}<div class="card list-empty">{{ _('No downloads yet.') }}</div>{% endif %}
-    <ul class="card list-card {{ '' if media_list else 'hidden' }}">
-        {% for media in media_list %}
-        <li class="list-row flex-wrap" data-id="{{ media.id }}">
-            <div class="flex-1 min-w-0">
-                <div class="font-medium truncate">{{ media.title }}</div>
-                <div class="meta mt-0.5">{{ _('By %(name)s at %(time)s', name=media.creator, time=media.download_time|localtime) }}</div>
-            </div>
-            <div class="flex items-center gap-1 flex-wrap">
-                {% if media.status == 'pending' %}
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 status-chip">{{ _('Starting…') }}</span>
-                <span class="text-xs text-gray-500 progress-line">{{ media.progress or _('Will take a while…') }}</span>
-                {% elif media.status == 'unsupported' %}
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">{{ _('Site not supported') }}</span>
-                <span class="text-xs text-gray-500">{{ _('For a direct file link, open it in your browser and save it from there.') }}</span>
-                {% elif media.filepath %}
-                <a href="/media/preview/{{ media.filepath }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="{{ _('Preview %(name)s in new tab', name=media.filepath) }}">
-                    <i class="fa-solid fa-eye" aria-hidden="true"></i> {{ _('Preview') }}
-                </a>
-                <a href="/media/{{ media.filepath }}" class="btn btn-secondary btn-sm">
-                    <i class="fa-solid fa-download" aria-hidden="true"></i> {{ _('Download') }}
-                </a>
-                {% else %}
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">{{ _('Not available') }}</span>
-                {% endif %}
-                <form method="POST" action="/media/delete/{{ media.id }}" class="delete-form" data-creator="{{ media.creator }}" data-confirm="{{ _('Delete this download and its file?') }}">
-                    <input type="hidden" name="user">
-                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text action-delete" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=media.title) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-                </form>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</button>
+</form>
+
+<div id="downloads">
+{# Only there while something downloads: asks for the list again until everything has arrived #}
+{% if media_list|selectattr('status', 'equalto', 'pending')|list %}
+<span hidden data-quiet hx-get="{{ url_for('main.media') }}" hx-trigger="every 3s" hx-target="#downloads" hx-select="#downloads" hx-swap="outerMorph"></span>
+{% endif %}
+{% if not media_list %}
+{{ ui.empty('fa-download', _('No downloads yet.')) }}
+{% else %}
+<ul class="card rows" id="media">
+    {% for media in media_list %}
+    {% set title = media.title|plain %}
+    <li class="row" id="media-{{ media.id }}">
+        <span class="icon-tile" aria-hidden="true"><i class="fa-solid {{ media.filepath|file_icon if media.filepath else 'fa-download' }}"></i></span>
+        <div class="row-main">
+            <p class="row-title">{% if media.filepath %}<a href="{{ url_for('main.preview_media', filename=media.filepath) }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>{% else %}{{ title }}{% endif %}</p>
+            <div class="row-meta">
+                {%- if media.status == 'pending' %}<span class="is-soon">{% if media.progress %}{{ _('Downloading, %(progress)s', progress=media.progress) }}{% else %}{{ _('Starting, this can take a while…') }}{% endif %}</span>
+                {%- elif media.status == 'unsupported' %}<span class="is-late">{{ _('Site not supported') }}</span><span>{{ _('For a direct file link, open it in your browser and save it from there.') }}</span>
+                {%- elif not media.filepath %}<span class="is-late">{{ _('Download failed') }}</span>{% endif %}
+                {{- ui.added(media.creator, media.download_time) }}</div>
+        </div>
+        <div class="row-actions">
+            {% if media.filepath %}{{ ui.download_link(url_for('main.serve_media', filename=media.filepath), title) }}{% endif %}
+            {{ ui.delete_form(url_for('main.delete_media', media_id=media.id), media.creator, _('Delete this download and its file?'), _('Delete %(item)s', item=title)) }}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 </div>
-<script src="{{ asset_url('js/pages/media.js') }}"></script>
 {% endblock %}

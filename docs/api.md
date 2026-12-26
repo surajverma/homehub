@@ -23,7 +23,7 @@ The examples use `http://homehub.local:5000`. Use the address your devices use t
 
 ### On the page
 
-Switch to the admin user, then open **Admin tools > API access** on the Welcome page. The page needs an admin password; set one on the server first if you haven't:
+Switch to the admin user, then open **Admin > API access** on the Welcome page. The page needs an admin password; set one on the server first if you haven't:
 
 ```bash
 docker exec -it homehub flask set-admin-password

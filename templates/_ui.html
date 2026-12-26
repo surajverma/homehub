@@ -47,6 +47,10 @@
 </form>
 {% endmacro %}
 
+{% macro download_link(href, name) %}
+<a href="{{ href }}" class="btn btn-ghost btn-icon" title="{{ _('Download') }}" aria-label="{{ _('Download %(name)s', name=name) }}"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
+{% endmacro %}
+
 {# Tags as removable pills (tag-input.js); without JavaScript, words with commas between them #}
 {% macro tag_field(id, tags=[], placeholder=none) %}
 <div class="tag-field" id="{{ id }}" data-tags="{{ tags|map('plain')|list|tojson|forceescape }}" hx-morph-skip>

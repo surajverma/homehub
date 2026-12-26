@@ -65,9 +65,9 @@ def test_english_output_is_unchanged(tmp_path, monkeypatch, language):
     client = make_client(tmp_path, monkeypatch, language)
     html = client.get('/login').get_data(as_text=True)
     assert '<html lang="en">' in html
-    assert '<h1 class="page-title mb-1">Sign in</h1>' in html
-    assert '<p class="text-sm text-gray-500 mb-5">This instance requires a password to access.</p>' in html
-    assert '<input type="password" name="password" aria-label="Password" class="w-full" placeholder="Enter password" required>' in html
+    assert '<h1 class="page-title">Sign in</h1>' in html
+    assert '<p class="page-subtitle mb-4">This instance requires a password to access.</p>' in html
+    assert '<input type="password" name="password" aria-label="Password" class="w-full" placeholder="Enter password" autocomplete="current-password" required autofocus>' in html
     assert ('            If you found this useful, consider <a href="https://ko-fi.com/skv" target="_blank" '
             'rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline" '
             'style="color: var(--primary-text);"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> '
@@ -119,7 +119,7 @@ def test_service_worker_precaches_the_urls_pages_load(tmp_path, monkeypatch):
     monkeypatch.setattr(os.path, 'getmtime', lambda path: 1000)
     sw = client.get('/sw.js').get_data(as_text=True)
     page = client.get('/').get_data(as_text=True)
-    assert '"/static/output.css?v=1000"' in sw and '"/static/js/reminders_api.js?v=1000"' in sw
+    assert '"/static/output.css?v=1000"' in sw and '"/static/js/base/page.js?v=1000"' in sw
     assert '/static/output.css?v=1000' in page
     assert "const CACHE_NAME = 'homehub-v9-en';" in sw
     # A rebuild with new files but the same version: new URLs to precache, same cache

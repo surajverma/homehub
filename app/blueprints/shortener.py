@@ -4,6 +4,7 @@ from ..models import db, ShortURL
 from ..utils import generate_short_code
 from ..blueprints import main_bp
 from ..admin import can_modify
+from ..pages import back_to, plain
 from ..security import sanitize_text, is_http_url
 
 
@@ -14,7 +15,7 @@ def shorten():
         creator = sanitize_text(request.form['creator'])
         if not is_http_url(original_url):
             flash(_('Please enter a valid http(s) URL.'), 'error')
-            return redirect(url_for('main.shorten'))
+            return back_to('main.shorten')
         short_code = generate_short_code()
         while ShortURL.query.filter_by(short_code=short_code).first():
             short_code = generate_short_code()
@@ -22,7 +23,7 @@ def shorten():
         db.session.add(short_url)
         db.session.commit()
         flash(_('Short link created.'), 'success')
-        return redirect(url_for('main.shorten'))
+        return back_to('main.shorten')
     urls = ShortURL.query.order_by(ShortURL.timestamp.desc()).all()
     config = current_app.config['HOMEHUB_CONFIG']
     return render_template('shorten.html', urls=urls, config=config)
@@ -31,7 +32,8 @@ def shorten():
 @main_bp.route('/s/<short_code>')
 def redirect_short(short_code):
     short_url = ShortURL.query.filter_by(short_code=short_code).first_or_404()
-    target = short_url.original_url or ''
+    # Stored sanitised, which writes the "&" between parameters as "&amp;"
+    target = plain(short_url.original_url or '')
     if not is_http_url(target):
         flash(_('Invalid target URL.'), 'error')
         return redirect(url_for('main.shorten'))
@@ -48,4 +50,4 @@ def delete_short(url_id):
         flash(_('Short link deleted.'), 'success')
     else:
         flash(_('Not allowed to delete short link.'), 'error')
-    return redirect(url_for('main.shorten'))
+    return back_to('main.shorten')
