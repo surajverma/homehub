@@ -80,6 +80,20 @@ def _reminder_end_date(r: Reminder):
     return getattr(r, 'end_date', None) or _reminder_start_date(r)
 
 
+def _reminder_category_keys() -> set:
+    cfg = current_app.config.get('HOMEHUB_CONFIG') or {}
+    entries = (cfg.get('reminders') or {}).get('categories') or []
+    if not isinstance(entries, list):
+        return set()
+    return {str(e.get('key')) for e in entries if isinstance(e, dict) and e.get('key')}
+
+
+def _clean_category(value):
+    """Keep a reminder category only when it is one of the keys in config.yml."""
+    key = value.strip() if isinstance(value, str) else ''
+    return key if key and key in _reminder_category_keys() else None
+
+
 def _show_chores_on_homepage() -> bool:
     try:
         row = db.session.execute(db.text("SELECT value FROM app_setting WHERE key='show_chores_on_homepage'"))
@@ -466,7 +480,7 @@ def api_recurring_rules_update_delete(rid):
     if 'title' in payload: new['title'] = sanitize_text(payload.get('title') or rr.title)
     if 'description' in payload: new['description'] = sanitize_html(payload.get('description') or '')
     if 'time' in payload: new['time'] = _parse_time_param(payload.get('time'))
-    if 'category' in payload: new['category'] = sanitize_text(payload.get('category')) or None
+    if 'category' in payload: new['category'] = _clean_category(payload.get('category'))
     if 'color' in payload: new['color'] = sanitize_text(payload.get('color')) or None
     interval = payload.get('interval')
     try:
@@ -538,7 +552,7 @@ def api_recurring_rules_update_delete(rid):
 
 
 def save_one_off_reminder(start_d, start_t, end_d, end_t, all_day, title, description, creator, category, color) -> Reminder:
-    """Add a reminder that does not repeat and commit. Text must already be sanitised; category and color are."""
+    """Add a reminder that does not repeat and commit. Text must already be sanitised; category and color are cleaned here."""
     r = Reminder(
         date=start_d,
         time=start_t,
@@ -552,7 +566,7 @@ def save_one_off_reminder(start_d, start_t, end_d, end_t, all_day, title, descri
         creator=creator,
     )
     if hasattr(r, 'category'):
-        r.category = sanitize_text(category) if category else None
+        r.category = _clean_category(category)
     if hasattr(r, 'color'):
         r.color = sanitize_text(color) if color else None
     db.session.add(r)
@@ -602,7 +616,8 @@ def api_reminders_create():
         rr = RecurringReminder(title=title, description=description, creator=creator,
                                interval=interval, unit=unit,
                                frequency=None, monthly_mode=None,
-                               time=start_t, category=payload.get('category'), color=payload.get('color'),
+                               time=start_t, category=_clean_category(payload.get('category')),
+                               color=sanitize_text(payload.get('color')) or None,
                                start_date=start_d, end_date=end_d, effective_from=start_d)
         db.session.add(rr)
         db.session.commit()
@@ -694,7 +709,7 @@ def apply_reminder_changes(r: Reminder, payload: dict) -> str | None:
     if hasattr(r, 'all_day'):
         r.all_day = bool(all_day)
     if hasattr(r, 'category') and 'category' in payload:
-        r.category = sanitize_text(payload.get('category')) if payload.get('category') else None
+        r.category = _clean_category(payload.get('category'))
     if hasattr(r, 'color') and 'color' in payload:
         r.color = sanitize_text(payload.get('color')) if payload.get('color') else None
     return None

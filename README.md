@@ -13,7 +13,7 @@
 >  
 > I typically work on the project after office hours or on weekends, depending on my availability and energy. Your patience, understanding, and support mean a lot—thank you for helping make this project better!
 
-**Featured in:** [XDA Developers](https://www.xda-developers.com/self-hosted-dashboard-perfect-hub-for-your-familys-daily-needs/) · [DB Tech](https://dbtechreviews.com/2025/10/01/homehub-your-familys-private-self-hosted-home-organization-center/) ([video](https://www.youtube.com/watch?v=3IRvC1gs4mA)) · [selfh.st](https://selfh.st/post/wrapped-new-software-2025/)
+**Featured in:** [XDA Developers](https://www.xda-developers.com/self-hosted-dashboard-perfect-hub-for-your-familys-daily-needs/) · [DB Tech](https://dbtechreviews.com/2025/10/01/homehub-your-familys-private-self-hosted-home-organization-center/) · [DB Tech video](https://www.youtube.com/watch?v=3IRvC1gs4mA) · [selfh.st](https://selfh.st/post/wrapped-new-software-2025/)
 
 # 🏡 HomeHub: Your All-In-One Family Dashboard
 

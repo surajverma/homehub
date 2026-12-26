@@ -379,9 +379,10 @@ def test_summary_description_categories(client, configure):
     assert ev['DESCRIPTION'] == 'Bring the card\\n\\nRoom 4\\n\\nAdded by Dad'
 
 
-def test_unknown_category_falls_back_to_key(client, configure):
+def test_unknown_category_falls_back_to_key(app, client, configure):
+    # A key that was later removed from config.yml stays on the reminders saved with it
     configure(token=TOKEN)
-    add_reminder(client, title='Odd', start_date='2026-11-20', category='misc')
+    add_reminder_direct(app, 'Odd', date(2026, 11, 20), category='misc')
     (ev,) = by_summary(feed(client), 'Odd')
     assert ev['CATEGORIES'] == 'misc'
 
