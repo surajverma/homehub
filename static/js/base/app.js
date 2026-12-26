@@ -19,7 +19,7 @@
         const area = scope || document;
         const user = currentUser();
         if (area === document) root.classList.toggle('is-admin', admin.isAdminName(user));
-        area.querySelectorAll('input[type="hidden"][name="creator"], input[type="hidden"][name="user"]').forEach(function(input){
+        area.querySelectorAll('input[type="hidden"][name="creator"], input[type="hidden"][name="user"], input[data-current-user]').forEach(function(input){
             input.value = user;
         });
         // data-owner: for the owner and the admin; data-not-owner: the note everybody else sees instead

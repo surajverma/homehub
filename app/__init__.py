@@ -123,6 +123,8 @@ def create_app(test_config: dict | None = None):
     # Register modular route modules to attach endpoints to main_bp
     from .blueprints import auth  # noqa: F401
     from .blueprints import dashboard  # noqa: F401
+    from .blueprints import home  # noqa: F401
+    from .blueprints import calendar_page  # noqa: F401
     from .blueprints import notes  # noqa: F401
     from .blueprints import uploads  # noqa: F401
     from .blueprints import shortener  # noqa: F401

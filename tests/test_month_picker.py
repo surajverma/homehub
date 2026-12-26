@@ -23,13 +23,11 @@ def _script_order(html):
     return re.findall(r'<script src="/static/js/([^"?]+)', html)
 
 
-@pytest.mark.parametrize('path', ['/', '/calendar'])
-def test_reminders_month_label_is_a_picker_button(client, path):
-    html = client.get(path).get_data(as_text=True)
-    assert re.search(r'<button type="button" id="calLabel" class="month-picker-label[^"]*" title="Choose month and year">', html)
+def test_calendar_month_label_is_a_picker_button(client):
+    html = client.get('/calendar').get_data(as_text=True)
+    assert re.search(r'<button type="button" id="calLabel" class="month-picker-label[^"]*" [^>]*title="Choose month and year"', html)
     scripts = _script_order(html)
-    assert 'month-picker.js' in scripts
-    assert scripts.index('month-picker.js') < scripts.index('pages/home/reminders.js')
+    assert scripts.index('month-picker.js') < scripts.index('pages/calendar.js')
 
 
 def test_expenses_month_label_is_a_picker_button(client):

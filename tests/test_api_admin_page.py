@@ -75,10 +75,10 @@ def test_page_loads_for_admin_with_no_store(home):
     assert 'docs/api.md' in body
 
 
-def test_admin_tools_card_links_to_the_page(home):
+def test_sidebar_links_to_the_page_for_the_admin(home):
     body = home.client.get('/').get_data(as_text=True)
-    assert 'action="/admin/api"' in body
-    assert "Back up HomeHub&#39;s data, and manage tokens for the API." in body
+    admin = body[body.index('id="sidebarAdmin" class="admin-only"'):]
+    assert 'href="/admin/api"' in admin
 
 
 # --- Create, shown once ---

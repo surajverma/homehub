@@ -8,6 +8,9 @@
 
 {% macro tag(name) %}<span class="tag" style="--tag-hue: {{ name|tag_hue }}">{{ name|plain }}</span>{% endmacro %}
 
+{# All tags of a record, from its stored JSON #}
+{% macro tags(raw) %}{% if raw|stored_tags %}<span class="tags">{% for name in raw|stored_tags %}{{ tag(name) }}{% endfor %}</span>{% endif %}{% endmacro %}
+
 {# The user of this browser; filled in by app.js #}
 {% macro user_field(name='user') %}<input type="hidden" name="{{ name }}">{% endmacro %}
 
@@ -22,10 +25,12 @@
 </div>
 {% endmacro %}
 
-{# The square "done" button of a list row #}
+{# The square "done" button of a list row, and a form with only that button #}
+{% macro check_button(checked, label) %}<button type="submit" class="check-btn {{ 'is-checked' if checked }}" aria-pressed="{{ 'true' if checked else 'false' }}" title="{{ label }}" aria-label="{{ label }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>{% endmacro %}
 {% macro check(action, checked, label) %}
 <form method="POST" action="{{ action }}" hx-boost="true" class="row-check">
-    <button type="submit" class="check-btn {{ 'is-checked' if checked }}" aria-pressed="{{ 'true' if checked else 'false' }}" title="{{ label }}" aria-label="{{ label }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+    <input type="hidden" name="done" value="{{ 0 if checked else 1 }}">
+    {{ check_button(checked, label) }}
 </form>
 {% endmacro %}
 
@@ -35,8 +40,8 @@
 {% endmacro %}
 
 {# Delete: asks first, then moves the record to the trash #}
-{% macro delete_form(action, owner, question, label) %}
-<form method="POST" action="{{ action }}" hx-boost="true" data-owner="{{ owner or '' }}" data-confirm="{{ question }}">
+{% macro delete_form(action, owner, question, label, title=none) %}
+<form method="POST" action="{{ action }}" hx-boost="true" data-owner="{{ owner or '' }}" data-confirm="{{ question }}"{% if title %} data-confirm-title="{{ title }}"{% endif %}>
     {{ user_field() }}
     <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ label }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
 </form>

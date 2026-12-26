@@ -149,8 +149,16 @@ def stash_undo(kind: str, payload: dict, trash: dict | None = None, commit: bool
 def offer_undo(kind: str, payload: dict, message: str, category: str = 'success', trash: dict | None = None) -> str:
     """Stash ``payload`` and flash ``message`` with an Undo button. Commits."""
     token = stash_undo(kind, payload, trash)
-    flash(json.dumps({'token': token, 'message': message, 'type': category, 'seconds': UNDO_SECONDS}), 'undo')
+    flash_undo(token, message, category)
     return token
+
+
+def flash_undo(token: str | None, message: str, category: str = 'success') -> None:
+    """Flash ``message`` with an Undo button for a change that is stashed already; without a token, as plain text."""
+    if token:
+        flash(json.dumps({'token': token, 'message': message, 'type': category, 'seconds': UNDO_SECONDS}), 'undo')
+    else:
+        flash(message, category)
 
 
 def offer_batch_undo(stash_tokens: list, message: str, category: str = 'success') -> str | None:
@@ -162,7 +170,7 @@ def offer_batch_undo(stash_tokens: list, message: str, category: str = 'success'
         return None
     if len(stash_tokens) == 1:
         db.session.commit()
-        flash(json.dumps({'token': stash_tokens[0], 'message': message, 'type': category, 'seconds': UNDO_SECONDS}), 'undo')
+        flash_undo(stash_tokens[0], message, category)
         return stash_tokens[0]
     return offer_undo('trash_batch', {'tokens': list(stash_tokens)}, message, category)
 

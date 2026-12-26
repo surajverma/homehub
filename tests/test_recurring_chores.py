@@ -125,7 +125,6 @@ def test_homepage_chores_toggle_shows_widget(client):
 
     page = client.get('/')
     assert page.status_code == 200
-    assert b'Open full list' in page.data
     assert b'Wipe table' in page.data
 
 
@@ -306,5 +305,7 @@ def test_delete_recurring_endpoint_removes_completed_chores(client):
 
 def test_homepage_chores_toggle_is_admin_only(client):
     client.post('/chores', data={'description': 'Wipe table', 'creator': 'Bob', 'tags': '[]'})
-    client.post('/chores/settings', data={'user': 'Bob', 'show_chores_on_homepage': 'on'})
-    assert b'Open full list' not in client.get('/').data
+    client.post('/chores/settings', data={'user': 'Bob'})
+    assert b'Wipe table' in client.get('/').data
+    client.post('/chores/settings', data={'user': 'Administrator'})
+    assert b'Wipe table' not in client.get('/').data

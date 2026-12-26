@@ -116,7 +116,8 @@ def edit_shopping(item_id):
 @main_bp.route('/shopping/check/<int:item_id>', methods=['POST'])
 def check_shopping(item_id):
     item = db.get_or_404(ShoppingItem, item_id)
-    item.checked = not item.checked
+    # What the tapped box asked for, so a page someone else already ticked it on does not take the tick back
+    item.checked = request.form['done'] != '0' if 'done' in request.form else not item.checked
     db.session.commit()
     return back_to('main.shopping', *_VIEW, 'edit')
 

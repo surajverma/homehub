@@ -29,7 +29,7 @@ How HomeHub's pages look and update. Read this before you change a page or add o
 
 ## Updating without a reload
 
-HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it works as plain HTML, and `hx-boost="true"` on it makes the browser update the page in place. `base.html` sets the rest once, on `<main>`.
+HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it works as plain HTML, and `hx-boost="true"` on it makes the browser update the page in place. `base.html` sets the rest once, around the whole page.
 
 - **Routes do not change for htmx.** A POST saves and redirects, as always. Redirect with `back_to('main.shopping', 'tag', 'show')`, which keeps the filter the person was looking at; the named parameters are the only thing taken from the old address.
 - **Messages** use `flash()` and `offer_undo()`. They appear as toasts at the bottom of the screen.

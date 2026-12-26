@@ -1,6 +1,6 @@
 /**
- * Weather Widget for Home Hub
- * Uses Open-Meteo API to display current weather conditions
+ * The weather pill in the Home page's top bar and the panel it opens.
+ * The data comes from Open-Meteo, through /api/weather.
  */
 
 (function() {
@@ -38,160 +38,80 @@
 		return weatherCodes[code] || { desc: t('Unknown'), icon: 'fa-question', color: 'text-gray-500' };
 	}
 
-	function displayError(container, message) {
-		container.innerHTML = `
-			<div class="text-center text-red-500 py-4">
-				<i class="fa-solid fa-exclamation-triangle text-2xl"></i>
-				<p class="mt-2">${message}</p>
-			</div>
-		`;
+	const TTL_MS = 15 * 60 * 1000; // fixed 15 minutes cache window
+	const widget = document.getElementById('weather');
+	const pill = widget && widget.querySelector('.weather-pill');
+	const panel = widget && widget.querySelector('.weather-panel');
+	const esc = window.I18N.escape;
+
+	// The pill stays small; what went wrong is written in the panel it opens
+	function displayError(message) {
+		pill.innerHTML = '<i class="fa-solid fa-cloud-sun" aria-hidden="true"></i>';
+		panel.innerHTML = `<p class="text-sm">${message}</p>`;
+		widget.hidden = false;
 	}
 
-	const TTL_MS = 15 * 60 * 1000; // fixed 15 minutes cache window
+	function compass(degrees) {
+		if (typeof degrees !== 'number') return '';
+		const names = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+		return names[Math.round(degrees / 22.5) % 16];
+	}
 
-	function displayWeather(container, data, units, cfg) {
-		const current = data.current;
-		if (!current) {
-			displayError(container, th('Invalid weather data received'));
+	// Open-Meteo gives times as "2026-12-26T06:49" in the place's own time zone, without saying which: the clock
+	// time in it is what should be shown, whatever zone this browser is in
+	function clock(value) {
+		const match = /T(\d\d):(\d\d)/.exec(value || '');
+		return match ? new Date(2000, 0, 1, match[1], match[2]).toLocaleTimeString(window.I18N.locale, { hour: 'numeric', minute: '2-digit' }) : '';
+	}
+
+	function displayWeather(data, cfg) {
+		const now = data.current;
+		if (!now || typeof now.temperature_2m !== 'number') {
+			displayError(th('Invalid weather data received'));
 			return;
 		}
+		const imperial = cfg.units === 'imperial';
+		const degrees = (value) => typeof value === 'number' ? Math.round(value) + (imperial ? '°F' : '°C') : '';
+		const speed = (value) => typeof value === 'number' ? Math.round(value) + (imperial ? ' mph' : ' km/h') : '';
+		const percent = (value) => typeof value === 'number' ? Math.round(value) + '%' : '';
+		const daily = cfg.view === 'detailed' && data.daily ? data.daily : {};
+		const today = (field) => daily[field] ? daily[field][0] : undefined;
+		const code = now.weather_code || 0;
+		const weather = now.is_day === 0 && code <= 1
+			? { desc: tc('weather', 'Clear'), icon: 'fa-moon', color: 'text-indigo-300' }
+			: getWeatherIcon(code);
+		const high = today('temperature_2m_max'), low = today('temperature_2m_min');
+		const range = typeof high === 'number' && typeof low === 'number'
+			? th('H {high}° · L {low}°', { high: Math.round(high), low: Math.round(low) }) : '';
+		const rain = now.rain ?? now.precipitation ?? 0;
 
-		// --- Main current data ---
-		const temp = current.temperature_2m;
-		const weatherCode = current.weather_code || 0;
-		const windSpeed = current.wind_speed_10m || 0;
-		const windGust = current.wind_gusts_10m || null;
-		const windDir = current.wind_direction_10m;
-		const humidity = current.relative_humidity_2m ?? null;
-		const feelsLike = current.apparent_temperature ?? null;
-		const precipitation = current.precipitation ?? null;
-		const rain = current.rain ?? null;
-		let weather = getWeatherIcon(weatherCode);
-		const tempUnit = units === 'imperial' ? '°F' : '°C';
-		const speedUnit = units === 'imperial' ? 'mph' : 'km/h';
+		pill.innerHTML = `<i class="fa-solid ${weather.icon} ${weather.color}" aria-hidden="true"></i><b>${degrees(now.temperature_2m)}</b>
+			<span class="weather-desc">${esc(weather.desc)}</span>${range ? `<span class="weather-range">${range}</span>` : ''}
+			<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>`;
 
-		// Night clear icon adjustment
-		if (current.is_day === 0 && [0, 1].includes(weatherCode)) {
-			weather = { desc: tc('weather', 'Clear'), icon: 'fa-moon', color: 'text-indigo-300' };
-		}
-
-		// --- Labels and text formatting ---
-		const precipLabel = ((rain !== null && rain !== undefined ? rain : precipitation) || 0) > 0 
-			? `${(rain ?? precipitation).toFixed(1)} mm` 
-			: th('No rain');
-		const feelsLikeText = typeof feelsLike === 'number' ? `${Math.round(feelsLike)}${tempUnit}` : '—';
-		const humidityText = typeof humidity === 'number' ? `${Math.round(humidity)}%` : '—';
-
-		function degToCompass(deg) {
-			if (typeof deg !== 'number' || isNaN(deg)) return '';
-			const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-			return dirs[Math.round(deg / 22.5) % 16];
-		}
-		const windDirText = degToCompass(windDir);
-		const windLine = `${Math.round(windSpeed)} ${speedUnit} ${windDirText}`;
-		const gustLine = (windGust !== null && windGust !== undefined) ? `${Math.round(windGust)} ${speedUnit}` : '—';
-
-		// --- Daily data (if available) ---
-		let dailyHtml = '';
-		const daily = data.daily || null;
-		if (cfg && cfg.view === 'detailed' && daily) {
-			const fmtTime = (s) => {
-				try {
-					const d = new Date(s);
-					const opts = { hour: '2-digit', minute: '2-digit' };
-					if (cfg.timezone) opts.timeZone = cfg.timezone;
-					return d.toLocaleTimeString(window.I18N.locale, opts);
-				} catch (e) { return String(s).split('T')[1] || String(s); }
-			};
-
-			const uv = daily.uv_index_max?.[0] ?? '—';
-			const rainProb = daily.precipitation_probability_max?.[0] ?? '—';
-			const tMax = daily.temperature_2m_max?.[0];
-			const tMin = daily.temperature_2m_min?.[0];
-			const sunrise = daily.sunrise?.[0] ? fmtTime(daily.sunrise[0]) : '—';
-			const sunset = daily.sunset?.[0] ? fmtTime(daily.sunset[0]) : '—';
-
-			dailyHtml = `
-				<div class="pt-3 mt-3 border-t">
-					<div class="flex items-center justify-between mb-2">
-						<div class="text-base font-semibold">${th("Today's Forecast")}</div>
-						<div class="text-sm text-gray-700 flex items-center gap-2"><i class="fa-solid fa-arrow-up-long text-red-500"></i> ${th('H:')} <span class="font-semibold">${tMax!=null?Math.round(tMax)+tempUnit:'—'}</span> <i class="fa-solid fa-arrow-down-long text-blue-500 ml-3"></i> ${th('L:')} <span class="font-semibold">${tMin!=null?Math.round(tMin)+tempUnit:'—'}</span></div>
-					</div>
-					<div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-gray-700">
-						<div class="flex items-center gap-2"><i class="fa-solid fa-sun text-amber-500"></i><span>${th('Sunrise:')} <span class="font-semibold text-gray-900">${sunrise}</span></span></div>
-						<div class="flex items-center gap-2"><i class="fa-solid fa-moon text-indigo-400"></i><span>${th('Sunset:')} <span class="font-semibold text-gray-900">${sunset}</span></span></div>
-						<div class="flex items-center gap-2"><i class="fa-solid fa-sun text-yellow-500"></i><span>${th('UV Index:')} <span class="font-semibold text-gray-900">${uv!=null?uv:'—'}</span></span></div>
-						<div class="flex items-center gap-2"><i class="fa-solid fa-cloud-rain text-blue-500"></i><span>${th('Rain:')} <span class="font-semibold text-gray-900">${rainProb!=null?rainProb+'%':'—'}</span></span></div>
-					</div>
+		const facts = [
+			['fa-wind', th('Wind'), [speed(now.wind_speed_10m), compass(now.wind_direction_10m)].join(' ').trim()],
+			['fa-wind', th('Gusts'), speed(now.wind_gusts_10m)],
+			['fa-droplet', th('Humidity'), percent(now.relative_humidity_2m)],
+			['fa-cloud-rain', th('Rain now'), rain > 0 ? Number(rain).toFixed(1) + ' mm' : th('No rain')],
+			['fa-umbrella', th('Chance of rain'), percent(today('precipitation_probability_max'))],
+			['fa-sun', th('UV index'), typeof today('uv_index_max') === 'number' ? String(today('uv_index_max')) : ''],
+			['fa-sun', th('Sunrise'), clock(today('sunrise'))],
+			['fa-moon', th('Sunset'), clock(today('sunset'))],
+		].filter((fact) => fact[2]);
+		const feels = degrees(now.apparent_temperature);
+		panel.innerHTML = `
+			<div class="flex items-center gap-3.5">
+				<i class="fa-solid ${weather.icon} ${weather.color} text-4xl" aria-hidden="true"></i>
+				<div class="flex-1 min-w-0">
+					<p class="text-3xl font-bold leading-none">${degrees(now.temperature_2m)}</p>
+					<p class="meta mt-1">${esc(weather.desc)}${feels ? ' · ' + th('Feels like {temperature}', { temperature: feels }) : ''}</p>
 				</div>
-			`;
-		}
-
-		// --- Final HTML structure ---
-		container.innerHTML = `
-			<div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 md:gap-6">
-				<!-- Left: Icon + Temp + Condition -->
-				<div class="flex items-center md:items-start gap-3 md:gap-4">
-					<i class="fa-solid ${weather.icon} ${weather.color} text-5xl md:text-6xl"></i>
-					<div>
-						<div class="text-4xl md:text-5xl font-bold">${Math.round(temp)}${tempUnit}</div>
-						<div class="text-gray-600 text-lg">${window.I18N.escape(weather.desc)}</div>
-					</div>
-				</div>
-
-				<!-- Right: Stats grid -->
-				<div class="grid grid-cols-2 gap-x-6 gap-y-2 w-full md:w-auto text-sm md:text-base text-gray-700">
-					<div class="flex items-center gap-2">
-						<i class="fa-solid fa-temperature-half text-gray-500"></i>
-						<span>${th('Feels like:')} <span class="font-semibold text-gray-900">${feelsLikeText}</span></span>
-					</div>
-					<div class="flex items-center gap-2">
-						<i class="fa-solid fa-wind text-gray-500"></i>
-						<span>${th('Wind:')} <span class="font-semibold text-gray-900">${windLine}</span></span>
-					</div>
-					<div class="flex items-center gap-2">
-						<i class="fa-solid fa-wind text-gray-500"></i>
-						<span>${th('Gusts:')} <span class="font-semibold text-gray-900">${gustLine}</span></span>
-					</div>
-					<div class="flex items-center gap-2">
-						<i class="fa-solid fa-droplet text-gray-500"></i>
-						<span>${th('Humidity:')} <span class="font-semibold text-gray-900">${humidityText}</span></span>
-					</div>
-					<div class="flex items-center gap-2">
-						<i class="fa-solid fa-cloud-rain text-gray-500"></i>
-						<span>${th('Rain:')} <span class="font-semibold text-gray-900">${precipLabel}</span></span>
-					</div>
-				</div>
+				<div class="meta self-start text-right">${cfg.label ? `<p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${esc(String(cfg.label))}</p>` : ''}${range ? `<p>${range}</p>` : ''}</div>
 			</div>
-			${dailyHtml}
-		`;
-
-		// --- Last updated with relative time ---
-		let lastUpdatedHtml = '';
-		if (current.time) {
-			try {
-				const dt = new Date(current.time);
-				const now = Date.now();
-				const diffMin = Math.floor((now - dt.getTime()) / 60000);
-				let relativeTime = '';
-				if (diffMin < 1) relativeTime = t('just now');
-				else if (diffMin < 60) relativeTime = tn('{count} minute ago', '{count} minutes ago', diffMin);
-				else relativeTime = tn('{count} hour ago', '{count} hours ago', Math.floor(diffMin/60));
-				
-				const opts = { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' };
-				if (cfg && cfg.timezone) opts.timeZone = cfg.timezone;
-				const absTime = dt.toLocaleString(window.I18N.locale, opts);
-				lastUpdatedHtml = `<div class="text-[11px] text-gray-500 mt-3 md:mt-4 text-right">${th('Last updated: {time} ({ago})', { time: absTime, ago: relativeTime })}</div>`;
-			} catch(e) {
-				const fallback = String(current.time).replace('T',' ');
-				lastUpdatedHtml = `<div class="text-[11px] text-gray-500 mt-3 md:mt-4 text-right">${th('Last updated: {time}', { time: fallback })}</div>`;
-			}
-		}
-		
-		// Append last updated to container
-		if (lastUpdatedHtml) {
-			container.insertAdjacentHTML('beforeend', lastUpdatedHtml);
-		}
+			<dl class="weather-facts">${facts.map(([icon, name, value]) => `<div><i class="fa-solid ${icon}" aria-hidden="true"></i><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+			<p class="meta">${th('Last updated: {time}', { time: clock(now.time) })} · Open-Meteo</p>`;
+		widget.hidden = false;
 	}
 
 	const CACHE_VERSION = 'v2'; // Increment to invalidate old caches
@@ -278,90 +198,39 @@
 		}
 	}
 
-	// Initialize weather widget
-	window.initWeatherWidget = function(config) {
-		const weatherContent = document.getElementById('weatherContent');
-		const weatherLocation = document.getElementById('weatherLocation');
-		
-		if (!weatherContent || !weatherLocation) {
-			console.warn('Weather widget elements not found');
+	async function start(config, lat, lon) {
+		if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) {
+			displayError(th('Invalid coordinates. Latitude must be -90 to 90, longitude -180 to 180.'));
 			return;
 		}
-
-		// Ensure defaults
-		config = config || {};
-		config.units = config.units || 'metric';
-		config.view = config.view || 'compact';
-
 		const cache = { data: null, time: null };
-
-		async function initWithCoords(lat, lon) {
-			// Validate coordinates
-			if (typeof lat !== 'number' || typeof lon !== 'number' || 
-			    isNaN(lat) || isNaN(lon) || 
-			    lat < -90 || lat > 90 || 
-			    lon < -180 || lon > 180) {
-				displayError(weatherContent, th('Invalid coordinates. Latitude must be -90 to 90, longitude -180 to 180.'));
-				return;
+		const load = async () => {
+			try {
+				displayWeather(await fetchWeather(lat, lon, config, cache), config);
+			} catch (error) {
+				console.error('Weather fetch error:', error);
+				// Weather from a moment ago is better than an error in its place
+				if (!cache.data) displayError(th('Failed to load weather data'));
 			}
-			
-			if (config.label) {
-				weatherLocation.textContent = config.label;
-			}
+		};
+		await load();
+		setInterval(load, TTL_MS);
+	}
 
-			const loadAndRender = async () => {
-				try {
-					const data = await fetchWeather(lat, lon, config, cache);
-					displayWeather(weatherContent, data, config.units, config);
-					// If no label configured, set location from API timezone
-					if (!config.label && data && data.timezone) {
-						weatherLocation.textContent = '';
-					}
-				} catch (error) {
-					console.error('Weather fetch error:', error);
-					displayError(weatherContent, th('Failed to load weather data'));
-				}
-			};
-
-			await loadAndRender();
-			// Schedule refresh aligned to 15-min TTL
-			// After loadAndRender, cache.time will be set (either from localStorage or fresh fetch)
-			const now = Date.now();
-			const age = cache.time ? (now - cache.time) : TTL_MS;
-			const firstDelay = Math.max(1000, TTL_MS - age);
-			
-			if (window.__weatherRefreshTimer) { clearInterval(window.__weatherRefreshTimer); }
-			if (window.__weatherRefreshKickoff) { clearTimeout(window.__weatherRefreshKickoff); }
-			
-			// Only schedule refresh if data is still fresh; otherwise it will refresh on next load
-			if (age < TTL_MS) {
-				window.__weatherRefreshKickoff = setTimeout(()=>{
-					loadAndRender();
-					window.__weatherRefreshTimer = setInterval(loadAndRender, TTL_MS);
-				}, firstDelay);
-			}
-		}
-
-		// Initialize weather widget
-		if (config.latitude && config.longitude) {
-			// Use configured coordinates (convert to numbers)
-			const lat = parseFloat(config.latitude);
-			const lon = parseFloat(config.longitude);
-			config.fromConfig = true;
-			initWithCoords(lat, lon);
-		} else if ('geolocation' in navigator && window.isSecureContext) {
-			// Use browser geolocation
-			navigator.geolocation.getCurrentPosition(
-				position => {
-					initWithCoords(position.coords.latitude, position.coords.longitude);
-				},
-				error => {
-					console.error('Geolocation error:', error);
-					displayError(weatherContent, th('Unable to get your location. Please configure coordinates in config.yml'));
-				}
-			);
-		} else {
-			displayError(weatherContent, th('Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml'));
-		}
-	};
+	if (!widget) return;
+	let config = {};
+	try { config = JSON.parse(document.getElementById('weatherConfigData').textContent) || {}; } catch (e) {}
+	config.units = config.units || 'metric';
+	config.view = config.view || 'compact';
+	if (config.latitude && config.longitude) {
+		config.fromConfig = true;
+		start(config, parseFloat(config.latitude), parseFloat(config.longitude));
+	} else if ('geolocation' in navigator && window.isSecureContext) {
+		navigator.geolocation.getCurrentPosition(
+			(position) => start(config, position.coords.latitude, position.coords.longitude),
+			() => displayError(th('Unable to get your location. Please configure coordinates in config.yml'))
+		);
+	} else {
+		displayError(th('Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml'));
+	}
 })();

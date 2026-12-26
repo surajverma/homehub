@@ -138,15 +138,13 @@ def test_hindi_catalog_is_valid():
     assert [str(e) for m in catalog if m.id for e in m.check(catalog)] == []
 
 
-def test_home_page_sentence_with_instance_name(tmp_path, monkeypatch):
+def test_home_page_status_labels(tmp_path, monkeypatch):
     hindi = make_client(tmp_path, monkeypatch, 'hi', password='').get('/').get_data(as_text=True)
-    assert 'Test Hub में आपका स्वागत है</h1>' in hindi
     # Stored status values stay English; only the label is translated
-    assert '<option value="Home">घर पर</option>' in hindi
+    assert '<button type="submit" name="status" value="Home">घर पर</button>' in hindi
     english = make_client(tmp_path, monkeypatch, 'en', password='').get('/').get_data(as_text=True)
-    assert 'Welcome to Test Hub</h1>' in english
-    assert '<option value="Home">Home</option>' in english
-    assert '<span><span id="bulkCount">0</span> selected</span>' in english
+    assert '<button type="submit" name="status" value="Home">Home</button>' in english
+    assert '<title>Test Hub</title>' in english
 
 
 def test_page_script_strings_are_found_inside_template_literals():

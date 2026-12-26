@@ -1,15 +1,18 @@
-from flask import abort, render_template, request, redirect, url_for, flash, jsonify, current_app
+"""Reminders: the rules for reading, changing and deleting them, and the JSON the web pages used until 0.8.
+
+The pages are in home.py and calendar_page.py; the token API (app/api/home.py) uses the functions here too.
+"""
+from flask import abort, request, jsonify, current_app
 from datetime import datetime, date, timedelta
-from ..models import db, HomeStatus, MemberStatus, Notice, Reminder, RecurringReminder, Chore
+from ..models import db, Reminder, RecurringReminder
 from ..blueprints import main_bp
 from ..clock import utcnow
-from ..admin import is_admin, can_modify
+from ..admin import can_modify
 from ..security import sanitize_html, sanitize_text
 from ..recurrence import first_on_or_after, occurrences_between, rule_interval_unit
-from flask_babel import gettext as _, ngettext
-from ..undo import (delete_exactly, offer_batch_undo, offer_undo, restore_row, restorer, row_restorer, row_to_dict, stamp,
-                    stash_undo, valid_ids,
-                    trash_info, trash_row)
+from flask_babel import gettext as _
+from ..undo import (delete_exactly, restore_row, restorer, row_to_dict, stamp, stash_undo, trash_info, trash_row,
+                    valid_ids)
 
 
 def _parse_date_param(value, default=None):
@@ -92,135 +95,6 @@ def _clean_category(value):
     """Keep a reminder category only when it is one of the keys in config.yml."""
     key = value.strip() if isinstance(value, str) else ''
     return key if key and key in _reminder_category_keys() else None
-
-
-def _show_chores_on_homepage() -> bool:
-    try:
-        row = db.session.execute(db.text("SELECT value FROM app_setting WHERE key='show_chores_on_homepage'"))
-        val = row.scalar()
-        if val is None:
-            cfg = current_app.config.get('HOMEHUB_CONFIG', {})
-            return bool((cfg.get('feature_toggles') or {}).get('show_chores_on_homepage', False))
-        return str(val).strip().lower() in ('1', 'true', 'yes', 'on')
-    except Exception:
-        return False
-
-
-def who_statuses_for(family) -> dict:
-    """{name: 'Home' | 'Away' | ...} for family members who have a Who is home status."""
-    return {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
-
-
-def member_statuses_for(family) -> dict:
-    """{name: text} for family members with a non-empty personal status."""
-    return {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
-
-
-def set_home_status(name: str, status: str) -> None:
-    """Store ``name``'s Who is home status (English keys such as 'Home' and 'Away') and commit."""
-    hs = HomeStatus.query.filter_by(name=name).first()
-    if hs:
-        hs.status = status
-    else:
-        db.session.add(HomeStatus(name=name, status=status))
-    db.session.commit()
-
-
-def save_member_status(name: str, text: str) -> None:
-    """Store ``name``'s personal status text and commit."""
-    ms = MemberStatus.query.filter_by(name=name).first()
-    now = utcnow()
-    if ms:
-        ms.text = text
-        ms.updated_at = now
-    else:
-        db.session.add(MemberStatus(name=name, text=text, updated_at=now))
-    db.session.commit()
-
-
-def clear_member_status(name: str) -> bool:
-    """Remove ``name``'s personal status; True when there was one."""
-    ms = MemberStatus.query.filter_by(name=name).first()
-    if not ms:
-        return False
-    db.session.delete(ms)
-    db.session.commit()
-    return True
-
-
-@main_bp.route('/')
-def index():
-    return _render_dashboard(calendar_only=False)
-
-
-@main_bp.route('/calendar')
-def calendar_page():
-    return _render_dashboard(calendar_only=True)
-
-
-def _render_dashboard(calendar_only=False):
-    config = current_app.config['HOMEHUB_CONFIG']
-    notice = Notice.query.order_by(Notice.updated_at.desc()).first()
-    show_chores_on_homepage = _show_chores_on_homepage()
-    # Who is Home summary
-    family = list(dict.fromkeys(config.get('family_members', [])))
-    who_statuses = who_statuses_for(family)
-    member_statuses = member_statuses_for(family)
-    # Extract reminder categories
-    reminder_categories = []
-    try:
-        rcfg = (config.get('reminders') or {}).get('categories') or []
-        if isinstance(rcfg, list):
-            for entry in rcfg:
-                if not isinstance(entry, dict):
-                    continue
-                key = entry.get('key')
-                if not key:
-                    continue
-                reminder_categories.append({
-                    'key': key,
-                    'label': entry.get('label') or key,
-                    'color': entry.get('color') or None,
-                })
-    except Exception:
-        reminder_categories = []
-    home_chores = []
-    if show_chores_on_homepage and config.get('feature_toggles', {}).get('chores', True):
-        try:
-            home_chores = (
-                Chore.query
-                .filter(Chore.done == False)  # noqa: E712
-                .order_by(Chore.due_date.asc(), Chore.timestamp.desc())
-                .limit(8)
-                .all()
-            )
-        except Exception:
-            home_chores = []
-    budget_alerts, budget_settings = [], {}
-    if not calendar_only and config.get('feature_toggles', {}).get('expense_tracker', True):
-        from .expenses import _generate_recurring_entries_until, _load_expense_settings, budgets_over
-        try:
-            # Recurring days are added first, so the figures match the expenses page
-            _generate_recurring_entries_until(date.today())
-            budget_alerts = budgets_over(date.today())
-            budget_settings = _load_expense_settings()
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception('Could not check budgets for the Welcome page')
-            budget_alerts = []
-    return render_template(
-        'index.html',
-        config=config,
-        calendar_only=calendar_only,
-        notice=notice,
-        who_statuses=who_statuses,
-        member_statuses=member_statuses,
-        reminder_categories=reminder_categories,
-        home_chores=home_chores,
-        show_chores_on_homepage=show_chores_on_homepage,
-        budget_alerts=budget_alerts,
-        budget_settings=budget_settings,
-    )
 
 
 def _serialize_reminder(r: Reminder):
@@ -449,31 +323,44 @@ def _restore_reminder_rule(payload: dict) -> None:
 
 @main_bp.route('/api/recurring_rules/<int:rid>', methods=['PATCH', 'DELETE'])
 def api_recurring_rules_update_delete(rid):
-    """Edit or delete a recurring reminder without rewriting the past.
-
-    Occurrences are worked out from the rule each time, so changing or removing the rule
-    itself would also change every earlier date. A rule that has already started is
-    ended yesterday instead, and an edit continues as a new rule from today.
-    """
     rr = db.get_or_404(RecurringReminder, rid)
     payload = request.get_json(silent=True) or {}
     user = sanitize_text(payload.get('creator', ''))
     if not can_modify(user, rr.creator or ''):
         return jsonify({'ok': False, 'error': _('Not allowed')}), 403
+    if request.method == 'DELETE':
+        return jsonify(delete_reminder_rule(rr, user, everything=payload.get('scope') == 'all'))
+    answer = change_reminder_rule(rr, payload)
+    return jsonify(answer), 200 if answer['ok'] else 400
+
+
+# Editing or deleting a recurring reminder never rewrites the past. Occurrences are worked out from the
+# rule each time, so changing or removing the rule itself would also change every earlier date. A rule that
+# has already started is ended yesterday instead, and an edit continues as a new rule from today.
+# Every change hands back a token the page offers as Undo.
+
+def rule_has_past(rr: RecurringReminder) -> bool:
+    return bool(rr.start_date and rr.start_date < date.today())
+
+
+def delete_reminder_rule(rr: RecurringReminder, user: str, everything: bool = False) -> dict:
+    """Stop a recurring reminder; ``everything`` removes its past dates too, as for one that never started."""
+    if everything or not rule_has_past(rr):
+        return {'ok': True, 'ended': False, 'undo_token': trash_reminder_rule(rr, user)}
+    before = row_to_dict(rr)
+    yesterday = date.today() - timedelta(days=1)
+    if not rr.end_date or rr.end_date > yesterday:
+        rr.end_date = yesterday
+        db.session.commit()
+    return {'ok': True, 'ended': True, 'undo_token': _stash_reminder_rule(before)}
+
+
+def change_reminder_rule(rr: RecurringReminder, payload: dict) -> dict:
+    """Apply the fields in ``payload``; {'ok': False, 'error': ...} when they leave no dates to show."""
     today = date.today()
     yesterday = today - timedelta(days=1)
-    has_past = bool(rr.start_date and rr.start_date < today)
-    # Every change below hands back a token the page offers as Undo for about a minute
+    has_past = rule_has_past(rr)
     before = row_to_dict(rr)
-    if request.method == 'DELETE':
-        # scope 'all' removes the rule and with it every date, past ones included
-        if payload.get('scope') == 'all' or not has_past:
-            return jsonify({'ok': True, 'ended': False, 'undo_token': trash_reminder_rule(rr, user)})
-        if not rr.end_date or rr.end_date > yesterday:
-            rr.end_date = yesterday
-            db.session.commit()
-        return jsonify({'ok': True, 'ended': True, 'undo_token': _stash_reminder_rule(before)})
-    # PATCH
     current = {name: getattr(rr, name) for name in _RULE_COPY_FIELDS}
     current['interval'], current['unit'] = rule_interval_unit(rr)
     new = dict(current)
@@ -503,7 +390,7 @@ def api_recurring_rules_update_delete(rid):
 
     changed = {name for name in _RULE_COPY_FIELDS if (new[name] or None) != (current[name] or None)}
     if not changed:
-        return jsonify({'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False})
+        return {'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False}
 
     if not has_past:
         # Nothing has happened yet, so the rule itself can change
@@ -513,18 +400,18 @@ def api_recurring_rules_update_delete(rid):
             # A new start date sets its own day of the month
             rr.anchor_day = None
         db.session.commit()
-        return jsonify({'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False,
-                        'undo_token': _stash_reminder_rule(before)})
+        return {'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False,
+                'undo_token': _stash_reminder_rule(before)}
 
     ended = bool(rr.end_date and rr.end_date < today)
-    already_ended = jsonify({'ok': False, 'error': _('This recurring reminder has already ended, and its past dates are kept as they were. Set a later end date to continue it.')}), 400
+    already_ended = {'ok': False, 'error': _('This recurring reminder has already ended, and its past dates are kept as they were. Set a later end date to continue it.')}
     if changed == {'end_date'} and (not ended or (new['end_date'] and new['end_date'] < rr.end_date)):
         # A rule still running takes whatever end it is given. One that has ended can only end
         # earlier here: a later end must not bring back the days since it stopped.
         rr.end_date = new['end_date']
         db.session.commit()
-        return jsonify({'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False,
-                        'undo_token': _stash_reminder_rule(before)})
+        return {'ok': True, 'rule': _serialize_recurring_rule(rr), 'split': False,
+                'undo_token': _stash_reminder_rule(before)}
 
     if new['end_date'] and new['end_date'] < today:
         return already_ended
@@ -539,7 +426,7 @@ def api_recurring_rules_update_delete(rid):
     successor.anchor_day = new['start_date'].day if 'start_date' in changed else (rr.anchor_day or rr.start_date.day)
     successor.start_date = first_on_or_after(successor, today)
     if successor.start_date is None:
-        return jsonify({'ok': False, 'error': _('With these settings there are no dates left from today. Choose a later end date.')}), 400
+        return {'ok': False, 'error': _('With these settings there are no dates left from today. Choose a later end date.')}
     if successor.unit not in ('month', 'year') or successor.anchor_day <= successor.start_date.day:
         successor.anchor_day = None
     successor.effective_from = successor.start_date
@@ -547,8 +434,8 @@ def api_recurring_rules_update_delete(rid):
         rr.end_date = yesterday
     db.session.add(successor)
     db.session.commit()
-    return jsonify({'ok': True, 'rule': _serialize_recurring_rule(successor), 'split': True,
-                    'undo_token': _stash_reminder_rule(before, successor)})
+    return {'ok': True, 'rule': _serialize_recurring_rule(successor), 'split': True,
+            'undo_token': _stash_reminder_rule(before, successor)}
 
 
 def save_one_off_reminder(start_d, start_t, end_d, end_t, all_day, title, description, creator, category, color) -> Reminder:
@@ -847,183 +734,3 @@ def api_reminders_delete_bulk():
         undo_token = stash_undo('trash_batch', {'tokens': tokens}, commit=False)
     db.session.commit()
     return jsonify({'ok': True, 'deleted': len(tokens), 'dates': sorted(dates), 'undo_token': undo_token})
-
-
-@main_bp.route('/calendar/add', methods=['POST'])
-def add_reminder():
-    date_s = sanitize_text(request.form.get('date'))
-    title = sanitize_text(request.form.get('title'))
-    description = sanitize_html(request.form.get('description'))
-    creator = sanitize_text(request.form.get('creator'))
-    if not (date_s and title):
-        flash(_('Date and title are required for reminders.'), 'error')
-        return redirect(url_for('main.index'))
-    try:
-        d = datetime.strptime(date_s, '%Y-%m-%d').date()
-    except Exception:
-        flash(_('Invalid date.'), 'error')
-        return redirect(url_for('main.index'))
-    r = Reminder(date=d, title=title, description=description, creator=creator)
-    db.session.add(r)
-    db.session.commit()
-    flash(_('Reminder added.'), 'success')
-    return redirect(url_for('main.index', date=date_s))
-
-
-@main_bp.route('/calendar/delete/<int:reminder_id>', methods=['POST'])
-def delete_reminder(reminder_id):
-    r = db.get_or_404(Reminder, reminder_id)
-    user = sanitize_text(request.form.get('user'))
-    date_s = None
-    try:
-        if r.date:
-            date_s = r.date.strftime('%Y-%m-%d')
-    except Exception:
-        date_s = None
-    if can_modify(user, r.creator):
-        trash_reminder(r, user, _('%(title)s moved to the trash.', title=r.title))
-    else:
-        flash(_('Not allowed to delete this reminder.'), 'error')
-    return redirect(url_for('main.index', date=date_s) if date_s else url_for('main.index'))
-
-
-@main_bp.route('/calendar/delete_bulk', methods=['POST'])
-def delete_reminders_bulk():
-    ids_raw = sanitize_text(request.form.get('ids', ''))
-    user = sanitize_text(request.form.get('user', ''))
-    if not ids_raw:
-        return redirect(url_for('main.index'))
-    id_list = valid_ids(part.strip() for part in ids_raw.split(','))
-    if not id_list:
-        return redirect(url_for('main.index'))
-    kept_date = None
-    tokens = []
-    for rid in id_list:
-        r = db.session.get(Reminder, rid)
-        if not r:
-            continue
-        if kept_date is None and getattr(r, 'date', None):
-            try:
-                kept_date = r.date.strftime('%Y-%m-%d')
-            except Exception:
-                kept_date = None
-        if can_modify(user, r.creator):
-            token = trash_reminder(r, user, commit=False)
-            if token:
-                tokens.append(token)
-    if tokens:
-        offer_batch_undo(tokens, ngettext('Moved %(num)s reminder to trash.', 'Moved %(num)s reminders to trash.', len(tokens)))
-    else:
-        flash(_('No reminders deleted (permission?).'), 'error')
-    return redirect(url_for('main.index', date=kept_date) if kept_date else url_for('main.index'))
-
-
-@main_bp.route('/notice', methods=['POST'])
-def update_notice():
-    content = sanitize_html(request.form.get('content', ''))
-    user = sanitize_text(request.form.get('user', ''))
-    if not is_admin(user):
-        flash(_('Only admin can update the notice.'), 'error')
-        return redirect(url_for('main.index'))
-    n = Notice.query.order_by(Notice.updated_at.desc()).first()
-    now = utcnow()
-    if n:
-        n.content = content
-        n.updated_by = user
-        n.updated_at = now
-    else:
-        db.session.add(Notice(content=content, updated_by=user, updated_at=now))
-    db.session.commit()
-    flash(_('Notice updated.'), 'success')
-    return redirect(url_for('main.index'))
-
-
-@main_bp.route('/whoishome', methods=['POST'])
-def who_is_home_action():
-    action = sanitize_text(request.form.get('action', 'update'))
-    config = current_app.config['HOMEHUB_CONFIG']
-    family = set(config.get('family_members', []))
-    name = sanitize_text(request.form.get('name', ''))
-    if not name or name not in family:
-        if request.headers.get('X-Requested-With') != 'fetch':
-            flash(_('Invalid user for status.'), 'error')
-        if request.headers.get('X-Requested-With') == 'fetch':
-            return jsonify({'ok': False, 'error': _('Invalid user')}), 400
-        return redirect(url_for('main.index'))
-    result = None
-    if action == 'clear':
-        hs = HomeStatus.query.filter_by(name=name).first()
-        if hs:
-            db.session.delete(hs)
-            db.session.commit()
-            result = 'cleared'
-            if request.headers.get('X-Requested-With') != 'fetch':
-                flash(_('Status cleared.'), 'success')
-        else:
-            result = 'none'
-            if request.headers.get('X-Requested-With') != 'fetch':
-                flash(_('No status to clear.'), 'info')
-    else:
-        status = sanitize_text(request.form.get('status', '')) or 'Away'
-        set_home_status(name, status)
-        result = 'updated'
-        if request.headers.get('X-Requested-With') != 'fetch':
-            flash(_('Status updated.'), 'success')
-    if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = who_statuses_for(family)
-        member_statuses = member_statuses_for(family)
-        result = result or 'updated'
-        return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': result})
-    date_q = request.args.get('date') or request.form.get('date')
-    return redirect(url_for('main.index', date=date_q) if date_q else url_for('main.index'))
-
-
-@main_bp.route('/status/update', methods=['POST'])
-def member_status_update():
-    config = current_app.config['HOMEHUB_CONFIG']
-    family = set(config.get('family_members', []))
-    name = sanitize_text(request.form.get('name', ''))
-    raw_text = request.form.get('text', '') or ''
-    text = sanitize_text(raw_text)
-    if not name or name not in family:
-        if request.headers.get('X-Requested-With') != 'fetch':
-            flash(_('Invalid user for status.'), 'error')
-        if request.headers.get('X-Requested-With') == 'fetch':
-            return jsonify({'ok': False, 'error': _('Invalid user')}), 400
-        return redirect(url_for('main.index'))
-    if not text:
-        if request.headers.get('X-Requested-With') == 'fetch':
-            return jsonify({'ok': False, 'error': 'Empty status'}), 400
-        else:
-            flash(_('Status cannot be empty.'), 'error')
-            return redirect(url_for('main.index'))
-    save_member_status(name, text)
-    if request.headers.get('X-Requested-With') != 'fetch':
-        flash(_('Status saved.'), 'success')
-    if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = who_statuses_for(family)
-        member_statuses = member_statuses_for(family)
-        return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': 'saved'})
-    return redirect(url_for('main.index'))
-
-
-@main_bp.route('/status/delete', methods=['POST'])
-def member_status_delete():
-    config = current_app.config['HOMEHUB_CONFIG']
-    family = set(config.get('family_members', []))
-    name = sanitize_text(request.form.get('name', ''))
-    if not name or name not in family:
-        if request.headers.get('X-Requested-With') != 'fetch':
-            flash(_('Invalid user for status removal.'), 'error')
-        if request.headers.get('X-Requested-With') == 'fetch':
-            return jsonify({'ok': False, 'error': _('Invalid user')}), 400
-        return redirect(url_for('main.index'))
-    removed = clear_member_status(name)
-    if removed:
-        if request.headers.get('X-Requested-With') != 'fetch':
-            flash(_('Status removed.'), 'success')
-    if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = who_statuses_for(family)
-        member_statuses = member_statuses_for(family)
-        return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': 'removed' if removed else 'none'})
-    return redirect(url_for('main.index'))

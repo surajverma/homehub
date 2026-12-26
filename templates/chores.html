@@ -61,7 +61,7 @@
     {{ ui.check(url_for('main.toggle_chore', chore_id=chore.id), ticked, _('Undo completed: %(item)s', item=name) if ticked else _('Mark completed: %(item)s', item=name)) }}
     <div class="row-main">
         <p class="row-title {{ 'is-done' if ticked }}">{{ name }}</p>
-        <div class="row-meta">{{ due(chore, chore.id in ticked_ids) }}{{ ui.added(chore.creator, chore.timestamp) }}{% for t in chore.tags|stored_tags %}{{ ui.tag(t) }}{% endfor %}</div>
+        <div class="row-meta">{{ due(chore, chore.id in ticked_ids) }}{{ ui.added(chore.creator, chore.timestamp) }}{{ ui.tags(chore.tags) }}</div>
     </div>
     <div class="row-actions">
         {{ ui.edit_link(url_for('main.chores', tag=tags, edit=chore.id), chore.creator, _('Edit %(item)s', item=name)) }}

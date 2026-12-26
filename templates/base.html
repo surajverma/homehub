@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% set page_heading %}{% block heading %}{% endblock %}{% endset -%}
-    <title>{{ page_heading|striptags ~ ' - ' if page_heading|striptags }}{{ config.instance_name }}</title>
+    <title>{% block title %}{{ page_heading|striptags ~ ' - ' if page_heading|striptags }}{{ config.instance_name }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ asset_url('vendor/base.css') }}">
     {%- if language_font %}
     <link rel="stylesheet" href="{{ asset_url('vendor/' ~ language_font|lower|replace(' ', '-') ~ '.css') }}">
@@ -158,7 +158,8 @@
         </aside>
         <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden" aria-hidden="true"></div>
         {% endif %}
-        <div class="app-body">
+        {# What forms and links with hx-boost="true" do: update #page in place, one request at a time, and keep the address right #}
+        <div class="app-body" hx-target:inherited="#page" hx-swap:inherited="outerMorph transition:true" hx-replace-url:inherited="true" hx-sync:inherited="#main:queue all" hx-disable:inherited="find button[type=submit]">
         {% if not bare %}
         <header class="topbar">
             <button id="openSidebar" type="button" class="btn btn-ghost btn-icon md:hidden -ml-2" aria-controls="sidebar" aria-expanded="false" aria-label="{{ _('Menu') }}"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
@@ -179,8 +180,7 @@
             </div>
         </header>
         {% endif %}
-        {# What forms and links with hx-boost="true" do: update #page in place, one request at a time, and keep the address right #}
-        <main class="main-content" id="main" hx-target:inherited="#page" hx-swap:inherited="outerMorph transition:true" hx-replace-url:inherited="true" hx-sync:inherited="#main:queue all" hx-disable:inherited="find button[type=submit]">
+        <main class="main-content" id="main">
             <div id="page" class="page">
                 {% include "_messages.html" %}
                 {% block content %}{% endblock %}

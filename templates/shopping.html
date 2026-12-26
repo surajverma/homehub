@@ -23,7 +23,7 @@
     {{ ui.check(url_for('main.check_shopping', item_id=item.id), item.checked, _('Undo purchased: %(item)s', item=name) if item.checked else _('Mark purchased: %(item)s', item=name)) }}
     <div class="row-main">
         <p class="row-title {{ 'is-done' if item.checked }}">{{ name }}</p>
-        <div class="row-meta">{{ ui.added(item.creator, item.timestamp) }}{% for t in item.tags|stored_tags %}{{ ui.tag(t) }}{% endfor %}</div>
+        <div class="row-meta">{{ ui.added(item.creator, item.timestamp) }}{{ ui.tags(item.tags) }}</div>
     </div>
     <div class="row-actions">
         {{ ui.edit_link(url_for('main.shopping', tag=tags, edit=item.id), item.creator, _('Edit %(item)s', item=name)) }}

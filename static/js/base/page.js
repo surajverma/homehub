@@ -1,5 +1,6 @@
 // Page content that htmx keeps up to date (docs/design-rules.md).
 //   HomeHub.onPage(fn)  runs fn now and after every update of #page
+//   HomeHub.open(url)   shows another view of this page, updated in place like a boosted link
 //   HomeHub.refresh()   asks the server for the page again and updates it in place
 (function(){
     const root = document.documentElement;
@@ -7,9 +8,11 @@
 
     HomeHub.onPage = function(fn){ listeners.push(fn); fn(); };
 
-    HomeHub.refresh = function(){
-        return htmx.ajax('GET', location.pathname + location.search, { target: '#page', swap: 'outerMorph transition:true' });
+    HomeHub.open = async function(address){
+        await htmx.ajax('GET', address, { target: '#page', swap: 'outerMorph transition:true' });
+        history.replaceState(history.state, '', address);
     };
+    HomeHub.refresh = function(){ return HomeHub.open(location.pathname + location.search); };
 
     // A change that can be taken back: a toast with an Undo button for 20 seconds (the server's UNDO_SECONDS).
     window.undoToast = function(message, token, type, seconds){

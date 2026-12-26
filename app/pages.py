@@ -10,11 +10,12 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qsl, urlsplit
 
-from babel.dates import format_skeleton
+from babel.dates import format_date, format_skeleton
 from flask import current_app, make_response, redirect, request, url_for
 from flask_babel import gettext as _, ngettext
 
 from .i18n import active_language
+from .recurrence import rule_interval_unit
 from .security import sanitize_tags
 
 # Rows of finished items (bought, done) shown at first; "Show more" adds as many again
@@ -36,6 +37,19 @@ def redirect_from_htmx(target: str):
     return response
 
 
+def _source():
+    """The address of the page that sent this request, split into its parts."""
+    try:
+        return urlsplit(request.headers.get('HX-Current-URL') or request.referrer or '')
+    except ValueError:
+        return urlsplit('')
+
+
+def came_from(endpoint: str) -> bool:
+    """True when the request was sent from that page, for an action that two pages share."""
+    return _source().path == url_for(endpoint)
+
+
 def back_to(endpoint: str, *keep: str, **values):
     """Redirect to a page after a change, in the view it was changed from.
 
@@ -44,7 +58,7 @@ def back_to(endpoint: str, *keep: str, **values):
     taken from that address, so it cannot send anyone anywhere else.
     """
     target = url_for(endpoint, **values)
-    source = urlsplit(request.headers.get('HX-Current-URL') or request.referrer or '')
+    source = _source()
     if source.path == urlsplit(target).path:
         view = {}
         for name, value in parse_qsl(source.query):
@@ -52,6 +66,21 @@ def back_to(endpoint: str, *keep: str, **values):
                 view.setdefault(name, []).append(value)
         target = url_for(endpoint, **values, **view)
     return redirect(target)
+
+
+def date_arg(name: str) -> date | None:
+    """A date (2026-12-31) from the address, or None."""
+    return parse_date(request.args.get(name))
+
+
+def parse_date(value) -> date | None:
+    """A typed date (2026-12-31), or None. The first and last years Python knows are no real dates either:
+    counting a week on from them fails."""
+    try:
+        day = datetime.strptime((value or '').strip(), '%Y-%m-%d').date()
+    except ValueError:
+        return None
+    return day if 1900 <= day.year <= 2200 else None
 
 
 def number_arg(name: str, default: int | None = None) -> int | None:
@@ -144,6 +173,21 @@ def day_name(value, today: date | None = None) -> str:
     return format_skeleton('MMMEd' if value.year == today.year else 'yMMMd', value, locale=active_language())
 
 
+def short_date(value) -> str:
+    """A date in as little room as possible: "Dec 29"."""
+    return format_skeleton('MMMd', value, locale=active_language())
+
+
+def month_name(value) -> str:
+    """The month and year above a calendar: "December 2026"."""
+    return format_skeleton('yMMMM', value, locale=active_language())
+
+
+def long_date(value) -> str:
+    """The date under the greeting on the Home page: "Saturday, December 26, 2026"."""
+    return format_date(value, 'full', locale=active_language())
+
+
 def full_date(value) -> str:
     """A date with its year, for things that can be far away: "Dec 29, 2026"."""
     return format_skeleton('yMMMd', value, locale=active_language()) if value else ''
@@ -154,6 +198,14 @@ def clock_time(value) -> str:
     if (_config().get('reminders') or {}).get('time_format') == '24h':
         return value.strftime('%H:%M')
     return value.strftime('%I:%M %p').lstrip('0').lower()
+
+
+def time_of_day(value) -> str:
+    """A stored "17:30" in the household's format; nothing for an empty or broken one."""
+    try:
+        return clock_time(datetime.strptime(value or '', '%H:%M'))
+    except ValueError:
+        return ''
 
 
 def short_time(value) -> str:
@@ -171,7 +223,7 @@ def short_time(value) -> str:
 
 def repeats(rule) -> str:
     """How often a recurring rule comes round, in words: "Every day", "Every 2 weeks"."""
-    interval, unit = max(1, int(getattr(rule, 'interval', None) or 1)), getattr(rule, 'unit', None) or 'day'
+    interval, unit = rule_interval_unit(rule)
     return {
         'day': lambda: ngettext('Every day', 'Every %(num)s days', interval),
         'week': lambda: ngettext('Every week', 'Every %(num)s weeks', interval),
@@ -243,6 +295,10 @@ def init_app(app):
     app.add_template_filter(repeats)
     app.add_template_filter(short_time)
     app.add_template_filter(clock_time)
+    app.add_template_filter(time_of_day)
+    app.add_template_filter(month_name)
+    app.add_template_filter(short_date)
+    app.add_template_filter(long_date)
 
     @app.context_processor
     def inject_layout():

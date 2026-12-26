@@ -113,15 +113,9 @@ def test_locked_admin_is_refused(client):
     assert client.get('/admin/backups?user=Administrator').status_code == 200
 
 
-def test_welcome_card_explains_admin_password(bare_client):
-    html = bare_client.get('/').get_data(as_text=True)
-    assert 'Set an admin password to use backups' in html
-    assert 'href="https://github.com/surajverma/homehub#backup-and-restore"' in html
-    assert 'action="/admin/backups"' not in html
-    set_password(bare_client)
-    html = bare_client.get('/').get_data(as_text=True)
-    assert 'action="/admin/backups"' in html
-    assert 'Set an admin password to use backups' not in html
+def test_backups_page_explains_the_admin_password(bare_client):
+    html = bare_client.get('/admin/backups?user=Administrator', follow_redirects=True).get_data(as_text=True)
+    assert 'docker exec -it homehub flask set-admin-password' in html
 
 
 def test_cross_site_create_is_blocked(client, home):
@@ -414,6 +408,6 @@ def test_pruning_spares_the_backup_being_restored(home):
     assert len(names) == backup.KEEP_SAFETY_BACKUPS + 1
 
 
-def test_home_page_links_to_backups(client):
+def test_sidebar_links_to_backups(client):
     html = client.get('/').get_data(as_text=True)
-    assert 'action="/admin/backups"' in html
+    assert 'href="/admin/backups"' in html[html.index('id="sidebarAdmin" class="admin-only"'):]

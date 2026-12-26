@@ -21,7 +21,7 @@
             <span class="icon-tile" style="--kind: var(--chart-2)" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>
             <span class="row-main block">
                 <span class="row-title block">{{ name }}</span>
-                <span class="row-meta">{{ ui.added(recipe.creator, recipe.timestamp) }}{% for t in recipe.tags|stored_tags %}{{ ui.tag(t) }}{% endfor %}</span>
+                <span class="row-meta">{{ ui.added(recipe.creator, recipe.timestamp) }}{{ ui.tags(recipe.tags) }}</span>
             </span>
             <i class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform {{ 'rotate-180' if is_open }}" aria-hidden="true"></i>
         </a>

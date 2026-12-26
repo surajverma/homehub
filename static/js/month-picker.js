@@ -7,6 +7,7 @@
 //     go(year, month) moves the page to that month through its own navigation code
 //     today()   optional; what "This month" does (defaults to go() with the current month)
 // Also: PageUp/PageDown change the month, Shift+PageUp/PageDown the year.
+// The returned object has destroy(), for a page that is updated in place: detach, then attach to the new label.
 (function(){
     if (window.MonthPicker) return;
 
@@ -46,6 +47,8 @@
         const label = opts.label;
         if (!label) return null;
         const anchor = opts.anchor || label.parentElement;
+        const listeners = new AbortController();
+        const listen = { signal: listeners.signal };
         const step = function(delta){
             const cur = opts.current();
             const d = new Date(cur.year, cur.month + delta, 1);
@@ -134,7 +137,7 @@
             if (cur.year !== year || cur.month !== month) opts.go(year, month);
         }
 
-        label.addEventListener('click', function(){ if (isOpen()) close(true); else open(); });
+        label.addEventListener('click', function(){ if (isOpen()) close(true); else open(); }, listen);
         prevYear.addEventListener('click', function(){ viewYear -= 1; paint(); });
         nextYear.addEventListener('click', function(){ viewYear += 1; paint(); });
         grid.addEventListener('click', function(e){
@@ -171,7 +174,7 @@
 
         document.addEventListener('pointerdown', function(e){
             if (isOpen() && !popover.contains(e.target) && !label.contains(e.target)) close(false);
-        });
+        }, listen);
         popover.addEventListener('focusout', function(e){
             const to = e.relatedTarget;
             if (to && !popover.contains(to) && to !== label) close(false);
@@ -184,7 +187,7 @@
             e.preventDefault();
             const dir = e.key === 'PageUp' ? -1 : 1;
             step(e.shiftKey ? dir * 12 : dir);
-        });
+        }, listen);
 
         if (opts.swipeArea){
             let startX = null, startY = null;
@@ -192,7 +195,7 @@
                 if (e.touches.length !== 1){ startX = null; return; }
                 startX = e.touches[0].clientX;
                 startY = e.touches[0].clientY;
-            }, { passive: true });
+            }, { passive: true, signal: listeners.signal });
             opts.swipeArea.addEventListener('touchend', function(e){
                 if (startX === null || !e.changedTouches.length) return;
                 const dx = e.changedTouches[0].clientX - startX;
@@ -201,11 +204,11 @@
                 // Only a clearly sideways swipe; vertical scrolling stays as it is
                 if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 2) return;
                 step(dx < 0 ? 1 : -1);
-            }, { passive: true });
-            opts.swipeArea.addEventListener('touchcancel', function(){ startX = null; }, { passive: true });
+            }, { passive: true, signal: listeners.signal });
+            opts.swipeArea.addEventListener('touchcancel', function(){ startX = null; }, { passive: true, signal: listeners.signal });
         }
 
-        return { open: open, close: close, step: step };
+        return { open: open, close: close, step: step, destroy: function(){ listeners.abort(); popover.remove(); } };
     }
 
     window.MonthPicker = { attach: attach };

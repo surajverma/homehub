@@ -4,7 +4,7 @@ from datetime import datetime, date, timedelta
 from ..models import db, Chore, RecurringChore
 from ..blueprints import main_bp, json_error_response
 from ..admin import is_admin, can_modify
-from ..pages import (DONE_PAGE_SIZE, back_to, day_name, form_tags, number_arg, plain, selected_tags, tag_summary,
+from ..pages import (DONE_PAGE_SIZE, back_to, came_from, day_name, form_tags, number_arg, plain, selected_tags, tag_summary,
                      with_any_tag)
 from ..security import sanitize_text
 from ..recurrence import next_occurrence as _next_occurrence, first_on_or_after as _next_due_on_or_after, serialized
@@ -528,21 +528,35 @@ def chore_dict(i: Chore) -> dict:
     }
 
 
+def _back_from_tick():
+    """Chores can be ticked off on Home and in the calendar too."""
+    if came_from('main.index'):
+        return back_to('main.index', 'mine', 'all', 'month')
+    if came_from('main.calendar_page'):
+        return back_to('main.calendar_page', 'date', 'month', 'view', 'cat', 'q', 'select')
+    return back_to('main.chores', *_VIEW)
+
+
 @main_bp.route('/chores/toggle/<int:chore_id>', methods=['POST'])
 def toggle_chore(chore_id):
     chore = db.get_or_404(Chore, chore_id)
+    # What the tapped box asked for, so a page someone else already ticked it on does not take the tick back
+    wanted = request.form['done'] != '0' if 'done' in request.form else None
     if getattr(chore, 'recurring_id', None):
         rule = db.session.get(RecurringChore, getattr(chore, 'recurring_id', None))
         if rule and chore.due_date:
             today = date.today()
-            if recurring_chore_ticked(chore, rule, today):
+            ticked = recurring_chore_ticked(chore, rule, today)
+            if wanted is not None and wanted == ticked:
+                return _back_from_tick()
+            if ticked:
                 # Already ticked: a second tap takes the tick back instead of skipping another date
                 reopened = reopen_recurring_chore(chore, rule, today)
                 if reopened is None:
                     flash(_('This recurring chore has ended.'), 'info')
-                    return back_to('main.chores', *_VIEW)
+                    return _back_from_tick()
                 flash(_('%(chore)s is open again. Due: %(date)s.', chore=plain(chore.description), date=day_name(reopened)), 'info')
-                return back_to('main.chores', *_VIEW)
+                return _back_from_tick()
             # Ticking a recurring chore moves it to its next date, so offer a way back
             before, next_due = tick_recurring_chore(chore, rule)
             if next_due is None:
@@ -550,13 +564,23 @@ def toggle_chore(chore_id):
             else:
                 message = _('%(chore)s done. Next due: %(date)s.', chore=plain(chore.description), date=day_name(next_due))
             offer_undo('chore_done', before, message)
-            return back_to('main.chores', *_VIEW)
-        else:
-            chore.done = not getattr(chore, 'done', False)
-    else:
-        chore.done = not getattr(chore, 'done', False)
-    db.session.commit()
-    return back_to('main.chores', *_VIEW)
+            return _back_from_tick()
+    done = not chore.done if wanted is None else wanted
+    if done != bool(chore.done):
+        chore.done = done
+        db.session.commit()
+        if done and (came_from('main.index') or came_from('main.calendar_page')):
+            # On Home and in the calendar the chore is gone once ticked, so offer a way back there
+            offer_undo('chore_ticked', {'id': chore.id, 'timestamp': stamp(chore)},
+                       _('%(chore)s done.', chore=plain(chore.description)))
+    return _back_from_tick()
+
+
+@restorer('chore_ticked')
+def _restore_chore_ticked(payload: dict) -> None:
+    chore = db.session.get(Chore, payload['id'])
+    if chore is not None and stamp(chore) == payload['timestamp']:
+        chore.done = False
 
 
 @main_bp.route('/chores/delete/<int:chore_id>', methods=['POST'])

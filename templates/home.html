@@ -1,0 +1,221 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ config.instance_name }}{% endblock %}
+{# home.js adds the name, and uses the browser's own time of day #}
+{% block heading %}<span id="greeting">{{ config.instance_name }}</span>{% endblock %}
+{% block subheading %}<p class="page-subtitle"><time id="today" datetime="{{ today }}">{{ today|long_date }}</time></p>{% endblock %}
+
+{% block topbar_actions %}
+{% if config.weather and config.weather.enabled %}
+<details class="weather" id="weather" hidden>
+    <summary class="weather-pill" aria-label="{{ _('Weather') }}"></summary>
+    <div class="popover weather-panel"></div>
+</details>
+<script id="weatherConfigData" type="application/json">{{ config.weather|tojson }}</script>
+{% endif %}
+<a href="{{ url_for('main.index', add='reminder') }}" hx-boost="true" class="btn btn-primary" id="addButton"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add') }}</span></a>
+{% endblock %}
+
+{% set kind_icon = {'reminder': 'fa-bell', 'chore': 'fa-list-check', 'expiry': 'fa-hourglass-half', 'money': 'fa-wallet'} %}
+{% set kind_label = {'reminder': _('Reminder'), 'chore': _('Chore'), 'expiry': _('Expiry'), 'money': _('Recurring expense')} %}
+{# Stored status values stay in English; only the label shown is translated #}
+{% set status_label = {'Home': _('Home'), 'Out': _('Out'), 'Away': _('Away'), 'Traveling': _('Traveling')} %}
+
+{% macro amount(value) %}{{ money.currency }}{{ '%.*f'|format(money.fraction_precision, value) }}{% endmacro %}
+
+{# The day of a row is in its group's heading, so the row only adds what that does not say #}
+{% macro when(event, group) %}
+{% if group == 'overdue' %}<span class="is-late">{{ (event.last_day or event.day)|day_name }}</span>
+{% elif group == 'later' %}{{ event.day|day_name }}{% if event.time %}, {{ event.time|time_of_day }}{% endif %}
+{% elif event.last_day and event.last_day > event.day %}{{ _('until %(date)s', date=event.last_day|day_name) }}
+{% else %}{{ event.time|time_of_day }}{% endif %}
+{% endmacro %}
+
+{% macro up_next_row(event, group) %}
+{% set title = event.title|plain %}
+{% set href = {'reminder': url_for('main.calendar_page', date=event.day), 'chore': '/chores', 'expiry': '/expiry', 'money': '/expenses/recurring'}[event.kind] %}
+<li class="row" id="{{ event.kind }}-{{ 'r' if event.repeating and event.kind == 'reminder' }}{{ event.row.id }}">
+    <span class="icon-tile" style="--kind: var(--kind-{{ event.kind }})" title="{{ kind_label[event.kind] }}"><i class="fa-solid {{ kind_icon[event.kind] }}" aria-hidden="true"></i></span>
+    <div class="row-main">
+        <p class="row-title"><a href="{{ href }}">{% if event.kind == 'expiry' %}{{ _('%(item)s expires', item=title) if event.day >= today else _('%(item)s has expired', item=title) }}{% else %}{{ title }}{% endif %}</a></p>
+        <div class="row-meta"><span>{{ kind_label[event.kind] }}</span>
+            {%- if event.kind == 'money' %}<span>{{ amount((event.row.unit_price or 0) * (event.row.default_quantity or 1)) }}</span>{% endif %}
+            {%- if event.owner %}{{ ui.person(event.owner) }}{% endif %}
+            {%- if event.repeating and event.kind == 'reminder' %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ event.row|repeats }}</span>{% endif %}</div>
+    </div>
+    <div class="row-when">{{ when(event, group) }}</div>
+    {% if event.kind == 'chore' and not event.ticked %}
+    {{ ui.check(url_for('main.toggle_chore', chore_id=event.row.id), false, _('Mark completed: %(item)s', item=title)) }}
+    {% elif event.kind == 'reminder' and not event.repeating %}
+    <form method="POST" action="{{ url_for('main.toggle_reminder', reminder_id=event.row.id) }}" hx-boost="true" class="row-check" data-owner="{{ event.owner }}">
+        {{ ui.user_field() }}
+        {{ ui.check_button(false, _('Mark completed: %(item)s', item=title)) }}
+    </form>
+    <span class="row-check-space" data-not-owner="{{ event.owner }}"></span>
+    {% else %}
+    <span class="row-check-space"></span>
+    {% endif %}
+</li>
+{% endmacro %}
+
+{% macro notice_form() %}
+<form method="POST" action="/notice" hx-boost="true" class="card add-card admin-only" id="noticeForm">
+    {{ ui.user_field() }}
+    <label class="field-label" for="noticeText">{{ _('Notice for everyone') }}</label>
+    <textarea name="content" id="noticeText" rows="3" class="w-full" autofocus>{{ (notice.content if notice else '')|plain }}</textarea>
+    <p class="field-hint">{{ _('Shown at the top of Home. Save it empty to remove it.') }}</p>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+        <a href="{{ url_for('main.index') }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+    </div>
+</form>
+{% endmacro %}
+
+{% macro add_card() %}
+<section class="card add-card" id="quickAdd" aria-label="{{ _('Add') }}">
+    <nav class="segmented" aria-label="{{ _('What to add') }}">
+        {% for key, icon, label in kinds %}
+        <a href="{{ url_for('main.index', add=key) }}" hx-boost="true" {% if key == adding %}aria-current="true"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+        {% endfor %}
+        <a href="{{ url_for('main.index', add='notice') }}" hx-boost="true" class="admin-only"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {{ _('Notice') }}</a>
+    </nav>
+    <form method="POST" action="/quick-add" hx-boost="true" id="quickAdd-{{ adding }}">
+        {{ ui.user_field() }}
+        <input type="hidden" name="kind" value="{{ adding }}">
+        {% set text_label = {'reminder': _('Reminder title'), 'chore': _('Chore'), 'shopping': _('Item'), 'expense': _('What was it for?'), 'expiry': _('Item'), 'note': _('Note')}[adding] %}
+        <div class="quick-fields">
+            {% if adding == 'note' %}
+            <textarea name="text" rows="3" required autofocus aria-label="{{ text_label }}" placeholder="{{ text_label }}"></textarea>
+            {% else %}
+            <input type="text" name="text" required autofocus autocomplete="off" maxlength="250" aria-label="{{ text_label }}" placeholder="{{ text_label }}">
+            {% endif %}
+            {% if adding == 'expense' %}
+            <input type="number" name="amount" required min="0" step="any" inputmode="decimal" aria-label="{{ _('Amount') }}" placeholder="{{ _('Amount') }}">
+            {% if money.categories %}
+            <select name="category" aria-label="{{ _('Category') }}"><option value="">{{ _('Category') }}</option>{% for c in money.categories %}<option>{{ c }}</option>{% endfor %}</select>
+            {% endif %}
+            {% endif %}
+            {% if adding in ('reminder', 'chore', 'expiry', 'expense') %}
+            <input type="date" name="date" value="{{ today if adding in ('reminder', 'expense') }}" {{ 'required' if adding != 'chore' }} aria-label="{{ {'chore': _('Due date (optional)'), 'expiry': _('Expiry date')}.get(adding, _('Date')) }}" title="{{ {'chore': _('Due date (optional)'), 'expiry': _('Expiry date')}.get(adding, _('Date')) }}">
+            {% endif %}
+            {% if adding == 'reminder' %}
+            <input type="time" name="time" aria-label="{{ _('Time (optional)') }}" title="{{ _('Time (optional)') }}">
+            {% endif %}
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ _('Add') }}</button>
+            <a href="{{ url_for('main.index') }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+        </div>
+    </form>
+</section>
+{% endmacro %}
+
+{% block content %}
+{% if adding == 'notice' %}
+{{ notice_form() }}
+{% elif adding %}
+{{ add_card() }}
+{% endif %}
+{% if notice and adding != 'notice' %}
+<section class="strip" id="notice" aria-label="{{ _('Family Notice Board') }}">
+    <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+    <p class="strip-text whitespace-pre-line">{{ notice.content|plain }}</p>
+    <span class="meta">{{ ui.added(notice.updated_by, notice.updated_at) }}</span>
+    <a href="{{ url_for('main.index', add='notice') }}" hx-boost="true" class="btn btn-ghost btn-icon admin-only" title="{{ _('Edit notice') }}" aria-label="{{ _('Edit notice') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+</section>
+{% endif %}
+{% if budget_alerts %}
+<a href="/expenses" class="strip strip-danger" id="budgetAlert">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+    <span class="strip-text"><b>{{ ngettext('A budget is over this month', '%(num)s budgets are over this month', budget_alerts|length) }}</b> {% for b in budget_alerts %}{{ _('%(name)s: %(spent)s of %(budget)s', name=(b.category or _('Overall')), spent=amount(b.spent), budget=amount(b.amount)) }}{{ ' · ' if not loop.last }}{% endfor %}</span>
+</a>
+{% endif %}
+
+<div class="home-grid">
+    <section class="card" id="upNext" aria-labelledby="upNextTitle">
+        <div class="card-head">
+            <h2 class="section-title" id="upNextTitle"><i class="fa-solid fa-bolt" aria-hidden="true"></i>{{ _('Up next') }}</h2>
+            <form method="GET" action="/" hx-boost="true" class="segmented">
+                <a href="/" hx-boost="true" {% if not mine %}aria-current="true"{% endif %}>{{ _('All') }}</a>
+                <input type="hidden" name="mine" value="{{ mine }}" data-current-user>
+                <button type="submit" {% if mine %}aria-current="true"{% endif %}>{{ _('Mine') }}</button>
+            </form>
+        </div>
+        {% for key, day, rows in groups %}
+        <h3 class="group-label {{ 'is-late' if key == 'overdue' }}">
+            {%- if key == 'overdue' %}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ _('Overdue') }}
+            {%- elif key == 'today' %}{{ _('Today') }}
+            {%- elif key == 'tomorrow' %}{{ _('Tomorrow') }}
+            {%- elif key == 'later' %}{{ _('Later this week') }}
+            {%- else %}{{ _('Any time') }}{% endif -%}
+        </h3>
+        <ul class="rows" id="upNext-{{ key }}">{% for event in rows %}{{ up_next_row(event, key) }}{% endfor %}</ul>
+        {% else %}
+        <div class="empty"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><p>{{ _('Nothing for the next 7 days.') }}</p></div>
+        {% endfor %}
+        {% if total > shown %}
+        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, all=1) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=total) }}</a></div>
+        {% elif show_all and total > 6 %}
+        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show less') }}</a></div>
+        {% endif %}
+    </section>
+
+    {% set show_who = feature_on('who_is_home') %}
+    {% set show_status = config.feature_toggles.get('personal_status', true) %}
+    <div class="home-side">
+        <section class="card" id="homeCalendar" aria-labelledby="homeMonth">
+            <div class="card-head">
+                <h2 class="section-title" id="homeMonth"><a href="{{ url_for('main.calendar_page', month=month) }}" class="hover:underline">{{ month|month_name }}</a></h2>
+                {% if month != today.replace(day=1) %}<a href="/" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Today') }}</a>{% endif %}
+                <a href="{{ url_for('main.index', mine=mine or none, month=previous_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Previous month') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+                <a href="{{ url_for('main.index', mine=mine or none, month=next_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Next month') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="mini-month">
+                {% for name in weekdays %}<span class="mini-weekday" aria-hidden="true">{{ name }}</span>{% endfor %}
+                {% for week in weeks %}{% for day in week %}
+                <a href="{{ url_for('main.calendar_page', date=day) }}" class="mini-day {{ 'is-other' if day.month != month.month }}" {% if day == today %}aria-current="date"{% endif %} aria-label="{{ day|full_date }}{% for kind in kinds_on.get(day, []) %}, {{ kind_label[kind] }}{% endfor %}"><span>{{ day.day }}</span>{% if kinds_on.get(day) %}<i class="mini-dots">{% for kind in kinds_on[day] %}<i style="--kind: var(--kind-{{ kind }})"></i>{% endfor %}</i>{% endif %}</a>
+                {% endfor %}{% endfor %}
+            </div>
+        </section>
+
+        {% if show_who or show_status %}
+        <section class="card" id="whoIsHome" aria-labelledby="whoTitle">
+            <div class="card-head"><h2 class="section-title" id="whoTitle"><i class="fa-solid fa-house-user" aria-hidden="true"></i>{{ _('Who is Home?') if show_who else _('Family') }}</h2></div>
+            <ul class="people">
+                {% for name in family %}
+                {% set status = who_statuses.get(name) if show_who %}
+                {% if show_who or member_statuses.get(name) %}
+                <li data-member="{{ name }}" data-status="{{ status or '' }}" data-text="{{ member_statuses.get(name, '')|plain }}">
+                    <span class="avatar" style="--person: {{ person_colour(name) }}" aria-hidden="true">{{ name[:1]|upper }}</span>
+                    <div class="row-main"><p class="row-title">{{ name }}</p>{% if show_status and member_statuses.get(name) %}<p class="meta">{{ member_statuses[name]|plain }}</p>{% endif %}</div>
+                    {% if status %}<span class="status status-{{ status|lower if status in status_label else 'other' }}">{{ status_label.get(status, status|plain) }}</span>{% endif %}
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+            <div class="my-status" id="myStatus" hidden>
+                {% if show_who %}
+                <form method="POST" action="/whoishome" hx-boost="true" class="segmented" aria-label="{{ _('My status') }}">
+                    <input type="hidden" name="name" data-current-user>
+                    {% for value, label in status_label.items() %}<button type="submit" name="status" value="{{ value }}">{{ label }}</button>{% endfor %}
+                    <button type="submit" name="action" value="clear" title="{{ _('Clear my status') }}" aria-label="{{ _('Clear my status') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </form>
+                {% endif %}
+                {% if show_status %}
+                <form method="POST" action="/status/update" hx-boost="true" class="flex gap-2">
+                    <input type="hidden" name="name" data-current-user>
+                    <input type="text" name="text" id="myStatusText" maxlength="200" class="flex-1 min-w-0" autocomplete="off" aria-label="{{ _('What are you up to?') }}" placeholder="{{ _('What are you up to?') }}">
+                    <button type="submit" class="btn btn-secondary">{{ _('Save') }}</button>
+                </form>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if config.weather and config.weather.enabled %}<script src="{{ asset_url('js/weather.js') }}"></script>{% endif %}
+<script src="{{ asset_url('js/pages/home.js') }}"></script>
+{% endblock %}

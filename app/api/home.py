@@ -5,6 +5,7 @@ from flask_babel import gettext as _
 
 from .. import admin
 from ..blueprints import dashboard
+from ..blueprints import home as home_web
 from ..clock import utcnow
 from ..i18n import format_local_datetime
 from ..models import Notice, Reminder, db
@@ -58,7 +59,7 @@ def _presence_entry(name, stored):
            idempotent=True)
 def presence_list(ctx, args):
     family = [m for m in tokens.family_members() if not tokens.is_admin_name(m)]
-    statuses = dashboard.who_statuses_for(family)
+    statuses = home_web.who_statuses_for(family)
     return {'people': [_presence_entry(name, statuses.get(name)) for name in family]}
 
 
@@ -76,7 +77,7 @@ def presence_set(ctx, args):
     _require_act_as(ctx)
     name = _family_member(args['name'])
     stored = STATUS_KEYS[args['status']]
-    dashboard.set_home_status(name, stored)
+    home_web.set_home_status(name, stored)
     ctx.target = f'{name}: {stored}'
     summary = _('%(name)s is home.', name=name) if stored == 'Home' else _('%(name)s is away.', name=name)
     return {**_presence_entry(name, stored), 'summary': summary}
@@ -90,7 +91,7 @@ def presence_set(ctx, args):
            idempotent=True)
 def statuses_list(ctx, args):
     family = [m for m in tokens.family_members() if not tokens.is_admin_name(m)]
-    texts = dashboard.member_statuses_for(family)
+    texts = home_web.member_statuses_for(family)
     return {'statuses': [{'name': name, 'text': texts.get(name)} for name in family]}
 
 
@@ -106,10 +107,10 @@ def statuses_set(ctx, args):
     name = ctx.require_member()
     text = sanitize_text(args['text'])
     if text:
-        dashboard.save_member_status(name, text)
+        home_web.save_member_status(name, text)
         summary = _('Status for %(name)s: %(text)s', name=name, text=text)
     else:
-        dashboard.clear_member_status(name)
+        home_web.clear_member_status(name)
         summary = _('Status for %(name)s cleared.', name=name)
     ctx.target = f'{name}: {text}' if text else name
     return {'name': name, 'text': text or None, 'summary': summary}
