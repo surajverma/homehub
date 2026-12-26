@@ -7,13 +7,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-11-10 19:35+0530\n"
+"POT-Creation-Date: 2026-12-26 19:54+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/__init__.py
 #, python-format
@@ -61,7 +61,7 @@ msgstr ""
 msgid "This token can read %(tool)s but not change it."
 msgstr ""
 
-#: app/api/core.py
+#: app/api/core.py app/api/trash.py
 #, python-format
 msgid "This token has no access to %(tool)s."
 msgstr ""
@@ -656,6 +656,31 @@ msgstr ""
 msgid "Revoke the token before deleting it."
 msgstr ""
 
+#: app/api/trash.py
+#, python-format
+msgid "Nothing in the trash has the reference %(ref)s."
+msgstr ""
+
+#: app/api/trash.py
+#, python-format
+msgid "More than one entry has the reference %(ref)s. Restore it on the Trash page instead."
+msgstr ""
+
+#: app/api/trash.py
+#, python-format
+msgid "Restoring from %(tool)s needs a token with Allow deleting and Read & write on %(tool)s."
+msgstr ""
+
+#: app/api/trash.py
+#, python-format
+msgid "%(name)s cannot restore %(item)s."
+msgstr ""
+
+#: app/api/trash.py
+#, python-format
+msgid "%(name)s is recurring. Restore it on the Trash page in HomeHub."
+msgstr ""
+
 #: app/api/weather.py
 msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
 msgstr ""
@@ -1088,6 +1113,11 @@ msgid "%(num)s expense imported."
 msgid_plural "%(num)s expenses imported."
 msgstr[0] ""
 msgstr[1] ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "No scheduled date falls between %(start)s and %(end)s. Pick a later end date or a new start date."
+msgstr ""
 
 #: app/blueprints/expenses.py
 #, python-format
@@ -1547,7 +1577,7 @@ msgstr ""
 msgid "Could not restore %(name)s."
 msgstr ""
 
-#: app/trash.py
+#: app/api/trash.py app/trash.py
 #, python-format
 msgid "%(name)s restored."
 msgstr ""
