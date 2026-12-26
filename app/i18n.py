@@ -14,7 +14,8 @@ TRANSLATIONS_DIR = os.path.join(BASE_DIR, 'translations')
 JS_DIR = os.path.join(BASE_DIR, 'static', 'js')
 
 DEFAULT_LANGUAGE = 'en'
-# Google Fonts family for scripts Inter does not cover; loaded only for these languages
+# Font family for scripts Inter does not cover; loaded only for these languages. Each one is an npm package in
+# package.json (@fontsource-variable/noto-sans-sc), which the CSS build copies to static/vendor/
 LANGUAGE_FONTS = {'hi': 'Noto Sans Devanagari', 'zh': 'Noto Sans SC'}
 # gettext joins a message's context and text with this character
 CONTEXT_SEPARATOR = '\x04'

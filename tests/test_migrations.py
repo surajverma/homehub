@@ -317,3 +317,24 @@ def test_an_upgrade_that_stops_half_way_never_frees_a_reminder_id(tmp_path, monk
     conn.execute("INSERT INTO reminder (date, title) VALUES ('2026-02-01', 'New')")
     assert conn.execute("SELECT id FROM reminder WHERE title='New'").fetchone()[0] == 8
 
+
+
+def indexes(path):
+    conn = sqlite3.connect(path)
+    try:
+        return [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'ix_%' ORDER BY name")]
+    finally:
+        conn.close()
+
+
+def test_startup_adds_the_lookup_indexes_once(tmp_path):
+    """New and upgraded installs alike get the indexes, and a second start changes nothing."""
+    path = str(tmp_path / 'app.db')
+    engine = create_engine('sqlite:///' + path)
+    db.metadata.create_all(engine)
+    engine.dispose()
+    assert migrations.run(path) is True
+    assert set(indexes(path)) >= {name for name, _table, _columns in migrations.INDEXES}
+    before = indexes(path)
+    assert migrations.run(path) is True
+    assert indexes(path) == before

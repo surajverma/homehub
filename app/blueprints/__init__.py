@@ -75,7 +75,7 @@ def _sw_cache_version():
 
 
 # Static files the service worker keeps for offline use, as asset_url() names them
-PRECACHED_ASSETS = ('output.css', 'js/reminders_api.js')
+PRECACHED_ASSETS = ('vendor/base.css', 'output.css', 'js/reminders_api.js')
 
 
 @main_bp.route('/sw.js')
@@ -117,8 +117,8 @@ def service_worker():
           // Only handle GET
           if (req.method !== 'GET') return;
 
-          // Bypass caching for dynamic API endpoints to avoid stale data
-          if (url.pathname.startsWith('/api/')) {
+          // Bypass caching for dynamic API endpoints and htmx's page pieces to avoid stale data
+          if (url.pathname.startsWith('/api/') || req.headers.has('HX-Request')) {
             event.respondWith(fetch(req));
             return;
           }

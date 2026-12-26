@@ -97,6 +97,9 @@ def create_app(test_config: dict | None = None):
     from . import i18n
     i18n.init_app(app)
 
+    from . import web_speed
+    web_speed.init_app(app)
+
     # Ensure models are imported before creating tables
     with app.app_context():
         from . import models  # noqa: F401 ensures model metadata is registered

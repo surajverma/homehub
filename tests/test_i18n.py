@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import re
 
@@ -50,7 +51,7 @@ def test_login_page_in_hindi(tmp_path, monkeypatch):
     assert 'साइन इन करें' in html
     assert 'placeholder="पासवर्ड डालें"' in html
     assert 'Sign in' not in html
-    assert 'family=Noto+Sans+Devanagari:wght@400;600;700&display=swap' in html
+    assert '/static/vendor/noto-sans-devanagari.css' in html and "'Noto Sans Devanagari'" in html
     # Strings used by page scripts reach the browser as JSON
     assert '"lang": "hi"' in html
     assert '"Could not reach the server."' in html
@@ -73,13 +74,28 @@ def test_english_output_is_unchanged(tmp_path, monkeypatch, language):
             'style="color: var(--primary-text);"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> '
             'buying me a coffee</a>\n        </footer>') in html.replace('\r\n', '\n')
     assert '<p class="text-sm text-gray-600 mb-3">Enter the admin password to continue as Administrator.</p>' in html
-    assert '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">' in html
-    assert 'Noto Sans' not in html
+    assert '/static/vendor/base.css' in html
+    assert 'noto-sans' not in html.lower() and 'Noto Sans' not in html
     # English sends no dictionary: t() falls back to the key
     assert 'window.I18N = {"lang": "en", "messages": {}};' in html
 
     resp = client.post('/login', data={'password': 'wrong'})
     assert 'Invalid password' in resp.get_data(as_text=True)
+
+
+def test_every_language_font_is_bundled():
+    """Fonts come from the app itself: each family needs its npm package, which the CSS build copies."""
+    with open(os.path.join(i18n.BASE_DIR, 'package.json'), encoding='utf-8') as f:
+        packages = json.load(f)['devDependencies']
+    for family in i18n.LANGUAGE_FONTS.values():
+        assert '@fontsource-variable/' + family.lower().replace(' ', '-') in packages
+
+
+def test_pages_load_nothing_from_other_sites(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch, 'hi', password='')
+    for path in ('/', '/shopping', '/recipes', '/expenses'):
+        html = client.get(path).get_data(as_text=True)
+        assert not re.search(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', html), path
 
 
 def test_service_worker_cache_name_follows_language(tmp_path, monkeypatch):

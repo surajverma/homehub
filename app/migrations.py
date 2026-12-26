@@ -159,6 +159,22 @@ LATE_COLUMNS = [
 ]
 
 
+# (name, table, columns): lookups the pages make on every visit, so they stay quick as the tables grow.
+# Only here, not on the models: this runs at every start, after the tables exist, for new installs too.
+INDEXES = [
+    ('ix_shopping_item_list', 'shopping_item', 'checked, timestamp DESC'),
+    ('ix_grocery_history_recent', 'grocery_history', 'timestamp, item'),
+    ('ix_chore_list', 'chore', 'done, due_date'),
+    ('ix_chore_rule', 'chore', 'recurring_id'),
+    ('ix_reminder_date', 'reminder', 'date'),
+    ('ix_reminder_rule', 'reminder', 'recurring_id, date'),
+    ('ix_expense_entry_date', 'expense_entry', 'date'),
+    ('ix_expense_entry_rule', 'expense_entry', 'recurring_id, date'),
+    ('ix_undo_stash_expires', 'undo_stash', 'expires_at'),
+    ('ix_api_activity_token', 'api_activity', 'token_id'),
+]
+
+
 def has_column(cur, table: str, column: str) -> bool:
     cur.execute(f"PRAGMA table_info({table})")
     return any(row[1] == column for row in cur.fetchall())
@@ -171,6 +187,12 @@ def ensure_column(cur, table: str, column: str, type_spec: str, default=None) ->
     cur.execute(f"ALTER TABLE {table} ADD COLUMN {column} {type_spec}")
     if default is not None:
         cur.execute(f"UPDATE {table} SET {column}=? WHERE {column} IS NULL", (default,))
+
+
+def ensure_index(cur, name: str, table: str, columns: str) -> None:
+    """Add an index if the table and its columns are there (`flask restore` can meet a very old database)."""
+    if all(has_column(cur, table, part.split()[0]) for part in columns.split(', ')):
+        cur.execute(f'CREATE INDEX IF NOT EXISTS {name} ON {table} ({columns})')
 
 
 def _stored_time(value):
@@ -485,6 +507,9 @@ def run(db_path: str, pdf_dir: str | None = None) -> bool:
             except Exception:
                 ok = False
                 log.exception('Database upgrade step failed: AUTOINCREMENT for %s', table)
+        # After the table rebuilds above, so each index is made once
+        for name, table, columns in INDEXES:
+            ok &= _step(conn, f'index {name}', ensure_index, cur, name, table, columns)
         ok &= _step(conn, 'move trashed reminders to the shared trash', move_reminder_trash, cur)
         ok &= _step(conn, 'purge expired trash', purge_expired_stashes, cur)
         if pdf_dir and os.path.isdir(pdf_dir):

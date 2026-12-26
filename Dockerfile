@@ -1,9 +1,10 @@
-# The CSS is the same on every processor, so it is built once on the build machine's own
+# The CSS, fonts and icons are the same on every processor, so they are built once on the build machine's own
 FROM --platform=$BUILDPLATFORM node:24-alpine AS assets
 
 WORKDIR /app
 COPY package.json ./
 RUN npm install --no-audit --no-fund
+COPY scripts ./scripts
 COPY static/input.css ./static/
 COPY templates ./templates
 # Page scripts use Tailwind classes too, so Tailwind must see them when it builds the CSS
@@ -51,8 +52,9 @@ COPY . /app
 # Compile the translation catalogs (.po) into the .mo files the app reads
 RUN pybabel compile -d translations
 
-# Copy the built CSS
+# Copy the built CSS, fonts, icons and htmx
 COPY --from=assets /app/static/output.css /app/static/output.css
+COPY --from=assets /app/static/vendor /app/static/vendor
 
 EXPOSE 5000
 

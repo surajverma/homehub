@@ -31,6 +31,7 @@ compose.override.yml
 node_modules/
 package-lock.json
 static/output.css
+static/vendor/
 static/custom.css
 tests/__pycache__/
 # Compiled translation catalogs (built from the .po files)

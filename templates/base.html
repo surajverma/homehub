@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config.instance_name }} - HomeHub</title>
+    <link rel="stylesheet" href="{{ asset_url('vendor/base.css') }}">
+    {%- if language_font %}
+    <link rel="stylesheet" href="{{ asset_url('vendor/' ~ language_font|lower|replace(' ', '-') ~ '.css') }}">
+    {%- endif %}
     <link rel="stylesheet" href="{{ asset_url('output.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700{% if language_font %}&family={{ language_font|replace(' ', '+') }}:wght@400;600;700{% endif %}&display=swap" rel="stylesheet">
     {%- if language_font %}
     <!-- Inter has no glyphs for this language's script, so its font follows Inter in the stack -->
     <style>html, body { font-family: 'Inter', '{{ language_font }}', system-ui, -apple-system, 'Segoe UI', sans-serif; }</style>

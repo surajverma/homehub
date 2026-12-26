@@ -63,7 +63,7 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 These follow the rules in issue #81:
 
 - Comment on #81 with your language before starting, so two people do not translate the same one.
-- The PR changes only `translations/<code>/LC_MESSAGES/messages.po`, adds that language's row to the Supported languages table in the README, and, only for a script that is not Latin, Cyrillic or Greek, adds one line to `LANGUAGE_FONTS` in `app/i18n.py`.
+- The PR changes only `translations/<code>/LC_MESSAGES/messages.po`, adds that language's row to the Supported languages table in the README, and, only for a script that is not Latin, Cyrillic or Greek, adds one line to `LANGUAGE_FONTS` in `app/i18n.py` and the matching `@fontsource-variable/...` package to `package.json`.
 - Do not edit `config-example.yml` or the config sample in the README.
 - Write "Part of #81" in the description, not "Closes #81".
 - Keep placeholders such as `%(name)s` and `{count}` exactly as they are, and add no links or HTML. `tests/test_i18n.py` checks both. One exception: a plural form may leave out the number (`%(num)s`, `%(num)d` or `{count}`) when the wording already says it, as in "one day left". Every other placeholder must stay.
@@ -99,12 +99,13 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 ## Front end
 
 - Tailwind 4, set up in `static/input.css` (there is no `tailwind.config.js`). Dark mode is switched on by `data-theme="dark"` on `<html>`, not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
-- `static/output.css` is built by `npm run build:css` and is not committed.
+- `npm run build:css` builds `static/output.css` and copies the fonts, icons and htmx from npm packages to `static/vendor/` (`scripts/copy-vendor.mjs`). Neither is committed. Pages load nothing from other sites.
+- Link static files with `asset_url(...)`, never `url_for('static', ...)`: browsers keep versioned files for good, so a plain URL would go stale or be fetched again each time.
 
 ## Files that must not be committed
 
 - `compose.yml` is the published config and points at `ghcr.io/surajverma/homehub:latest`. Do not commit a switch to a local build (such as uncommenting `build: .`) or other local edits to it; local settings go in the gitignored `compose.override.yml`.
-- `config.yml`, `.env`, `data/`, `uploads/`, `media/`, `pdfs/`, compiled `.mo` files and `static/output.css` are local data or build output.
+- `config.yml`, `.env`, `data/`, `uploads/`, `media/`, `pdfs/`, compiled `.mo` files, `static/output.css` and `static/vendor/` are local data or build output.
 
 ## Reviewing a change
 
