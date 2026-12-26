@@ -3,7 +3,7 @@ flask_sqlalchemy==3.1.1
 SQLAlchemy==2.1.10
 pyyaml==6.0.5
 werkzeug==3.1.9
-qrcode==8.3
+qrcode==8.3.1
 yt-dlp==2026.12.12
 Pillow==13.0.0
 gunicorn==27.0.1
