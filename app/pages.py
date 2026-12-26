@@ -14,7 +14,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from babel.dates import format_date, format_skeleton, get_day_names
 from flask import current_app, make_response, redirect, request, url_for
-from flask_babel import gettext as _, ngettext
+from flask_babel import gettext as _, ngettext, pgettext
 
 from .i18n import active_language
 from .recurrence import rule_interval_unit
@@ -309,7 +309,7 @@ def nav_groups() -> list:
     """The sidebar: (group, [(address, icon, label)]). A feature that is switched off is left out."""
     groups = [
         (_('Family'), [
-            (None, '/', 'fa-house', _('Home')),
+            (None, '/', 'fa-house', pgettext('page', 'Home')),
             ('calendar', '/calendar', 'fa-calendar-days', _('Calendar')),
             ('notes', '/notes', 'fa-note-sticky', _('Notes')),
             ('shared_cloud', '/upload', 'fa-cloud', _('Shared Cloud')),

@@ -17,7 +17,7 @@
 
 # 🏡 HomeHub: Your All-In-One Family Dashboard
 
-Ever wanted a simple, private spot on your home network for your family's daily stuff? That's HomeHub. It's a lightweight, self-hosted web app that turns any computer (even a Raspberry Pi!) into a central hub for shared notes, shopping lists, chores, a media downloader, and even a family expense tracker.
+Ever wanted a simple, private spot on your home network for your family's daily stuff? That's HomeHub. It's a lightweight, self-hosted web app that turns any computer (even a Raspberry Pi!) into a central hub for shared notes, shopping lists, chores, a calendar, and even a family expense tracker.
 
 It’s designed to be easy to use for everyone in the family, with a clean interface that works great on any device.
 
@@ -32,9 +32,9 @@ HomeHub is packed with useful tools to make family life a little more organized:
 * **🗓️ Calendar & Reminders**: A shared calendar to keep track of important dates.
 * **👋 Who's Home?**: See at a glance who is currently home.
 * **💰 Expense Tracker**: A powerful tool to track family spending, with support for recurring bills like newspapers, milk, or subscriptions. Set monthly budgets (overall and per category) and see charts of spending by category, by person and by day. Export a month or a date range as a CSV file for Excel or Google Sheets, and import expenses from a CSV file (HomeHub's own export or a bank or UPI statement) with a preview that flags likely duplicates. Anyone can record an expense paid by anyone, but only the person who added it (or the admin) can edit or delete it.
-* **🎬 Media Downloader**: Save videos or music from popular sites directly to your server.
 * **🗑️ Trash**: Deleted reminders, shopping items, chores, notes, recipes, expiry items and expenses wait in a shared Trash for 7 days, so anything removed by mistake (in HomeHub or through the API) can be restored.
-* ...and more, including a **Recipe Book**, **Expiry Tracker**, **URL Shortener**, **PDF Compressor**, **Weather Updates** and **QR Code Generator**!
+* ...and more, including a **Recipe Book**, **Expiry Tracker** and **Weather Updates**!
+* **🧰 Extra tools**, off until you turn them on under `feature_toggles` in `config.yml`: a **Media Downloader**, **PDF Compressor**, **URL Shortener** and **QR Code Generator**.
 
 ## Salient Features
 * **Private & Self-Hosted**: All your data stays on your network. No cloud, no tracking.
@@ -210,6 +210,8 @@ services:
 docker compose up -d
 ```
 That's it! Open your browser and head to [http://localhost:5000](http://localhost:5000)
+
+HomeHub needs a recent browser: Safari 16.4, Chrome or Edge 111, Firefox 128, or newer. That matters mostly for old tablets on a wall.
 
 `docker logs homehub` shows errors and HomeHub's own messages. To also log every request, add `- GUNICORN_CMD_ARGS=--access-logfile -` under `environment:` in `compose.yml` and run `docker compose up -d`.
 
@@ -440,7 +442,7 @@ family_members:
 
 ## Weather Widget
 
-HomeHub includes an optional weather widget powered by [Open-Meteo](https://open-meteo.com/), a free weather API. The widget displays current weather conditions and optionally today's forecast on your dashboard.
+HomeHub includes an optional weather widget powered by [Open-Meteo](https://open-meteo.com/), a free weather API. The Home page shows the temperature at the top; tap it for the current conditions and, if you like, today's forecast.
 
 **By default, the weather widget is hidden.** You can enable it through `config.yml`:
 

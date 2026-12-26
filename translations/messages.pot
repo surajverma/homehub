@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-26 19:54+0530\n"
+"POT-Creation-Date: 2026-12-26 18:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -81,7 +81,7 @@ msgstr ""
 
 #: app/api/core.py
 #, python-format
-msgid "This token is called %(name)s, the same as a person in HomeHub, so its changes would look like theirs. Ask the admin to rename the token under Admin tools > API access."
+msgid "This token is called %(name)s, the same as a person in HomeHub, so its changes would look like theirs. Ask the admin to rename the token under Admin > API access."
 msgstr ""
 
 #: app/api/core.py
@@ -215,19 +215,19 @@ msgstr ""
 msgid "This needs a token that can act as family members."
 msgstr ""
 
-#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+#: app/api/home.py templates/home.html
 msgid "Home"
 msgstr ""
 
-#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+#: app/api/home.py templates/home.html
 msgid "Away"
 msgstr ""
 
-#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+#: app/api/home.py templates/home.html
 msgid "Out"
 msgstr ""
 
-#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+#: app/api/home.py templates/home.html
 msgid "Traveling"
 msgstr ""
 
@@ -358,7 +358,7 @@ msgstr ""
 msgid "%(chore)s done. That was its last date."
 msgstr ""
 
-#: app/api/household.py app/blueprints/chores.py
+#: app/api/household.py
 #, python-format
 msgid "%(chore)s done. Next due on %(date)s."
 msgstr ""
@@ -367,7 +367,7 @@ msgstr ""
 msgid "This recurring chore has ended."
 msgstr ""
 
-#: app/api/household.py app/blueprints/chores.py
+#: app/api/household.py
 #, python-format
 msgid "%(chore)s is open again. Due on %(date)s."
 msgstr ""
@@ -377,12 +377,12 @@ msgstr ""
 msgid "%(chore)s is not done."
 msgstr ""
 
-#: app/api/household.py
+#: app/api/household.py app/blueprints/chores.py
 #, python-format
 msgid "%(chore)s done."
 msgstr ""
 
-#: app/api/household.py app/blueprints/notes.py
+#: app/api/household.py app/blueprints/home.py app/blueprints/notes.py
 msgid "Note added."
 msgstr ""
 
@@ -510,7 +510,7 @@ msgstr ""
 msgid "Not available: only the admin can change the notice"
 msgstr ""
 
-#: app/api/tokens.py templates/index.html
+#: app/api/tokens.py templates/home.html
 msgid "Weather"
 msgstr ""
 
@@ -526,7 +526,7 @@ msgstr ""
 msgid "Weather is switched off in config.yml."
 msgstr ""
 
-#: app/api/tokens.py templates/index.html
+#: app/api/tokens.py templates/calendar.html
 msgid "Reminders"
 msgstr ""
 
@@ -538,7 +538,7 @@ msgstr ""
 msgid "Add and edit reminders, mark them done or not done"
 msgstr ""
 
-#: app/api/tokens.py
+#: app/api/tokens.py templates/shopping.html
 msgid "Shopping list"
 msgstr ""
 
@@ -550,10 +550,6 @@ msgstr ""
 msgid "Add, edit and tick items"
 msgstr ""
 
-#: app/api/tokens.py templates/index.html
-msgid "Chores"
-msgstr ""
-
 #: app/api/tokens.py
 msgid "Chores with due dates and tags"
 msgstr ""
@@ -563,19 +559,11 @@ msgid "Add and edit chores, mark them done or not done"
 msgstr ""
 
 #: app/api/tokens.py
-msgid "Notes"
-msgstr ""
-
-#: app/api/tokens.py
-msgid "Shared notes"
-msgstr ""
-
-#: app/api/tokens.py
 msgid "Add a note"
 msgstr ""
 
-#: app/api/tokens.py
-msgid "Recipes"
+#: app/api/tokens.py templates/notes.html
+msgid "Shared notes"
 msgstr ""
 
 #: app/api/tokens.py
@@ -586,7 +574,7 @@ msgstr ""
 msgid "Add and edit recipes"
 msgstr ""
 
-#: app/api/tokens.py
+#: app/api/tokens.py templates/expiry.html
 msgid "Expiry tracker"
 msgstr ""
 
@@ -599,10 +587,6 @@ msgid "Add an item"
 msgstr ""
 
 #: app/api/tokens.py
-msgid "Expenses"
-msgstr ""
-
-#: app/api/tokens.py
 msgid "Recurring expenses and entries"
 msgstr ""
 
@@ -610,7 +594,7 @@ msgstr ""
 msgid "Skip or restore a recurring day, change its quantity, add an expense"
 msgstr ""
 
-#: app/api/tokens.py static/js/pages/api_access.js
+#: app/api/tokens.py
 msgid "Give the token a name."
 msgstr ""
 
@@ -870,6 +854,77 @@ msgstr ""
 msgid "Restore cancelled. The uploaded file was removed from the server."
 msgstr ""
 
+#: app/blueprints/calendar_page.py
+msgid "Only the person who added a reminder, or the admin, can change it."
+msgstr ""
+
+#: app/blueprints/calendar_page.py app/blueprints/home.py
+msgid "Date and title are required for reminders."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "The last date cannot be before the first one."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Recurring reminder updated from today. Earlier dates are unchanged."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Recurring reminder updated."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Reminder updated."
+msgstr ""
+
+#: app/blueprints/calendar_page.py app/blueprints/home.py
+msgid "Reminder added."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+#, python-format
+msgid "%(title)s done."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+#, python-format
+msgid "%(title)s is open again."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Reminder moved."
+msgstr ""
+
+#: app/blueprints/calendar_page.py app/blueprints/expenses.py
+#: app/blueprints/recipes.py
+#, python-format
+msgid "%(title)s moved to the trash."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Recurring reminder ended. Earlier dates were kept."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+msgid "Recurring reminder moved to the trash."
+msgstr ""
+
+#: app/blueprints/calendar_page.py
+#, python-format
+msgid "Moved %(num)s reminder to trash."
+msgid_plural "Moved %(num)s reminders to trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/blueprints/calendar_page.py
+msgid "No reminders were deleted. Pick your own first."
+msgstr ""
+
+#: app/blueprints/chores.py app/blueprints/home.py
+msgid "Write what needs doing first."
+msgstr ""
+
 #: app/blueprints/chores.py
 msgid "Recurring chore end date cannot be before the start date."
 msgstr ""
@@ -912,7 +967,7 @@ msgstr ""
 msgid "Chore updated."
 msgstr ""
 
-#: app/blueprints/chores.py
+#: app/blueprints/chores.py app/blueprints/home.py
 msgid "Chore added."
 msgstr ""
 
@@ -926,6 +981,16 @@ msgstr ""
 
 #: app/blueprints/chores.py
 msgid "Chore settings updated."
+msgstr ""
+
+#: app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s is open again. Due: %(date)s."
+msgstr ""
+
+#: app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s done. Next due: %(date)s."
 msgstr ""
 
 #: app/blueprints/chores.py
@@ -967,83 +1032,6 @@ msgstr ""
 
 #: app/blueprints/dashboard.py
 msgid "No ids provided"
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Date and title are required for reminders."
-msgstr ""
-
-#: app/blueprints/dashboard.py app/blueprints/expenses.py
-msgid "Invalid date."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Reminder added."
-msgstr ""
-
-#: app/blueprints/dashboard.py app/blueprints/expenses.py
-#: app/blueprints/recipes.py
-#, python-format
-msgid "%(title)s moved to the trash."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Not allowed to delete this reminder."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-#, python-format
-msgid "Moved %(num)s reminder to trash."
-msgid_plural "Moved %(num)s reminders to trash."
-msgstr[0] ""
-msgstr[1] ""
-
-#: app/blueprints/dashboard.py
-msgid "No reminders deleted (permission?)."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Only admin can update the notice."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Notice updated."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Invalid user for status."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Invalid user"
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Status cleared."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "No status to clear."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Status updated."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Status cannot be empty."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Status saved."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Invalid user for status removal."
-msgstr ""
-
-#: app/blueprints/dashboard.py
-msgid "Status removed."
 msgstr ""
 
 #: app/blueprints/expense_import.py
@@ -1149,16 +1137,15 @@ msgstr ""
 msgid "%(title)s for %(date)s was added back since it was deleted, so this copy cannot be restored. Delete it for good instead."
 msgstr ""
 
-#: app/blueprints/expenses.py static/js/pages/expenses_recurring.js
+#: app/blueprints/expenses.py
 msgid "Unit price must be greater than zero."
 msgstr ""
 
-#: app/blueprints/expenses.py static/js/pages/expenses.js
-#: static/js/pages/expenses_recurring.js
+#: app/blueprints/expenses.py
 msgid "Quantity must be greater than zero."
 msgstr ""
 
-#: app/blueprints/expenses.py static/js/pages/expenses.js
+#: app/blueprints/expenses.py
 msgid "Amount must be greater than zero."
 msgstr ""
 
@@ -1181,10 +1168,22 @@ msgid "Split amounts must add up to the expense amount."
 msgstr ""
 
 #: app/blueprints/expenses.py
+msgid "Give the expense a title."
+msgstr ""
+
+#: app/blueprints/expenses.py
 msgid "Recurring expense added."
 msgstr ""
 
 #: app/blueprints/expenses.py
+msgid "Not allowed to edit entry."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "Expense updated."
+msgstr ""
+
+#: app/blueprints/expenses.py app/blueprints/home.py
 msgid "Expense added."
 msgstr ""
 
@@ -1314,8 +1313,8 @@ msgstr ""
 msgid "Invalid budget for %(name)s."
 msgstr ""
 
-#: app/blueprints/expenses.py static/js/pages/expense_charts.js
-#: templates/expenses_recurring.html templates/index.html
+#: app/blueprints/expenses.py templates/expenses.html
+#: templates/expenses_recurring.html templates/home.html
 msgid "Overall"
 msgstr ""
 
@@ -1328,14 +1327,6 @@ msgid "Not allowed to delete entry."
 msgstr ""
 
 #: app/blueprints/expenses.py
-msgid "Not allowed to edit entry."
-msgstr ""
-
-#: app/blueprints/expenses.py
-msgid "Expense updated."
-msgstr ""
-
-#: app/blueprints/expenses.py
 msgid "Not allowed to change entry."
 msgstr ""
 
@@ -1345,6 +1336,10 @@ msgstr ""
 
 #: app/blueprints/expenses.py
 msgid "Day restored."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "Invalid date."
 msgstr ""
 
 #: app/blueprints/expenses.py
@@ -1403,8 +1398,20 @@ msgstr ""
 msgid "Invalid month. Use a month like 2026-10."
 msgstr ""
 
-#: app/blueprints/expiry.py app/blueprints/shopping.py
+#: app/blueprints/expiry.py app/blueprints/home.py
+msgid "Give the item a name and a date."
+msgstr ""
+
+#: app/blueprints/expiry.py app/blueprints/home.py app/blueprints/shopping.py
 msgid "Item added."
+msgstr ""
+
+#: app/blueprints/expiry.py app/blueprints/shopping.py
+msgid "Not allowed to edit item."
+msgstr ""
+
+#: app/blueprints/expiry.py app/blueprints/shopping.py
+msgid "Item updated."
 msgstr ""
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
@@ -1416,6 +1423,63 @@ msgstr ""
 msgid "Not allowed to delete item."
 msgstr ""
 
+#: app/blueprints/home.py templates/home.html
+msgid "Reminder"
+msgstr ""
+
+#: app/blueprints/home.py templates/calendar.html templates/chores.html
+#: templates/home.html
+msgid "Chore"
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Expense"
+msgstr ""
+
+#: app/blueprints/home.py templates/home.html templates/notes.html
+msgid "Note"
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "That cannot be added here."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Type an item first."
+msgstr ""
+
+#: app/blueprints/home.py app/blueprints/notes.py
+msgid "Write something first."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Give the expense a name and an amount."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Only admin can update the notice."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Notice updated."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Notice removed."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Pick a family member at the top of the page to set a status."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Status saved."
+msgstr ""
+
+#: app/blueprints/home.py
+msgid "Status removed."
+msgstr ""
+
 #: app/blueprints/media_pdfs.py
 msgid "Invalid or disallowed URL. Only external http(s) URLs are allowed."
 msgstr ""
@@ -1425,7 +1489,7 @@ msgid "This site is not supported. For a direct file link, open it in your brows
 msgstr ""
 
 #: app/blueprints/media_pdfs.py
-msgid "Download queued. You can switch tabs; refresh to check status."
+msgid "Download started. It carries on when you leave this page."
 msgstr ""
 
 #: app/blueprints/media_pdfs.py
@@ -1485,6 +1549,10 @@ msgid "Not allowed to delete QR code."
 msgstr ""
 
 #: app/blueprints/recipes.py
+msgid "Not allowed to edit recipe."
+msgstr ""
+
+#: app/blueprints/recipes.py
 msgid "Recipe updated."
 msgstr ""
 
@@ -1493,11 +1561,11 @@ msgid "Recipe added."
 msgstr ""
 
 #: app/blueprints/recipes.py
-msgid "Not allowed to edit recipe."
+msgid "Not allowed to delete recipe."
 msgstr ""
 
-#: app/blueprints/recipes.py
-msgid "Not allowed to delete recipe."
+#: app/blueprints/shopping.py
+msgid "Write what to buy first."
 msgstr ""
 
 #: app/blueprints/shortener.py
@@ -1535,32 +1603,123 @@ msgstr ""
 msgid "Not allowed to delete file."
 msgstr ""
 
-#: app/trash.py templates/base.html templates/notes.html
-msgid "Shared Notes"
+#: app/expense_view.py
+msgid "Uncategorised"
 msgstr ""
 
-#: app/trash.py templates/base.html templates/shopping.html
-msgid "Shopping List"
+#: app/expense_view.py
+msgid "Other"
 msgstr ""
 
-#: app/trash.py templates/base.html
+#: app/pages.py
+msgid "Yesterday"
+msgstr ""
+
+#: app/pages.py templates/calendar.html templates/expenses.html
+#: templates/expiry.html templates/home.html
+msgid "Today"
+msgstr ""
+
+#: app/pages.py templates/home.html
+msgid "Tomorrow"
+msgstr ""
+
+#: app/pages.py
+#, python-format
+msgid "Every day"
+msgid_plural "Every %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/pages.py
+#, python-format
+msgid "Every week"
+msgid_plural "Every %(num)s weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/pages.py
+#, python-format
+msgid "Every month"
+msgid_plural "Every %(num)s months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/pages.py
+#, python-format
+msgid "Every year"
+msgid_plural "Every %(num)s years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/pages.py templates/home.html
+msgid "Family"
+msgstr ""
+
+#: app/pages.py
+msgctxt "page"
+msgid "Home"
+msgstr ""
+
+#: app/pages.py app/trash.py templates/calendar.html
 msgid "Calendar"
 msgstr ""
 
-#: app/trash.py templates/base.html
-msgid "To-Do/Chores"
+#: app/api/tokens.py app/pages.py app/trash.py
+msgid "Notes"
 msgstr ""
 
-#: app/trash.py templates/base.html templates/recipes.html
-msgid "Recipe Book"
+#: app/pages.py templates/upload.html
+msgid "Shared Cloud"
 msgstr ""
 
-#: app/trash.py templates/base.html templates/expiry.html
-msgid "Expiry Tracker"
+#: app/pages.py
+msgid "Lists"
 msgstr ""
 
-#: app/trash.py templates/base.html templates/expenses.html
-msgid "Expense Tracker"
+#: app/blueprints/home.py app/pages.py app/trash.py
+msgid "Shopping"
+msgstr ""
+
+#: app/api/tokens.py app/pages.py app/trash.py
+msgid "Chores"
+msgstr ""
+
+#: app/api/tokens.py app/pages.py app/trash.py
+msgid "Recipes"
+msgstr ""
+
+#: app/blueprints/home.py app/pages.py app/trash.py templates/home.html
+msgid "Expiry"
+msgstr ""
+
+#: app/pages.py
+msgid "Money"
+msgstr ""
+
+#: app/api/tokens.py app/pages.py app/trash.py templates/expenses.html
+#: templates/expenses_import.html templates/expenses_recurring.html
+msgid "Expenses"
+msgstr ""
+
+#: app/pages.py
+msgid "Tools"
+msgstr ""
+
+#: app/pages.py templates/shorten.html
+msgid "Short links"
+msgstr ""
+
+#: app/pages.py
+msgid "Media"
+msgstr ""
+
+#: app/pages.py
+msgid "PDF"
+msgstr ""
+
+#: app/pages.py templates/qr.html
+msgid "QR codes"
 msgstr ""
 
 #: app/trash.py app/undo.py
@@ -1601,7 +1760,7 @@ msgstr ""
 msgid "It is too late to undo that."
 msgstr ""
 
-#: app/undo.py static/js/base/app.js
+#: app/undo.py static/js/base/page.js
 msgid "Could not undo that change."
 msgstr ""
 
@@ -1702,23 +1861,26 @@ msgstr ""
 msgid "Thunderstorm + Hail"
 msgstr ""
 
-#: app/weather.py static/js/weather.js templates/index.html
+#: app/weather.py static/js/weather.js
 msgid "Unknown"
 msgstr ""
 
-#: static/js/base/app.js static/js/pages/home/reminders.js
-msgid "Undo"
-msgstr ""
-
-#: static/js/base/app.js static/js/pages/shopping.js
-msgid "Could not reach the server."
+#: static/js/base/app.js static/js/pages/expenses_recurring.js
+#: templates/_ui.html templates/api_access.html templates/backups.html
+#: templates/recipes.html
+msgid "Delete"
 msgstr ""
 
 #: static/js/base/app.js
 msgid "Could not unlock admin."
 msgstr ""
 
-#: static/js/base/app.js templates/base.html
+#: static/js/base/app.js static/js/base/page.js
+#: static/js/pages/expenses_recurring.js
+msgid "Could not reach the server."
+msgstr ""
+
+#: static/js/base/app.js
 msgid "Expand sidebar"
 msgstr ""
 
@@ -1726,25 +1888,36 @@ msgstr ""
 msgid "Collapse sidebar"
 msgstr ""
 
-#: static/js/base/app.js
-#, python-brace-format
-msgid "Welcome, {name}! — {date}"
+#: static/js/base/page.js
+msgid "Copied"
 msgstr ""
 
-#: static/js/base/ui.js static/js/pages/shopping.js
-#: templates/backup_restore.html templates/base.html templates/chores.html
+#: static/js/base/page.js
+msgid "Select the text and copy it."
+msgstr ""
+
+#: static/js/base/page.js
+msgid "Undo"
+msgstr ""
+
+#: static/js/base/page.js
+msgid "That is no longer there. The page was updated."
+msgstr ""
+
+#: static/js/base/page.js
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: static/js/base/ui.js templates/api_access.html templates/backup_restore.html
+#: templates/base.html templates/calendar.html templates/chores.html
 #: templates/expenses.html templates/expenses_recurring.html
-#: templates/index.html templates/notes.html templates/recipes.html
+#: templates/expiry.html templates/home.html templates/notes.html
+#: templates/recipe_form.html templates/shopping.html
 msgid "Cancel"
 msgstr ""
 
 #: static/js/base/ui.js
 msgid "OK"
-msgstr ""
-
-#: static/js/base/ui.js static/js/pages/shopping.js templates/chores.html
-#: templates/expenses_recurring.html templates/index.html templates/notes.html
-msgid "Save"
 msgstr ""
 
 #: static/js/base/ui.js
@@ -1757,14 +1930,6 @@ msgstr ""
 
 #: static/js/expense_split.js
 msgid "Enter a value for at least one person."
-msgstr ""
-
-#: static/js/expense_split.js
-msgid "Each person pays in proportion to their shares."
-msgstr ""
-
-#: static/js/expense_split.js
-msgid "Percentages add up to 100%."
 msgstr ""
 
 #: static/js/expense_split.js
@@ -1783,11 +1948,6 @@ msgstr ""
 
 #: static/js/expense_split.js
 #, python-brace-format
-msgid "Amounts add up to {total}."
-msgstr ""
-
-#: static/js/expense_split.js
-#, python-brace-format
 msgid "Amounts add up to {sum} of {total}: {left} left to assign."
 msgstr ""
 
@@ -1796,12 +1956,7 @@ msgstr ""
 msgid "Amounts add up to {sum} of {total}: {over} too much."
 msgstr ""
 
-#: static/js/expense_split.js
-#, python-brace-format
-msgid "{name} split value"
-msgstr ""
-
-#: static/js/month-picker.js templates/expenses.html templates/index.html
+#: static/js/month-picker.js templates/calendar.html templates/expenses.html
 msgid "Choose month and year"
 msgstr ""
 
@@ -1817,321 +1972,21 @@ msgstr ""
 msgid "This month"
 msgstr ""
 
-#: static/js/pages/api_access.js
-msgid "Copied"
-msgstr ""
-
-#: static/js/pages/api_access.js
-msgid "Select the text and copy it."
-msgstr ""
-
-#: static/js/pages/api_access.js
-msgid "Rename token"
-msgstr ""
-
-#: static/js/pages/api_access.js
-#, python-brace-format
-msgid "Give {name} a new name. The token itself and its access stay the same."
-msgstr ""
-
-#: static/js/pages/api_access.js
-msgid "New name"
-msgstr ""
-
-#: static/js/pages/api_access.js templates/api_access.html
-msgid "Rename"
-msgstr ""
-
-#: static/js/pages/api_access.js
-#, python-brace-format
-msgid "The name can be at most {num} characters."
-msgstr ""
-
-#: static/js/pages/backups.js
-#, python-brace-format
-msgid "{done} of {total}"
-msgstr ""
-
 #: static/js/pages/chores.js
-msgid "Recurring chore ends in the past. Choose a future end date."
-msgstr ""
-
-#: static/js/pages/chores.js
-msgid "Save changes to this recurring chore?"
-msgstr ""
-
-#: static/js/pages/chores.js
-msgid "Its schedule and next due date are updated to match."
-msgstr ""
-
-#: static/js/pages/chores.js static/js/pages/expenses_recurring.js
-#: static/js/pages/home/reminders.js
-msgid "Save changes"
-msgstr ""
-
-#: static/js/pages/chores_suggestions.js
 #, python-brace-format
 msgid "Hide suggestion {item}"
 msgstr ""
 
-#: static/js/pages/chores_suggestions.js static/js/pages/home/reminders.js
-msgid "Hide"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Show as table"
-msgstr ""
-
-#: static/js/pages/expense_charts.js static/js/pages/expenses.js
-msgid "No spending this month."
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Other"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Uncategorised"
-msgstr ""
-
-#: static/js/pages/expense_charts.js templates/expenses.html
-msgid "Spending by category"
-msgstr ""
-
-#: static/js/pages/expense_charts.js static/js/pages/expenses.js
-#: templates/expenses_import.html
-msgid "Amount"
-msgstr ""
-
-#: static/js/pages/expense_charts.js templates/expenses.html
-#: templates/expenses_import.html templates/expenses_recurring.html
-#: templates/index.html
-msgid "Category"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Paid"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Share after splits"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "{name}: paid {paid}, share {share}"
-msgstr ""
-
-#: static/js/pages/expense_charts.js templates/expenses.html
-msgid "Paid and share by person"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "Person"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-msgid "today"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "Daily budget: {amount}"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "Highest day: {amount}"
-msgstr ""
-
-#: static/js/pages/expense_charts.js templates/expenses.html
-msgid "Spending by day"
-msgstr ""
-
-#: static/js/pages/expense_charts.js templates/expenses.html
-#: templates/expenses_import.html
-msgid "Date"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "{amount} over budget"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "{amount} left"
-msgstr ""
-
-#: static/js/pages/expense_charts.js
-#, python-brace-format
-msgid "{spent} of {budget}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "No entries this month."
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "recurring"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "manual"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "skipped {count} day"
-msgid_plural "skipped {count} days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "{qty} × {count} day @ {price}"
-msgid_plural "{qty} × {count} days @ {price}"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "{count} entry"
-msgid_plural "{count} entries"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/expenses.js
-msgid "Select all entries in this period"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "by {name}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Pick a day on the calendar to view or add expenses."
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "Added by {name}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "skipped"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "settlement"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Split:"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Skip day"
-msgstr ""
-
-#: static/js/pages/expenses.js templates/backup_restore.html
-#: templates/backups.html templates/trash.html
-msgid "Restore"
-msgstr ""
-
-#: static/js/pages/expenses.js static/js/pages/home/reminders.js
-#: templates/chores.html templates/expenses_recurring.html templates/notes.html
-#: templates/recipes.html templates/shopping.html
-msgid "Edit"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Delete this expense?"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "(removed)"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Add back"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Expenses for"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "No expenses yet."
-msgstr ""
-
-#: static/js/pages/expenses.js templates/expenses.html
-msgid "Add Expense"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "gets back {amount}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "owes {amount}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Everyone is settled up."
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "{from} owes {to} {amount}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Settle up"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Nothing to settle."
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "paid {paid} · share {share}"
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Record payment"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "Record a payment from {from} to {to}."
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Enter an amount greater than zero."
-msgstr ""
-
-#: static/js/pages/expenses.js
-msgid "Edit Expense"
-msgstr ""
-
-#: static/js/pages/expenses.js
-#, python-brace-format
-msgid "Delete {count} selected entry?"
-msgid_plural "Delete {count} selected entries?"
-msgstr[0] ""
-msgstr[1] ""
-
 #: static/js/pages/expenses_recurring.js
-msgid "Rewrite the whole history of this rule?"
+msgid "Delete this recurring expense?"
 msgstr ""
 
 #: static/js/pages/expenses_recurring.js
-msgid "Split this rule?"
+msgid "Change every entry, past ones included?"
+msgstr ""
+
+#: static/js/pages/expenses_recurring.js
+msgid "End this one and start a new one?"
 msgstr ""
 
 #: static/js/pages/expenses_recurring.js
@@ -2139,405 +1994,27 @@ msgid "Change entries that already exist?"
 msgstr ""
 
 #: static/js/pages/expenses_recurring.js
-msgid "Save changes to this rule?"
+msgid "Save changes to this recurring expense?"
 msgstr ""
 
-#: static/js/pages/expenses_recurring.js
-msgid "This can change entries that already exist."
+#: static/js/pages/expenses_recurring.js templates/calendar.html
+#: templates/chores.html
+msgid "Save changes"
 msgstr ""
 
-#: static/js/pages/expenses_recurring.js
-msgid "Delete this recurring rule?"
-msgstr ""
-
-#: static/js/pages/expenses_recurring.js templates/expenses_recurring.html
-msgid "Delete Rule"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Status cleared"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "No status to clear"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Status updated"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Update failed"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Cannot save empty status"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Status saved"
-msgstr ""
-
-#: static/js/pages/home/presence.js static/js/pages/home/reminders.js
-msgid "Save failed"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Status removed"
-msgstr ""
-
-#: static/js/pages/home/presence.js
-msgid "Remove failed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "(No category)"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Moved to the trash."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Deleted"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Delete failed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
+#: static/js/pages/home.js
 #, python-brace-format
-msgid "{count} reminder moved to the trash."
-msgid_plural "{count} reminders moved to the trash."
-msgstr[0] ""
-msgstr[1] ""
+msgid "Good morning, {name}"
+msgstr ""
 
-#: static/js/pages/home/reminders.js
+#: static/js/pages/home.js
 #, python-brace-format
-msgid "Deleted {count}"
+msgid "Good afternoon, {name}"
 msgstr ""
 
-#: static/js/pages/home/reminders.js
-msgid "Day"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Week"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Month"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
+#: static/js/pages/home.js
 #, python-brace-format
-msgid "Set repeat every {count} day"
-msgid_plural "Set repeat every {count} days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Set repeat every {count} week"
-msgid_plural "Set repeat every {count} weeks"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Set repeat every {count} month"
-msgid_plural "Set repeat every {count} months"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Set repeat every {count} year"
-msgid_plural "Set repeat every {count} years"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-msgid "This recurrence overlaps with the reminder duration."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Choose one fix to continue:"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Remove end date/time"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Keep as non-recurring"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring schedule overlaps selected date range"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Turn this into a single reminder?"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "The recurring reminder is removed with all its dates, past ones included. Only the single reminder stays."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Failed to delete rule after creating single"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Failed to create single reminder"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Save changes to this recurring reminder?"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "The changes apply from today. Earlier dates stay as they are."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "The changes apply to all its dates."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Failed to delete original reminder after creating recurring rule"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Failed to create recurring rule"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Saved"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring reminder updated from today. Earlier dates are unchanged."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring rule updated"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Reminder updated"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring rule saved"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Reminder added"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Network error"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Reminder moved"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Move failed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Loading..."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Repeats every {count} day"
-msgid_plural "Repeats every {count} days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Repeats every {count} week"
-msgid_plural "Repeats every {count} weeks"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Repeats every {count} month"
-msgid_plural "Repeats every {count} months"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Repeats every {count} year"
-msgid_plural "Repeats every {count} years"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "{repeat} till {date}"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "No reminders"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "at {time}"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Edit recurring"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Delete recurring"
-msgstr ""
-
-#: static/js/pages/home/reminders.js templates/index.html
-msgid "Recurring"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "all-day"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Select reminder"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Mark as done"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Move to Trash"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Completed ({count})"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Show"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Done"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Mark as active"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "This recurring reminder has already ended. Deleting it also removes its past dates from the calendar."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Dates from today onwards are removed. Earlier dates stay on the calendar."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Delete this recurring reminder?"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring reminder ended. Earlier dates were kept."
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Recurring rule deleted"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Marked done"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Action failed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Marked active"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Snoozed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "Snooze failed"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "All: {count}"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-#, python-brace-format
-msgid "Move {count} selected reminder to the trash?"
-msgid_plural "Move {count} selected reminders to the trash?"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/pages/home/reminders.js
-msgid "Upcoming (next 7 days)"
-msgstr ""
-
-#: static/js/pages/home/reminders.js
-msgid "No upcoming reminders."
-msgstr ""
-
-#: static/js/pages/media.js
-msgid "Downloading…"
-msgstr ""
-
-#: static/js/pages/media.js templates/media.html
-msgid "Starting…"
-msgstr ""
-
-#: static/js/pages/media.js templates/media.html
-msgid "Will take a while…"
-msgstr ""
-
-#: static/js/pages/media.js
-#, python-brace-format
-msgid "Preview {name} in new tab"
-msgstr ""
-
-#: static/js/pages/media.js templates/media.html templates/pdfs.html
-#: templates/upload.html
-msgid "Preview"
-msgstr ""
-
-#: static/js/pages/media.js templates/backups.html templates/media.html
-#: templates/pdfs.html templates/qr.html templates/upload.html
-msgid "Download"
-msgstr ""
-
-#: static/js/pages/media.js templates/media.html
-msgid "Site not supported"
-msgstr ""
-
-#: static/js/pages/media.js templates/media.html
-msgid "For a direct file link, open it in your browser and save it from there."
-msgstr ""
-
-#: static/js/pages/media.js
-msgid "Error"
+msgid "Good evening, {name}"
 msgstr ""
 
 #: static/js/pages/recipes.js
@@ -2545,60 +2022,13 @@ msgid "Type here..."
 msgstr ""
 
 #: static/js/pages/shopping.js
-msgid "Edit Item"
-msgstr ""
-
-#: static/js/pages/shopping.js templates/api_activity.html
-#: templates/shopping.html
-msgid "Item"
-msgstr ""
-
-#: static/js/pages/shopping.js templates/recipes.html
-msgid "Tags"
-msgstr ""
-
-#: static/js/pages/shopping.js templates/chores.html templates/recipes.html
-#: templates/shopping.html
-msgid "Add tag and press Enter"
-msgstr ""
-
-#: static/js/pages/shopping.js
-msgid "Item updated."
-msgstr ""
-
-#: static/js/pages/shopping.js
-msgid "Could not save the item."
-msgstr ""
-
-#: static/js/pages/shopping.js
-msgid "Delete suggestion"
-msgstr ""
-
-#: static/js/pages/shopping.js
 #, python-brace-format
 msgid "Delete suggestion {item}"
 msgstr ""
 
-#: static/js/tags.js
-msgid "remove"
-msgstr ""
-
-#: static/js/tags.js templates/chores.html templates/shopping.html
-msgid "Add"
-msgstr ""
-
-#: static/js/base/app.js static/js/pages/expenses.js
-#: static/js/pages/home/reminders.js static/js/tags.js
-#: templates/api_access.html templates/backups.html templates/chores.html
-#: templates/expiry.html templates/media.html templates/notes.html
-#: templates/pdfs.html templates/qr.html templates/recipes.html
-#: templates/shopping.html templates/shorten.html templates/upload.html
-msgid "Delete"
-msgstr ""
-
-#: static/js/tags.js
+#: static/js/tag-input.js
 #, python-brace-format
-msgid "Delete tag \"{tag}\"? This removes it from suggestions (items keep their tags)."
+msgid "Remove tag {tag}"
 msgstr ""
 
 #: static/js/weather.js
@@ -2606,74 +2036,49 @@ msgid "Invalid weather data received"
 msgstr ""
 
 #: static/js/weather.js
+#, python-brace-format
+msgid "H {high}° · L {low}°"
+msgstr ""
+
+#: static/js/weather.js
+msgid "Wind"
+msgstr ""
+
+#: static/js/weather.js
+msgid "Gusts"
+msgstr ""
+
+#: static/js/weather.js
+msgid "Humidity"
+msgstr ""
+
+#: static/js/weather.js
+msgid "Rain now"
+msgstr ""
+
+#: static/js/weather.js
 msgid "No rain"
 msgstr ""
 
 #: static/js/weather.js
-msgid "Today's Forecast"
+msgid "Chance of rain"
 msgstr ""
 
 #: static/js/weather.js
-msgid "H:"
+msgid "UV index"
 msgstr ""
 
 #: static/js/weather.js
-msgid "L:"
+msgid "Sunrise"
 msgstr ""
 
 #: static/js/weather.js
-msgid "Sunrise:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Sunset:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "UV Index:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Rain:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Feels like:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Wind:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Gusts:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "Humidity:"
-msgstr ""
-
-#: static/js/weather.js
-msgid "just now"
+msgid "Sunset"
 msgstr ""
 
 #: static/js/weather.js
 #, python-brace-format
-msgid "{count} minute ago"
-msgid_plural "{count} minutes ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/weather.js
-#, python-brace-format
-msgid "{count} hour ago"
-msgid_plural "{count} hours ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: static/js/weather.js
-#, python-brace-format
-msgid "Last updated: {time} ({ago})"
+msgid "Feels like {temperature}"
 msgstr ""
 
 #: static/js/weather.js
@@ -2695,6 +2100,54 @@ msgstr ""
 
 #: static/js/weather.js
 msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Show as table"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Spending by category"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Paid and share by person"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Paid"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Share after splits"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "Spending by day"
+msgstr ""
+
+#: templates/_expense_charts.html
+#, python-format
+msgid "Highest day: %(amount)s"
+msgstr ""
+
+#: templates/_expense_charts.html
+msgid "today"
+msgstr ""
+
+#: templates/_expense_charts.html
+#, python-format
+msgid "Daily budget: %(amount)s"
+msgstr ""
+
+#: templates/_expense_charts.html templates/calendar.html
+#: templates/expenses.html templates/expenses_import.html templates/home.html
+msgid "Date"
+msgstr ""
+
+#: templates/_expense_charts.html templates/expenses.html
+#: templates/expenses_import.html templates/home.html
+msgid "Amount"
 msgstr ""
 
 #: templates/_expense_split.html templates/expenses_import.html
@@ -2726,22 +2179,66 @@ msgstr ""
 msgid "%(name)s split value"
 msgstr ""
 
-#: templates/_trash_link.html templates/base.html templates/index.html
+#: templates/_expense_split.html templates/calendar.html
+#: templates/expenses_import.html templates/home.html
+msgid "Category"
+msgstr ""
+
+#: templates/_ui.html templates/base.html templates/calendar.html
+#: templates/expenses.html templates/expenses_recurring.html
 #: templates/trash.html
 msgid "Trash"
+msgstr ""
+
+#: templates/_ui.html templates/recipes.html
+msgid "Edit"
+msgstr ""
+
+#: templates/_ui.html
+#, python-format
+msgid "Download %(name)s"
+msgstr ""
+
+#: templates/_ui.html templates/backups.html templates/media.html
+#: templates/qr.html
+msgid "Download"
+msgstr ""
+
+#: templates/_ui.html
+msgid "Add tag and press Enter"
+msgstr ""
+
+#: templates/_ui.html templates/recipe_form.html
+msgid "Tags"
+msgstr ""
+
+#: templates/_ui.html
+msgid "Filter by tag"
+msgstr ""
+
+#: templates/_ui.html
+msgid "Clear"
+msgstr ""
+
+#: templates/api_access.html templates/api_access_locked.html
+#: templates/api_activity.html templates/base.html
+msgid "API access"
 msgstr ""
 
 #: templates/api_access.html
 msgid "No access"
 msgstr ""
 
-#: templates/api_access.html templates/api_access_locked.html
-#: templates/api_activity.html templates/base.html templates/index.html
-msgid "API access"
+#: templates/api_access.html
+msgid "Create a token"
 msgstr ""
 
 #: templates/api_access.html
 msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use HomeHub. The API is off until you create a token."
+msgstr ""
+
+#: templates/api_access.html templates/api_access_locked.html
+msgid "API guide"
 msgstr ""
 
 #: templates/api_access.html
@@ -2753,11 +2250,7 @@ msgstr ""
 msgid "Copy this token now. HomeHub keeps only a fingerprint of it and cannot show it again."
 msgstr ""
 
-#: templates/api_access.html
-msgid "Token"
-msgstr ""
-
-#: templates/api_access.html
+#: templates/api_access.html templates/shorten.html
 msgid "Copy"
 msgstr ""
 
@@ -2771,10 +2264,6 @@ msgstr ""
 
 #: templates/api_access.html
 msgid "Keep it secret: anyone with this token can use what it gives access to. If it leaks, regenerate or revoke it below."
-msgstr ""
-
-#: templates/api_access.html
-msgid "Create a token"
 msgstr ""
 
 #: templates/api_access.html
@@ -2852,20 +2341,21 @@ msgid "Create token"
 msgstr ""
 
 #: templates/api_access.html
-msgid "Tokens"
-msgstr ""
-
-#: templates/api_access.html templates/api_access_locked.html
-msgid "API guide"
-msgstr ""
-
-#: templates/api_access.html templates/api_access_locked.html
-#, python-format
-msgid "Endpoints, examples for Home Assistant and scripts, and tips for AI agents are in the %(link)s."
+msgid "Revoked"
 msgstr ""
 
 #: templates/api_access.html
-msgid "Revoked"
+#, python-format
+msgid "Last used %(time)s"
+msgstr ""
+
+#: templates/api_access.html
+msgid "Not used yet"
+msgstr ""
+
+#: templates/api_access.html
+#, python-format
+msgid "Created %(time)s"
 msgstr ""
 
 #: templates/api_access.html
@@ -2897,17 +2387,28 @@ msgid "Currently reaches nothing: its tools are switched off in config.yml."
 msgstr ""
 
 #: templates/api_access.html
-#, python-format
-msgid "Created %(time)s"
+msgid "Deleting it also deletes its activity history. To keep a copy, download it as CSV first."
+msgstr ""
+
+#: templates/api_access.html
+msgid "Recent activity"
 msgstr ""
 
 #: templates/api_access.html
 #, python-format
-msgid "Last used %(time)s"
+msgid "View all (%(num)s)"
+msgstr ""
+
+#: templates/api_access.html templates/api_activity.html
+msgid "Download CSV"
+msgstr ""
+
+#: templates/api_access.html templates/api_activity.html
+msgid "No changes made with this token yet."
 msgstr ""
 
 #: templates/api_access.html
-msgid "Not used yet"
+msgid "Rename"
 msgstr ""
 
 #: templates/api_access.html
@@ -2930,10 +2431,6 @@ msgid "Delete %(name)s? Its activity history is deleted too."
 msgstr ""
 
 #: templates/api_access.html
-msgid "Deleting it also deletes its activity history. To keep a copy, download it as CSV first."
-msgstr ""
-
-#: templates/api_access.html
 #, python-format
 msgid "Revoke %(name)s? Anything that uses this token stops working at once."
 msgstr ""
@@ -2943,24 +2440,11 @@ msgid "Revoke"
 msgstr ""
 
 #: templates/api_access.html
-msgid "Recent activity"
+msgid "New name"
 msgstr ""
 
 #: templates/api_access.html
-#, python-format
-msgid "View all (%(num)s)"
-msgstr ""
-
-#: templates/api_access.html templates/api_activity.html
-msgid "Download CSV"
-msgstr ""
-
-#: templates/api_access.html templates/api_activity.html
-msgid "No changes made with this token yet."
-msgstr ""
-
-#: templates/api_access.html
-msgid "No tokens yet. The API is off."
+msgid "The token itself and its access stay the same."
 msgstr ""
 
 #: templates/api_access.html
@@ -2980,11 +2464,16 @@ msgid "Tokens can read and change your household's data, so this page needs an a
 msgstr ""
 
 #: templates/api_access_locked.html
-msgid "Then switch to the admin user, unlock it, and open Admin tools > API access again."
+msgid "Then switch to the admin user, unlock it, and open API access in the menu again."
 msgstr ""
 
 #: templates/api_access_locked.html
 msgid "Until then, you can manage tokens on the server instead, for example:"
+msgstr ""
+
+#: templates/api_access_locked.html
+#, python-format
+msgid "Endpoints, examples for Home Assistant and scripts, and tips for AI agents are in the %(link)s."
 msgstr ""
 
 #: templates/api_activity.html
@@ -3016,12 +2505,16 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: templates/backup_restore.html
-msgid "Back to backups"
+#: templates/api_activity.html templates/home.html templates/shopping.html
+msgid "Item"
 msgstr ""
 
 #: templates/backup_restore.html
 msgid "Restore a backup"
+msgstr ""
+
+#: templates/backup_restore.html templates/backups.html templates/base.html
+msgid "Backups"
 msgstr ""
 
 #: templates/backup_restore.html
@@ -3068,12 +2561,13 @@ msgstr ""
 msgid "Admin password"
 msgstr ""
 
-#: templates/backup_restore.html
-msgid "Remove this file"
+#: templates/backup_restore.html templates/backups.html templates/expenses.html
+#: templates/trash.html
+msgid "Restore"
 msgstr ""
 
-#: templates/backups.html templates/base.html
-msgid "Backups"
+#: templates/backup_restore.html
+msgid "Remove this file"
 msgstr ""
 
 #: templates/backups.html
@@ -3118,31 +2612,16 @@ msgid "Creating backup…"
 msgstr ""
 
 #: templates/backups.html
+msgid "Progress"
+msgstr ""
+
+#: templates/backups.html
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr ""
+
+#: templates/backups.html
 msgid "You can leave this page; the work carries on in the background."
-msgstr ""
-
-#: templates/backups.html
-msgid "Create a backup"
-msgstr ""
-
-#: templates/backups.html
-msgid "What to include"
-msgstr ""
-
-#: templates/backups.html
-msgid "Backups that include config.yml may contain the site password in plain text. Keep them somewhere safe."
-msgstr ""
-
-#: templates/backups.html
-msgid "Total before compression:"
-msgstr ""
-
-#: templates/backups.html
-msgid "This backup is large. It can take a long time to create and download, and needs that much free disk space on the server. For very large backups, the flask backup command on the server is quicker."
-msgstr ""
-
-#: templates/backups.html
-msgid "Create backup"
 msgstr ""
 
 #: templates/backups.html
@@ -3174,8 +2653,43 @@ msgstr ""
 msgid "Delete backup %(name)s?"
 msgstr ""
 
+#: templates/backups.html templates/calendar.html templates/chores.html
+#: templates/expenses.html templates/expiry.html templates/media.html
+#: templates/pdfs.html templates/shopping.html templates/upload.html
+#, python-format
+msgid "Delete %(item)s"
+msgstr ""
+
 #: templates/backups.html
 msgid "No backups yet."
+msgstr ""
+
+#: templates/backups.html
+msgid "Create a backup"
+msgstr ""
+
+#: templates/backups.html
+msgid "What to include"
+msgstr ""
+
+#: templates/backups.html
+msgid "Backups that include config.yml may contain the site password in plain text. Keep them somewhere safe."
+msgstr ""
+
+#: templates/backups.html
+msgid "Total before compression:"
+msgstr ""
+
+#: templates/backups.html
+msgid "This backup is large. It can take a long time to create and download, and needs that much free disk space on the server. For very large backups, the flask backup command on the server is quicker."
+msgstr ""
+
+#: templates/backups.html
+msgid "Create backup"
+msgstr ""
+
+#: templates/backups.html templates/upload.html
+msgid "Uploading…"
 msgstr ""
 
 #: templates/backups.html
@@ -3190,12 +2704,20 @@ msgstr ""
 msgid "Backup zip"
 msgstr ""
 
+#: templates/backups.html
+msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+msgstr ""
+
 #: templates/backups.html templates/base.html templates/login.html
 msgid "Continue"
 msgstr ""
 
-#: templates/backups.html
-msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+#: templates/base.html
+msgid "This browser is too old to show HomeHub properly. Please update your browser."
+msgstr ""
+
+#: templates/base.html
+msgid "Menu"
 msgstr ""
 
 #: templates/base.html
@@ -3203,35 +2725,7 @@ msgid "Close menu"
 msgstr ""
 
 #: templates/base.html
-msgid "Welcome"
-msgstr ""
-
-#: templates/base.html templates/upload.html
-msgid "Shared Cloud"
-msgstr ""
-
-#: templates/base.html templates/shorten.html
-msgid "URL Shortener"
-msgstr ""
-
-#: templates/base.html templates/media.html
-msgid "Media Downloader"
-msgstr ""
-
-#: templates/base.html templates/pdfs.html
-msgid "PDF Compressor"
-msgstr ""
-
-#: templates/base.html
-msgid "QR Generator"
-msgstr ""
-
-#: templates/base.html
 msgid "Admin"
-msgstr ""
-
-#: templates/base.html
-msgid "Menu"
 msgstr ""
 
 #: templates/base.html
@@ -3244,10 +2738,6 @@ msgstr ""
 
 #: templates/base.html
 msgid "Log out"
-msgstr ""
-
-#: templates/base.html
-msgid "Logout"
 msgstr ""
 
 #: templates/base.html
@@ -3284,8 +2774,291 @@ msgstr ""
 msgid "User"
 msgstr ""
 
+#: templates/calendar.html
+msgid "Add reminder"
+msgstr ""
+
+#: templates/calendar.html
+msgid "All day"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html templates/home.html
+#, python-format
+msgid "Mark completed: %(item)s"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html
+#, python-format
+msgid "Select %(item)s"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+#, python-format
+msgid "Undo completed: %(item)s"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html
+msgid "Repeats"
+msgstr ""
+
+#: templates/calendar.html templates/expenses_recurring.html
+#: templates/home.html
+#, python-format
+msgid "until %(date)s"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html templates/expiry.html
+#: templates/shopping.html
+#, python-format
+msgid "Edit %(item)s"
+msgstr ""
+
+#: templates/calendar.html
+msgid "This recurring reminder has already ended. Deleting it also removes its past dates from the calendar."
+msgstr ""
+
+#: templates/calendar.html
+msgid "Dates from today onwards are removed. Earlier dates stay on the calendar."
+msgstr ""
+
+#: templates/calendar.html
+msgid "All its dates are removed."
+msgstr ""
+
+#: templates/calendar.html
+msgid "Delete this recurring reminder?"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Delete this reminder?"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Save changes to this recurring reminder?"
+msgstr ""
+
+#: templates/calendar.html
+msgid "The changes apply from today. Earlier dates stay as they are."
+msgstr ""
+
+#: templates/calendar.html
+msgid "The changes apply to all its dates."
+msgstr ""
+
+#: templates/calendar.html
+msgid "The recurring reminder is removed with all its dates, past ones included. Only the single reminder stays."
+msgstr ""
+
+#: templates/calendar.html
+msgid "Edit reminder"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Add a reminder"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html
+#: templates/expenses_import.html templates/expenses_recurring.html
+msgid "Title"
+msgstr ""
+
+#: templates/calendar.html templates/home.html
+msgid "Time (optional)"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "Repeat this every"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "Unit"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "day"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "week"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "month"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html
+msgid "year"
+msgstr ""
+
+#: templates/calendar.html templates/expenses_recurring.html
+msgid "Last date (optional)"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Add an end"
+msgstr ""
+
+#: templates/calendar.html
+msgid "End date"
+msgstr ""
+
+#: templates/calendar.html
+msgid "End time"
+msgstr ""
+
+#: templates/calendar.html
+msgid "(No category)"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Description"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html templates/expiry.html templates/home.html
+#: templates/notes.html templates/recipe_form.html templates/shopping.html
+msgid "Save"
+msgstr ""
+
+#: templates/calendar.html templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html templates/expiry.html templates/home.html
+#: templates/notes.html templates/shopping.html
+msgid "Add"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html templates/home.html
+msgid "Previous month"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html templates/home.html
+msgid "Next month"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html
+#, python-format
+msgid "%(num)s entry"
+msgid_plural "%(num)s entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/calendar.html
+#, python-format
+msgid "+%(count)s more"
+msgstr ""
+
+#: templates/calendar.html
+#, python-format
+msgid "Results for “%(text)s”"
+msgstr ""
+
+#: templates/calendar.html templates/expenses_recurring.html
+msgid "Show"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Day"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Week"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Month"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Search reminders"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html
+msgid "Select several"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Filter by category"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Move the selected reminders to the trash?"
+msgstr ""
+
+#: templates/calendar.html templates/expenses.html
+msgid "Delete selected"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Repeating"
+msgstr ""
+
+#: templates/calendar.html
+msgid "Coming up"
+msgstr ""
+
+#: templates/calendar.html
+msgid "No reminders"
+msgstr ""
+
+#: templates/calendar.html
+#, python-format
+msgid "Completed (%(count)s)"
+msgstr ""
+
 #: templates/chores.html
-msgid "To-Do / Chores"
+msgid "Chores and to-dos"
+msgstr ""
+
+#: templates/chores.html templates/home.html
+msgid "Due date (optional)"
+msgstr ""
+
+#: templates/chores.html
+msgid "Starting from"
+msgstr ""
+
+#: templates/chores.html
+msgid "Till"
+msgstr ""
+
+#: templates/chores.html
+msgid "Recurring chore"
+msgstr ""
+
+#: templates/chores.html
+msgid "Completed. That was its last date."
+msgstr ""
+
+#: templates/chores.html
+#, python-format
+msgid "Done. Next due: %(date)s"
+msgstr ""
+
+#: templates/chores.html
+#, python-format
+msgid "Overdue: %(date)s"
+msgstr ""
+
+#: templates/chores.html
+#, python-format
+msgid "Due: %(date)s"
+msgstr ""
+
+#: templates/chores.html
+msgid "Save changes to this recurring chore?"
+msgstr ""
+
+#: templates/chores.html
+msgid "Its schedule and next due date are updated to match."
+msgstr ""
+
+#: templates/chores.html
+msgid "Delete this recurring chore and its schedule?"
+msgstr ""
+
+#: templates/chores.html
+msgid "Delete this chore?"
 msgstr ""
 
 #: templates/chores.html
@@ -3299,11 +3072,7 @@ msgid "%(count)s open"
 msgstr ""
 
 #: templates/chores.html
-msgid "Show on welcome page"
-msgstr ""
-
-#: templates/chores.html
-msgid "Chore"
+msgid "Show on Home"
 msgstr ""
 
 #: templates/chores.html
@@ -3311,131 +3080,85 @@ msgid "Add a chore"
 msgstr ""
 
 #: templates/chores.html
-msgid "Tags (assignees, context)"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "Update"
+msgid "Tags: people, places"
 msgstr ""
 
 #: templates/chores.html
-msgid "Recurring chore"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "Repeat this every"
-msgstr ""
-
-#: templates/chores.html
-msgid "Unit"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "day"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "week"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "month"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-msgid "year"
-msgstr ""
-
-#: templates/chores.html
-msgid "Starting from"
-msgstr ""
-
-#: templates/chores.html
-msgid "Till"
-msgstr ""
-
-#: templates/chores.html templates/recipes.html templates/shopping.html
-msgid "Filter by tag:"
-msgstr ""
-
-#: templates/chores.html templates/index.html templates/recipes.html
-#: templates/shopping.html
-msgid "Clear"
+msgid "Due date or repeat"
 msgstr ""
 
 #: templates/chores.html
 msgid "No chores yet."
 msgstr ""
 
-#: templates/chores.html
-msgid "Completed · Undo"
+#: templates/chores.html templates/recipes.html templates/shopping.html
+msgid "Nothing with this tag."
 msgstr ""
 
 #: templates/chores.html
-msgid "Mark Completed"
+msgid "Everything is done."
 msgstr ""
 
 #: templates/chores.html
-#, python-format
-msgid "Undo completed: %(item)s"
-msgstr ""
-
-#: templates/chores.html
-#, python-format
-msgid "Mark completed: %(item)s"
-msgstr ""
-
-#: templates/chores.html templates/expiry.html templates/media.html
-#: templates/notes.html templates/pdfs.html templates/qr.html
-#: templates/shopping.html templates/shorten.html templates/upload.html
-#, python-format
-msgid "By %(name)s at %(time)s"
-msgstr ""
-
-#: templates/chores.html
-msgid "Completed. That was its last date."
-msgstr ""
-
-#: templates/chores.html
-#, python-format
-msgid "Done. Next due on %(date)s"
-msgstr ""
-
-#: templates/chores.html
-#, python-format
-msgid "Next due on %(date)s"
-msgstr ""
-
-#: templates/chores.html templates/index.html
-#, python-format
-msgid "Due %(date)s"
+msgid "Done"
 msgstr ""
 
 #: templates/chores.html templates/shopping.html
-#, python-format
-msgid "Edit %(item)s"
-msgstr ""
-
-#: templates/chores.html
-msgid "Delete this recurring chore and its schedule?"
-msgstr ""
-
-#: templates/chores.html
-msgid "Delete this chore?"
-msgstr ""
-
-#: templates/chores.html templates/expiry.html templates/media.html
-#: templates/pdfs.html templates/shopping.html templates/upload.html
-#, python-format
-msgid "Delete %(item)s"
+msgid "Show more"
 msgstr ""
 
 #: templates/expenses.html
-msgid "Spending by day, with shared balances."
+msgid "Add expense"
 msgstr ""
 
 #: templates/expenses.html
-msgid "Recurring rules & config"
+msgid "Edit expense"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Add an expense"
+msgstr ""
+
+#: templates/expenses.html templates/expenses_import.html
+msgid "Paid by"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Quantity and unit price"
+msgstr ""
+
+#: templates/expenses.html templates/expenses_import.html
+msgid "Quantity"
+msgstr ""
+
+#: templates/expenses.html templates/expenses_import.html
+#: templates/expenses_recurring.html
+msgid "Unit Price"
+msgstr ""
+
+#: templates/expenses.html
+msgid "skipped"
+msgstr ""
+
+#: templates/expenses.html
+msgid "settlement"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "Added by %(name)s"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Split:"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Skip day"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Delete this expense?"
 msgstr ""
 
 #: templates/expenses.html
@@ -3451,59 +3174,15 @@ msgid "Your share after splits"
 msgstr ""
 
 #: templates/expenses.html
+msgid "Recurring and settings"
+msgstr ""
+
+#: templates/expenses.html
 msgid "Charts"
 msgstr ""
 
 #: templates/expenses.html
-msgid "People"
-msgstr ""
-
-#: templates/expenses.html templates/expenses_recurring.html
-msgid "Daily"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Budgets"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Change budgets"
-msgstr ""
-
-#: templates/expenses.html templates/index.html
-msgid "Previous month"
-msgstr ""
-
-#: templates/expenses.html templates/index.html
-msgid "Next month"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Sun"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Mon"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Tue"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Wed"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Thu"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Fri"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Sat"
+msgid "No spending this month."
 msgstr ""
 
 #: templates/expenses.html
@@ -3515,7 +3194,25 @@ msgid "Select all"
 msgstr ""
 
 #: templates/expenses.html
-msgid "Delete Selected"
+msgid "Move the selected expenses to the trash?"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "skipped %(num)s day"
+msgid_plural "skipped %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(qty)s × %(num)s day @ %(price)s"
+msgid_plural "%(qty)s × %(num)s days @ %(price)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+msgid "No entries this month."
 msgstr ""
 
 #: templates/expenses.html
@@ -3528,10 +3225,6 @@ msgstr ""
 
 #: templates/expenses.html
 msgid "Import CSV"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Month Total:"
 msgstr ""
 
 #: templates/expenses.html
@@ -3553,6 +3246,49 @@ msgid "Export"
 msgstr ""
 
 #: templates/expenses.html
+msgid "Pick a day"
+msgstr ""
+
+#: templates/expenses.html
+msgid "(removed)"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Add back"
+msgstr ""
+
+#: templates/expenses.html
+msgid "No expenses yet."
+msgstr ""
+
+#: templates/expenses.html
+msgid "Pick a day on the calendar to view or add expenses."
+msgstr ""
+
+#: templates/expenses.html
+msgid "Budgets"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Change"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(spent)s of %(budget)s"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(amount)s over budget"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(amount)s left"
+msgstr ""
+
+#: templates/expenses.html
 msgid "Balances"
 msgstr ""
 
@@ -3561,49 +3297,42 @@ msgid "Shared expenses, all months"
 msgstr ""
 
 #: templates/expenses.html
+#, python-format
+msgid "%(from_name)s owes %(to_name)s"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Settle up"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Amount paid back"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Record payment"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Everyone is settled up."
+msgstr ""
+
+#: templates/expenses.html
 msgid "Net balance"
 msgstr ""
 
 #: templates/expenses.html
-msgid "To settle up"
+#, python-format
+msgid "gets back %(amount)s"
 msgstr ""
 
 #: templates/expenses.html
-msgid "This month: paid vs share"
+#, python-format
+msgid "owes %(amount)s"
 msgstr ""
 
-#: templates/expenses.html templates/expenses_import.html
-#: templates/expenses_recurring.html templates/index.html
-msgid "Title"
-msgstr ""
-
-#: templates/expenses.html
-msgid "e.g., Groceries"
-msgstr ""
-
-#: templates/expenses.html templates/expenses_import.html
-msgid "Quantity"
-msgstr ""
-
-#: templates/expenses.html
-msgid "optional"
-msgstr ""
-
-#: templates/expenses.html templates/expenses_import.html
-#: templates/expenses_recurring.html
-msgid "Unit Price"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Total Amount"
-msgstr ""
-
-#: templates/expenses.html templates/expenses_import.html
-msgid "Paid by"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Save Expense"
+#: templates/expenses_import.html
+msgid "Import expenses"
 msgstr ""
 
 #: templates/expenses_import.html
@@ -3624,14 +3353,6 @@ msgstr ""
 
 #: templates/expenses_import.html
 msgid "Month/day/year (10/21/2026)"
-msgstr ""
-
-#: templates/expenses_import.html
-msgid "Back to expenses"
-msgstr ""
-
-#: templates/expenses_import.html
-msgid "Import expenses"
 msgstr ""
 
 #: templates/expenses_import.html
@@ -3743,47 +3464,43 @@ msgid "Repeated in the file"
 msgstr ""
 
 #: templates/expenses_import.html
-msgid "Start over"
-msgstr ""
-
-#: templates/expenses_import.html
 msgid "Import ticked rows"
 msgstr ""
 
-#: templates/expenses_recurring.html
-msgid "Back to Calendar"
+#: templates/expenses_import.html
+msgid "Start over"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Recurring Expense Rules"
+msgid "Recurring expenses"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Recurring Rules"
+msgid "Expense settings"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "General Settings"
+msgid "Add recurring expense"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "daily"
+msgid "Daily"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "weekly"
+msgid "Weekly"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "monthly"
+msgid "Monthly"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "day_of_month"
+msgid "On the same day of the month"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "calendar"
+msgid "On the first of the month"
 msgstr ""
 
 #: templates/expenses_recurring.html
@@ -3799,12 +3516,37 @@ msgid "by amount"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Active Rules"
+msgid "Quantity each time"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Each month"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Start Date"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Recurring"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Settings and budgets"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Add a recurring expense"
 msgstr ""
 
 #: templates/expenses_recurring.html
 #, python-format
-msgid "by %(name)s"
+msgid "ended %(date)s"
+msgstr ""
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "from %(date)s"
 msgstr ""
 
 #: templates/expenses_recurring.html
@@ -3813,123 +3555,40 @@ msgid "split with %(names)s"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Editing a recurring rule can affect generated entries. Choose a strategy to avoid accidental history loss."
+msgid "What should change?"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Default Qty"
+msgid "Entries from a date on; earlier ones stay as they are"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Frequency"
+msgid "End this one and start a new one from a date"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Weekly"
+msgid "Every entry, past ones included"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Monthly"
+msgid "From"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Monthly Mode"
+msgid "Delete this recurring expense"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Same day-of-month"
+msgid "Also delete the entries it made"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Calendar month"
-msgstr ""
-
-#: templates/expenses_recurring.html templates/index.html
-msgid "Start Date"
-msgstr ""
-
-#: templates/expenses_recurring.html templates/index.html
-msgid "End Date"
+msgid "Nothing repeats yet. Add rent, milk or a subscription, and its entries are made for you."
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Edit Strategy"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Keep history, apply changes from effective date"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Create new rule from effective date (split)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Rewrite entire rule history (destructive)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Effective From"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Used by apply/split strategies."
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Delete generated entries (unchecked = keep history)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "This permanently removes linked generated entries."
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "No recurring rules yet. Add one below."
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Add New Rule"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Title (e.g., Milk)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Category (opt)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Unit price"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Default qty"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Monthly mode: Same day-of-month"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Monthly mode: Calendar boundary"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Start"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "End (optional)"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Add Recurring Rule"
-msgstr ""
-
-#: templates/expenses_recurring.html
-msgid "Expense Settings"
+#, python-format
+msgid "Only %(name)s can change these."
 msgstr ""
 
 #: templates/expenses_recurring.html
@@ -3953,10 +3612,6 @@ msgid "Groceries, Utilities, Housing"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Save Settings"
-msgstr ""
-
-#: templates/expenses_recurring.html
 msgid "Monthly budgets"
 msgstr ""
 
@@ -3969,7 +3624,7 @@ msgid "No budget"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Add categories above to set a budget for each one."
+msgid "Add categories to set a budget for each one."
 msgstr ""
 
 #: templates/expenses_recurring.html
@@ -3985,15 +3640,19 @@ msgid "Item name"
 msgstr ""
 
 #: templates/expiry.html
-msgid "Expiry date"
-msgstr ""
-
-#: templates/expiry.html
-msgid "Add item"
+msgid "Expires"
 msgstr ""
 
 #: templates/expiry.html
 msgid "Nothing tracked yet."
+msgstr ""
+
+#: templates/expiry.html templates/home.html
+msgid "Expiry date"
+msgstr ""
+
+#: templates/expiry.html
+msgid "Expired"
 msgstr ""
 
 #: templates/expiry.html templates/trash.html
@@ -4003,212 +3662,119 @@ msgid_plural "%(num)s days left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/expiry.html
-msgid "Expired"
-msgstr ""
-
 #: templates/expiry.html templates/shopping.html
 msgid "Delete this item?"
 msgstr ""
 
-#: templates/index.html
+#: templates/home.html
+msgid "Recurring expense"
+msgstr ""
+
+#: templates/home.html
 #, python-format
-msgid "Welcome to %(name)s"
+msgid "%(item)s expires"
 msgstr ""
 
-#: templates/index.html
-msgid "Pick a tool from the left to get started."
+#: templates/home.html
+#, python-format
+msgid "%(item)s has expired"
 msgstr ""
 
-#: templates/index.html
-msgid "Loading weather data..."
+#: templates/home.html
+msgid "Notice for everyone"
 msgstr ""
 
-#: templates/index.html
+#: templates/home.html
+msgid "Shown at the top of Home. Save it empty to remove it."
+msgstr ""
+
+#: templates/home.html
+msgid "What to add"
+msgstr ""
+
+#: templates/home.html
+msgid "Notice"
+msgstr ""
+
+#: templates/home.html
+msgid "Reminder title"
+msgstr ""
+
+#: templates/home.html
+msgid "What was it for?"
+msgstr ""
+
+#: templates/home.html
+msgid "Family Notice Board"
+msgstr ""
+
+#: templates/home.html
+msgid "Edit notice"
+msgstr ""
+
+#: templates/home.html
 #, python-format
 msgid "A budget is over this month"
 msgid_plural "%(num)s budgets are over this month"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/index.html
+#: templates/home.html
 #, python-format
 msgid "%(name)s: %(spent)s of %(budget)s"
 msgstr ""
 
-#: templates/index.html
-msgid "Family Notice Board"
+#: templates/home.html
+msgid "Up next"
 msgstr ""
 
-#: templates/index.html
+#: templates/home.html templates/trash.html
+msgid "All"
+msgstr ""
+
+#: templates/home.html
+msgid "Mine"
+msgstr ""
+
+#: templates/home.html
+msgid "Overdue"
+msgstr ""
+
+#: templates/home.html
+msgid "Later this week"
+msgstr ""
+
+#: templates/home.html
+msgid "Any time"
+msgstr ""
+
+#: templates/home.html
+msgid "Nothing for the next 7 days."
+msgstr ""
+
+#: templates/home.html
 #, python-format
-msgid "Last updated by %(name)s at %(time)s"
+msgid "Show all %(count)s"
 msgstr ""
 
-#: templates/index.html
-msgid "No notices yet. Admin can post one below."
+#: templates/home.html
+msgid "Show less"
 msgstr ""
 
-#: templates/index.html
-msgid "Notice text"
-msgstr ""
-
-#: templates/index.html
-msgid "Leave blank and submit to clear the notice"
-msgstr ""
-
-#: templates/index.html
-msgid "Update Notice (Admin)"
-msgstr ""
-
-#: templates/index.html
+#: templates/home.html
 msgid "Who is Home?"
 msgstr ""
 
-#: templates/index.html
+#: templates/home.html
 msgid "My status"
 msgstr ""
 
-#: templates/index.html
+#: templates/home.html
 msgid "Clear my status"
 msgstr ""
 
-#: templates/index.html
-msgid "Personal Status"
-msgstr ""
-
-#: templates/index.html
-msgid "Remove my status"
-msgstr ""
-
-#: templates/index.html
-msgid "Open full list"
-msgstr ""
-
-#: templates/index.html
-msgid "No open chores right now."
-msgstr ""
-
-#: templates/index.html
-msgid "Admin tools"
-msgstr ""
-
-#: templates/index.html
-msgid "Back up HomeHub's data, and manage tokens for the API."
-msgstr ""
-
-#: templates/index.html
-msgid "Manage backups"
-msgstr ""
-
-#: templates/index.html
-msgid "Set an admin password to use backups. On the server, run:"
-msgstr ""
-
-#: templates/index.html
-#, python-format
-msgid "Until then, you can make and restore backups on the server with flask backup and flask restore. See the %(link)s for details."
-msgstr ""
-
-#: templates/index.html
-msgid "API tokens are managed on the server with flask api-token until an admin password is set."
-msgstr ""
-
-#: templates/index.html
-msgid "Calendar & Reminders"
-msgstr ""
-
-#: templates/index.html
-msgid "Back to Today"
-msgstr ""
-
-#: templates/index.html
-msgid "Add Reminder"
-msgstr ""
-
-#: templates/index.html
-msgid "Open calendar"
-msgstr ""
-
-#: templates/index.html
-msgid "Search reminders"
-msgstr ""
-
-#: templates/index.html
-msgid "Search reminders by title or description"
-msgstr ""
-
-#: templates/index.html
-msgid "Deleted reminders, restorable for 7 days"
-msgstr ""
-
-#: templates/index.html
-msgid "Drag reminder cards onto a date to reschedule."
-msgstr ""
-
-#: templates/index.html
-msgid "Reminder title"
-msgstr ""
-
-#: templates/index.html
-msgid "Start Time"
-msgstr ""
-
-#: templates/index.html
-msgid "(Optional)"
-msgstr ""
-
-#: templates/index.html
-msgid "Start time (optional)"
-msgstr ""
-
-#: templates/index.html
-msgid "End date (optional)"
-msgstr ""
-
-#: templates/index.html
-msgid "End Time"
-msgstr ""
-
-#: templates/index.html
-msgid "End time (optional)"
-msgstr ""
-
-#: templates/index.html
-msgid "If Start Time and End Date/Time are blank, this is treated as an all-day reminder. If End Date/Time is set, this reminder spans that duration."
-msgstr ""
-
-#: templates/index.html
-msgid "Recurrence interval"
-msgstr ""
-
-#: templates/index.html
-msgid "Recurrence unit"
-msgstr ""
-
-#: templates/index.html
-msgid "till"
-msgstr ""
-
-#: templates/index.html
-msgid "Description"
-msgstr ""
-
-#: templates/index.html
-#, python-format
-msgid "%(count)s selected"
-msgstr ""
-
-#: templates/index.html
-msgid "Delete selected"
-msgstr ""
-
-#: templates/index.html
-msgid "Reminders list"
-msgstr ""
-
-#: templates/index.html
-msgid "JavaScript disabled: reminders editing requires JS. Existing reminder counts are shown on the calendar only."
+#: templates/home.html
+msgid "What are you up to?"
 msgstr ""
 
 #: templates/login.html
@@ -4226,6 +3792,10 @@ msgstr ""
 #: templates/login.html
 #, python-format
 msgid "Too many attempts. Try again in %(seconds)s s."
+msgstr ""
+
+#: templates/media.html
+msgid "Media Downloader"
 msgstr ""
 
 #: templates/media.html
@@ -4272,13 +3842,25 @@ msgstr ""
 msgid "No downloads yet."
 msgstr ""
 
-#: templates/media.html templates/pdfs.html templates/upload.html
+#: templates/media.html
 #, python-format
-msgid "Preview %(name)s in new tab"
+msgid "Downloading, %(progress)s"
 msgstr ""
 
 #: templates/media.html
-msgid "Not available"
+msgid "Starting, this can take a while…"
+msgstr ""
+
+#: templates/media.html
+msgid "Site not supported"
+msgstr ""
+
+#: templates/media.html
+msgid "For a direct file link, open it in your browser and save it from there."
+msgstr ""
+
+#: templates/media.html
+msgid "Download failed"
 msgstr ""
 
 #: templates/media.html
@@ -4287,10 +3869,6 @@ msgstr ""
 
 #: templates/notes.html
 msgid "Quick notes the whole family can see."
-msgstr ""
-
-#: templates/notes.html
-msgid "Note"
 msgstr ""
 
 #: templates/notes.html
@@ -4314,7 +3892,15 @@ msgid "Delete note"
 msgstr ""
 
 #: templates/pdfs.html
+msgid "PDF Compressor"
+msgstr ""
+
+#: templates/pdfs.html
 msgid "Shrink a PDF so it is easier to share."
+msgstr ""
+
+#: templates/pdfs.html
+msgid "Compressing…"
 msgstr ""
 
 #: templates/pdfs.html
@@ -4329,17 +3915,8 @@ msgstr ""
 msgid "No PDFs yet."
 msgstr ""
 
-#: templates/pdfs.html templates/upload.html
-#, python-format
-msgid "Download %(name)s"
-msgstr ""
-
 #: templates/pdfs.html
 msgid "Delete this PDF?"
-msgstr ""
-
-#: templates/qr.html
-msgid "QR Code Generator"
 msgstr ""
 
 #: templates/qr.html
@@ -4397,19 +3974,11 @@ msgid "QR Code"
 msgstr ""
 
 #: templates/qr.html
-msgid "History"
+msgid "Close"
 msgstr ""
 
 #: templates/qr.html
 msgid "No QR codes yet."
-msgstr ""
-
-#: templates/qr.html
-msgid "Generated"
-msgstr ""
-
-#: templates/qr.html
-msgid "View"
 msgstr ""
 
 #: templates/qr.html
@@ -4420,49 +3989,65 @@ msgstr ""
 msgid "Delete QR code"
 msgstr ""
 
-#: templates/recipes.html
-msgid "The family's recipes, with ingredients and steps."
+#: templates/recipe_form.html
+msgid "Edit recipe"
 msgstr ""
 
-#: templates/recipes.html
-msgid "Recipe Title"
+#: templates/recipe_form.html templates/recipes.html
+msgid "Add recipe"
 msgstr ""
 
-#: templates/recipes.html
+#: templates/recipe_form.html
+msgid "Recipe title"
+msgstr ""
+
+#: templates/recipe_form.html
 msgid "Chocolate Chip Cookies"
 msgstr ""
 
-#: templates/recipes.html
+#: templates/recipe_form.html
 msgid "Link (optional)"
 msgstr ""
 
-#: templates/recipes.html
+#: templates/recipe_form.html templates/recipes.html
 msgid "Ingredients"
 msgstr ""
 
-#: templates/recipes.html
+#: templates/recipe_form.html templates/recipes.html
 msgid "Instructions"
 msgstr ""
 
 #: templates/recipes.html
-msgid "Update Recipe"
-msgstr ""
-
-#: templates/recipes.html
-msgid "Add Recipe"
+msgid "Recipe book"
 msgstr ""
 
 #: templates/recipes.html
 #, python-format
-msgid "By %(name)s • %(date)s"
+msgid "%(num)s recipe"
+msgid_plural "%(num)s recipes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/recipes.html
+msgid "No recipes yet."
 msgstr ""
 
 #: templates/recipes.html
-msgid "View Original Recipe"
+msgid "View original recipe"
 msgstr ""
 
 #: templates/recipes.html
 msgid "Delete this recipe?"
+msgstr ""
+
+#: templates/shopping.html
+#, python-format
+msgid "Undo purchased: %(item)s"
+msgstr ""
+
+#: templates/shopping.html
+#, python-format
+msgid "Mark purchased: %(item)s"
 msgstr ""
 
 #: templates/shopping.html
@@ -4476,7 +4061,7 @@ msgid "%(count)s to buy"
 msgstr ""
 
 #: templates/shopping.html
-msgid "Tags (stores, categories)"
+msgid "Tags: stores, categories"
 msgstr ""
 
 #: templates/shopping.html
@@ -4484,21 +4069,11 @@ msgid "Nothing on the list yet."
 msgstr ""
 
 #: templates/shopping.html
-msgid "Purchased · Undo"
+msgid "Everything is bought."
 msgstr ""
 
 #: templates/shopping.html
-msgid "Mark Purchased"
-msgstr ""
-
-#: templates/shopping.html
-#, python-format
-msgid "Undo purchased: %(item)s"
-msgstr ""
-
-#: templates/shopping.html
-#, python-format
-msgid "Mark purchased: %(item)s"
+msgid "Purchased"
 msgstr ""
 
 #: templates/shorten.html
@@ -4519,6 +4094,10 @@ msgstr ""
 
 #: templates/shorten.html
 msgid "No short links yet."
+msgstr ""
+
+#: templates/shorten.html
+msgid "Copy the short link"
 msgstr ""
 
 #: templates/shorten.html
@@ -4543,30 +4122,17 @@ msgid "Show deleted items from"
 msgstr ""
 
 #: templates/trash.html
-msgid "All"
-msgstr ""
-
-#: templates/trash.html
 msgid "Nothing here. Deleted items stay in the trash for 7 days."
 msgstr ""
 
 #: templates/trash.html
 #, python-format
-msgid "Deleted by %(name)s at %(time)s"
+msgid "Deleted by %(name)s, %(time)s"
 msgstr ""
 
 #: templates/trash.html
 #, python-format
-msgid "Deleted at %(time)s"
-msgstr ""
-
-#: templates/trash.html
-#, python-format
-msgid "Delete %(name)s for good? This cannot be undone."
-msgstr ""
-
-#: templates/trash.html
-msgid "Delete forever"
+msgid "Deleted %(time)s"
 msgstr ""
 
 #: templates/trash.html
@@ -4576,6 +4142,15 @@ msgstr ""
 
 #: templates/trash.html
 msgid "Only the admin can restore this."
+msgstr ""
+
+#: templates/trash.html
+#, python-format
+msgid "Delete %(name)s for good? This cannot be undone."
+msgstr ""
+
+#: templates/trash.html
+msgid "Delete forever"
 msgstr ""
 
 #: templates/upload.html
