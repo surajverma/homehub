@@ -75,6 +75,9 @@ def _split_schedule(r: RecurringExpense, values: dict, split_start: date, today:
     from the old start): a weekly rule keeps its weekday and a monthly one its day of the month, even when its
     first date from ``split_start`` is a shortened month end (a 31st rule split in November starts on Nov 30
     and still bills Dec 31). A new start date sets its own day, as before.
+
+    FormError when the new rule would end before its first scheduled date: starting it on the split date
+    instead would bill a day that was never scheduled. _parse_rule_edit calls this before anything changes.
     """
     chosen = values.get('start_date')
     if chosen and chosen > split_start:
@@ -88,7 +91,8 @@ def _split_schedule(r: RecurringExpense, values: dict, split_start: date, today:
                   if d >= split_start), None)
     end = values.get('end_date')
     if first is None or (end and first > end):
-        return split_start, None
+        raise FormError(_('No scheduled date falls between %(start)s and %(end)s. Pick a later end date or a new start date.',
+                          start=split_start, end=end))
     day = max(origin.day, anchor or 0)
     monthly = schedule.frequency == 'monthly' and (schedule.monthly_mode or 'day_of_month') == 'day_of_month'
     return first, (day if monthly and day > first.day else None)
@@ -773,21 +777,24 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
         if new_end_date and effective_from > new_end_date:
             effective_from = new_end_date
 
+    values = {
+        'title': new_title,
+        'category': new_category,
+        'unit_price': new_unit_price,
+        'default_quantity': new_default_quantity,
+        'frequency': new_frequency,
+        'monthly_mode': new_monthly_mode,
+        'start_date': new_start_date,
+        'end_date': new_end_date,
+        'split_with': new_split_with,
+    }
+    if strategy == 'split_rule':
+        _split_schedule(r, values, effective_from, today)  # refuses a split that would never bill
     return {
         'strategy': strategy,
         'split_fallback': split_fallback,
         'effective_from': effective_from,
-        'values': {
-            'title': new_title,
-            'category': new_category,
-            'unit_price': new_unit_price,
-            'default_quantity': new_default_quantity,
-            'frequency': new_frequency,
-            'monthly_mode': new_monthly_mode,
-            'start_date': new_start_date,
-            'end_date': new_end_date,
-            'split_with': new_split_with,
-        },
+        'values': values,
     }
 
 

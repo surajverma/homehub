@@ -3727,7 +3727,7 @@
       "post": {
         "operationId": "trash_restore",
         "summary": "Restore from the trash",
-        "description": "Put back something from the trash, by the ref that trash_list gives it (such as t-0a1b2c3d4e). Needs a token with Allow deleting and Read & write on the tool it came from. Only whoever added it may restore it.",
+        "description": "Put back something from the trash, by the ref that trash_list gives it (such as t-0a1b2c3d4e). Needs a token with Allow deleting and Read & write on the tool it came from. Only whoever added it may restore it. Recurring items and their days are restored on the Trash page in HomeHub.",
         "tags": [
           "Trash"
         ],

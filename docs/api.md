@@ -197,7 +197,7 @@ All paths are below `/api/v1`. **R** needs Read, **W** needs Read & write.
 | `POST /expenses` | expenses W | Add a one-off expense |
 | `DELETE /expenses/{id}` | expenses W + Allow deleting | Move a one-off expense to the trash |
 | `GET /trash` | R on the tool | What was deleted in the last 7 days, from the tools the token can read |
-| `POST /trash/{ref}/restore` | W on the tool + Allow deleting | Restore something from the trash |
+| `POST /trash/{ref}/restore` | W on the tool + Allow deleting | Restore something from the trash (not recurring items) |
 
 To keep the examples short, they assume the token is in a shell variable:
 
@@ -460,8 +460,9 @@ curl -X POST -H "$HH" -H "Content-Type: application/json" -d '{"by": "Priya"}' h
 ```
 
 - Restoring needs what moving to the trash needs: Read & write on the tool the entry came from, and Allow deleting covering that tool. A token made before Allow deleting covered every tool restores reminders only.
+- Only what the API can move to the trash can be restored through it. A recurring reminder, chore or expense, or one day of a recurring expense, is in the list but answers `409`: restore it on the Trash page.
 - Only whoever added the item may restore it (`owner`); the admin restores anything on the Trash page. An entry without an owner can only be restored there.
-- A ref the token can't see (unknown, already restored, expired, or from a tool it can't read) answers `404`. A restore that can't be done answers `409` with the reason, for example an expense day that the rule has billed again.
+- A ref the token can't see (unknown, already restored, expired, or from a tool it can't read) answers `404`. A restore that can't be done answers `409` with the reason.
 - Deleting for good stays on the Trash page; the API never does it.
 
 ## Errors

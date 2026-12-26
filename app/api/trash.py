@@ -3,9 +3,11 @@
 The same entries as the Trash page and ``flask trash list/restore``, named by the same ``t-`` references
 (never by the entry's own token, which is the Undo secret). A token sees the entries of the tools it can
 read. Restoring needs what moving to the trash needs: Read & write on the tool and Allow deleting covering
-it, so no existing token can do more than before. Only whoever added a record, or the admin, may restore
-it, as on the Trash page; the API never acts as the admin.
+it, and a record the API could have moved there itself (see _recurring). Only whoever added a record, or
+the admin, may restore it, as on the Trash page; the API never acts as the admin.
 """
+import json
+
 from flask_babel import gettext as _
 
 from .. import trash
@@ -17,6 +19,16 @@ from .core import ApiError
 from .registry import iso, operation
 
 MODULE_KEYS = [m.key for m in trash.MODULES]
+
+# The kinds of trash entry the API's own deletes make. A new kind is refused until it is added here.
+RESTORABLE_KINDS = {'reminder', 'shopping_item', 'chore', 'note', 'recipe', 'expiry_item', 'expense_entry'}
+
+
+def _recurring(entry) -> bool:
+    """A recurring rule, or one day of it. The API cannot delete those, so it does not restore them either."""
+    if entry.kind not in RESTORABLE_KINDS:
+        return True
+    return bool((json.loads(entry.payload).get('row') or {}).get('recurring_id'))
 
 
 def _entry(entry, now) -> dict:
@@ -61,7 +73,7 @@ def trash_list(ctx, args):
            title='Restore from the trash',
            description=('Put back something from the trash, by the ref that trash_list gives it (such as t-0a1b2c3d4e). '
                         'Needs a token with Allow deleting and Read & write on the tool it came from. Only whoever '
-                        'added it may restore it.'),
+                        'added it may restore it. Recurring items and their days are restored on the Trash page in HomeHub.'),
            properties={'ref': {'type': 'string', 'in': 'path', 'maxLength': 32,
                                'description': 'The reference from trash_list, such as t-0a1b2c3d4e.'}},
            required=('ref',), any_tool=tokens.DELETABLE, needs_delete=True)
@@ -80,6 +92,8 @@ def trash_restore(ctx, args):
         raise ApiError(403, 'forbidden', _('Restoring from %(tool)s needs a token with Allow deleting and Read & write on %(tool)s.', tool=tool))
     if not trash.may_change(ctx.user, entry):
         raise ApiError(403, 'forbidden', _('%(name)s cannot restore %(item)s.', name=ctx.user, item=label))
+    if _recurring(entry):
+        raise ApiError(409, 'conflict', _('%(name)s is recurring. Restore it on the Trash page in HomeHub.', name=label))
     module = entry.module
     try:
         note = trash.restore(entry, ctx.user)

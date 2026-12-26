@@ -191,6 +191,54 @@ def test_token_from_before_allow_delete_covered_everything_restores_reminders_on
         assert Reminder.query.one().id == reminder['id']
 
 
+def test_recurring_items_are_restored_on_the_trash_page_only(home, agent):
+    from app.blueprints import chores, dashboard, expenses
+    from app.models import RecurringChore, RecurringExpense, RecurringReminder
+    with home.app.test_request_context():
+        rent = RecurringExpense(title='Rent', unit_price=10, default_quantity=1, frequency='monthly',
+                                start_date=TODAY, creator='Priya')
+        milk = RecurringExpense(title='Milk', unit_price=1, default_quantity=1, frequency='daily',
+                                start_date=TODAY, creator='Priya')
+        bins = RecurringReminder(title='Bins', interval=1, unit='week', start_date=TODAY, creator='Priya')
+        sweep = RecurringChore(description='Sweep', interval=1, unit='week', start_date=TODAY, creator='Priya')
+        db.session.add_all([rent, milk, bins, sweep])
+        db.session.commit()
+        day = ExpenseEntry(title='Milk', date=TODAY, unit_price=1, quantity=1, amount=1, payer='Priya',
+                           created_by='Priya', recurring_id=milk.id)
+        db.session.add(day)
+        db.session.commit()
+        expenses.trash_expense_entry(day, 'Priya')
+        expenses._trash_expense_rule(rent, True, 'Priya')
+        dashboard.trash_reminder_rule(bins, 'Priya')
+        chores.trash_chore_rule(sweep, 'Priya')
+    entries = listing(home, agent)['entries']
+    assert len(entries) == 4
+    for entry in entries:
+        resp = home.post(f"/trash/{entry['ref']}/restore", agent, json={'by': 'Priya'})
+        assert resp.status_code == 409 and 'Trash page' in resp.get_json()['message'], entry
+    with home.ctx():
+        assert len(trash.entries()) == 4
+        assert RecurringExpense.query.count() == 1 and ExpenseEntry.query.count() == 0
+        assert RecurringReminder.query.count() == 0 and RecurringChore.query.count() == 0
+
+
+@pytest.mark.parametrize('path, body', [
+    ('/reminders', {'title': 'Dentist', 'date': TODAY.isoformat()}),
+    ('/shopping', {'item': 'Milk'}),
+    ('/chores', {'description': 'Fix the tap'}),
+    ('/notes', {'content': 'Call the plumber'}),
+    ('/recipes', {'title': 'Dal', 'ingredients': 'Lentils'}),
+    ('/expiry', {'name': 'Bread', 'expiry_date': TODAY.isoformat()}),
+    ('/expenses', {'title': 'Groceries', 'amount': 120}),
+])
+def test_everything_the_api_deletes_it_can_restore(home, agent, path, body):
+    add_and_trash(home, agent, path, body)
+    [entry] = listing(home, agent)['entries']
+    resp = home.post(f"/trash/{entry['ref']}/restore", agent, json={'by': 'Priya'})
+    assert resp.status_code == 200, resp.get_json()
+    assert listing(home, agent)['entries'] == []
+
+
 def test_restore_conflict_says_why(home, agent):
     item = add_and_trash(home, agent, '/expenses', {'title': 'Groceries', 'amount': 120})
     [entry] = listing(home, agent)['entries']

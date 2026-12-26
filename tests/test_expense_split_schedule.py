@@ -6,6 +6,8 @@ reminders do), unless the edit gives the new rule a later start date of its own.
 """
 from datetime import date
 
+import pytest
+
 from app import db
 from app.models import RecurringExpense
 
@@ -102,3 +104,31 @@ def test_new_start_date_on_apply_from_drops_the_kept_day(client):
     with client.application.app_context():
         assert db.session.get(RecurringExpense, split_id).anchor_day is None
     assert billed(client, 'Rent')[:2] == ['2026-09-20', '2026-10-20']
+
+
+@pytest.mark.parametrize('frequency, start, split_from, end', [
+    ('monthly', date(2026, 5, 31), '2026-09-15', '2026-09-20'),
+    ('weekly', date(2026, 8, 3), '2026-09-15', '2026-09-19'),
+])
+def test_split_without_a_scheduled_date_is_refused(client, frequency, start, split_from, end):
+    rid = make_rule(client, frequency, start=start)
+    before = billed(client, 'Milk')
+    form = edit_form(frequency=frequency, start_date=start.isoformat(), end_date=end, edit_strategy='split_rule',
+                     title='Rent', effective_from=split_from)
+    preview = client.post(f'/expenses/recurring/edit/{rid}/preview', data=form)
+    assert preview.status_code == 400
+    assert split_from in preview.get_json()['error'] and end in preview.get_json()['error']
+    page = client.post(f'/expenses/recurring/edit/{rid}', data=form, follow_redirects=True)
+    assert 'No scheduled date falls between' in page.get_data(as_text=True)
+    # Neither the rule nor its entries changed
+    with client.application.app_context():
+        rule = RecurringExpense.query.one()
+        assert (rule.id, rule.title, rule.end_date) == (rid, 'Milk', None)
+    assert billed(client, 'Milk') == before and billed(client, 'Rent') == []
+
+
+def test_split_that_ends_on_its_only_scheduled_date_is_allowed(client):
+    rid = make_rule(client, 'monthly', start=date(2026, 5, 31))
+    split(client, rid, date(2026, 5, 31), effective_from='2026-09-15', end_date='2026-09-30')
+    assert billed(client, 'Milk')[-1] == '2026-08-31'
+    assert billed(client, 'Rent') == ['2026-09-30']
