@@ -1,41 +1,46 @@
-{% extends "base.html" %}
-{% from "_trash_link.html" import trash_link %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Shared notes') }}{% endblock %}
+
 {% block content %}
-<div class="mx-auto max-w-4xl">
-    <div class="page-header flex items-start justify-between gap-4">
-        <div class="min-w-0">
-            <h1 class="page-title">{{ _('Shared Notes') }}</h1>
-            <p class="page-subtitle">{{ _('Quick notes the whole family can see.') }}</p>
-        </div>
-        {{ trash_link('notes') }}
-    </div>
-    <form method="POST" class="card p-4 mb-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start" id="noteForm">
-        <textarea name="content" aria-label="{{ _('Note') }}" rows="2" class="md:col-span-9 w-full" placeholder="{{ _('Write a note...') }}" required></textarea>
-        <div class="md:col-span-3 flex gap-2">
-            <button type="submit" class="btn btn-primary flex-1">{{ _('Save') }}</button>
-            <button type="button" id="cancelEdit" class="btn hidden btn-secondary">{{ _('Cancel') }}</button>
-        </div>
-        <input type="hidden" name="note_id" value="">
-        <input type="hidden" name="creator" id="creator">
-    </form>
-    {% if not notes %}<div class="card list-empty">{{ _('No notes yet.') }}</div>{% endif %}
-    <ul class="card list-card {{ '' if notes else 'hidden' }}">
-        {% for note in notes %}
-        <li class="list-row items-start">
-            <div class="flex-1 min-w-0">
-                <div class="font-medium break-words whitespace-pre-line">{{ note.content }}</div>
-                <div class="meta mt-1">{{ _('By %(name)s at %(time)s', name=note.creator, time=note.timestamp|localtime) }}</div>
+{{ ui.page_lead(_('Quick notes the whole family can see.'), trash='notes') }}
+
+<form method="POST" action="{{ url_for('main.notes') }}" hx-boost="true" data-reset id="noteForm" class="card p-3 mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-end">
+    {{ ui.user_field('creator') }}
+    <textarea name="content" data-first aria-label="{{ _('Note') }}" rows="2" class="grow field-sizing-content min-h-15 max-h-80" placeholder="{{ _('Write a note...') }}" required></textarea>
+    <button type="submit" class="btn btn-primary sm:min-w-24"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ _('Add') }}</button>
+</form>
+
+{% if not notes %}
+{{ ui.empty('fa-note-sticky', _('No notes yet.')) }}
+{% else %}
+<ul class="card rows" id="notes">
+    {% for note in notes %}
+    {% if note.id == editing %}
+    <li class="row-form" id="note-{{ note.id }}">
+        <form method="POST" action="{{ url_for('main.notes') }}" hx-boost="true" id="edit-{{ note.id }}">
+            {{ ui.user_field('creator') }}
+            <input type="hidden" name="note_id" value="{{ note.id }}">
+            <textarea name="content" aria-label="{{ _('Note') }}" rows="3" class="w-full field-sizing-content max-h-120" required autofocus>{{ note.content|plain }}</textarea>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+                <a href="{{ url_for('main.notes') }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
             </div>
-            <div class="flex items-center gap-0.5 -my-1">
-                <button type="button" class="btn btn-ghost btn-icon edit-btn" data-id="{{ note.id }}" data-content="{{ note.content|e }}" data-creator="{{ note.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit note') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                <form method="POST" action="/notes/delete/{{ note.id }}" class="delete-form" data-creator="{{ note.creator }}" data-confirm="{{ _('Delete this note?') }}">
-                    <input type="hidden" name="user">
-                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete note') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-                </form>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-<script src="{{ asset_url('js/pages/notes.js') }}"></script>
+        </form>
+    </li>
+    {% else %}
+    <li class="row items-start" id="note-{{ note.id }}">
+        <div class="row-main">
+            <p class="text-sm leading-relaxed whitespace-pre-line wrap-anywhere">{{ note.content|plain }}</p>
+            <div class="row-meta">{{ ui.added(note.creator, note.timestamp) }}</div>
+        </div>
+        <div class="row-actions -mt-1">
+            {{ ui.edit_link(url_for('main.notes', edit=note.id), note.creator, _('Edit note')) }}
+            {{ ui.delete_form(url_for('main.delete_note', note_id=note.id), note.creator, _('Delete this note?'), _('Delete note')) }}
+        </div>
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

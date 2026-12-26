@@ -1,13 +1,16 @@
-from flask import render_template, request, redirect, url_for, current_app, jsonify, flash, session
+from flask import render_template, request, current_app, jsonify, flash, session
 from flask_babel import gettext as _
 from datetime import datetime, date, timedelta
 from ..models import db, Chore, RecurringChore
 from ..blueprints import main_bp, json_error_response
 from ..admin import is_admin, can_modify
-from ..security import sanitize_text, sanitize_tags
+from ..pages import (DONE_PAGE_SIZE, back_to, day_name, form_tags, number_arg, plain, selected_tags, tag_summary,
+                     with_any_tag)
+from ..security import sanitize_text
 from ..recurrence import next_occurrence as _next_occurrence, first_on_or_after as _next_due_on_or_after, serialized
 from ..undo import (delete_exactly, offer_undo, restore_row, restorer, row_restorer, row_to_dict, same_record, stamp,
                     stash_undo, trash_info, trash_row)
+from types import SimpleNamespace
 import json
 
 
@@ -98,16 +101,20 @@ def _ensure_app_setting_table():
     db.session.commit()
 
 
-def _get_show_chores_on_homepage() -> bool:
+def chores_on_home() -> bool:
+    """Whether Up next on the Home page includes chores: the admin's choice on the chores page, then
+    show_chores_on_homepage in config.yml, then yes."""
+    toggles = (current_app.config.get('HOMEHUB_CONFIG') or {}).get('feature_toggles') or {}
+    value = None
     try:
         _ensure_app_setting_table()
-        row = db.session.execute(db.text("SELECT value FROM app_setting WHERE key='show_chores_on_homepage'"))
-        value = row.scalar()
-        if value is None:
-            return bool((current_app.config.get('HOMEHUB_CONFIG', {}).get('feature_toggles') or {}).get('show_chores_on_homepage', False))
-        return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
+        value = db.session.execute(
+            db.text("SELECT value FROM app_setting WHERE key='show_chores_on_homepage'")).scalar()
     except Exception:
-        return False
+        current_app.logger.exception('Could not read the chores setting for the Home page')
+    if value is None:
+        return bool(toggles.get('show_chores_on_homepage', True))
+    return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def _set_show_chores_on_homepage(enabled: bool):
@@ -131,57 +138,88 @@ def _ticked_for_now(chore: Chore, rule: RecurringChore | None, today: date) -> b
     return current is not None and chore.due_date > current
 
 
-def _render_chores_page(**form_state):
-    _ensure_current_recurring_chores(date.today())
-    filter_tags = request.args.get('tags')
-    chores = Chore.query.order_by(Chore.done.asc(), Chore.due_date.asc(), Chore.timestamp.desc()).all()
-    if filter_tags:
-        try:
-            selected = json.loads(filter_tags)
-            if isinstance(selected, list) and selected:
-                def match(item_tags):
-                    try:
-                        arr = json.loads(item_tags or '[]')
-                    except Exception:
-                        arr = []
-                    return any(t in arr for t in selected)
-                chores = [i for i in chores if match(i.tags)]
-        except Exception:
-            pass
-    show_chores_on_homepage = _get_show_chores_on_homepage()
-    config = current_app.config['HOMEHUB_CONFIG']
+# The part of the address that says which chores are shown, kept after a change
+_VIEW = ('tag', 'show')
+
+
+def _chore_form(chore: Chore | None = None, rule: RecurringChore | None = None, **typed) -> SimpleNamespace:
+    """What the add form (no arguments) or the edit form of a chore starts with; ``typed`` replaces values
+    when a form comes back with a problem."""
+    source = rule or chore
+    form = {
+        'chore_id': chore.id if chore else '',
+        'rule_id': rule.id if rule else '',
+        'description': source.description if source else '',
+        'tags': chore_tags(source.tags) if source else [],
+        'due_date': chore.due_date if chore and not rule else None,
+        'is_recurring': rule is not None,
+        'interval': rule.interval or 1 if rule else 1,
+        'unit': rule.unit or 'day' if rule else 'day',
+        'start_date': rule.start_date if rule else None,
+        'end_date': rule.end_date if rule else None,
+    }
+    form.update(typed)
+    return SimpleNamespace(**form)
+
+
+def _list_order(chore: Chore, ticked: bool, today: date) -> tuple:
+    """Open chores: overdue and today first, then those without a date, then later ones by date."""
+    if ticked or (chore.due_date and chore.due_date > today):
+        return 2, chore.due_date or date.max
+    if chore.due_date:
+        return 0, chore.due_date
+    return 1, date.min
+
+
+def _render_chores_page(editing: int | None = None, form: SimpleNamespace | None = None):
+    """The chores page. ``editing``: the chore shown as a form; ``form``: what was typed in a form that
+    had a problem (the edit form when it has a chore, otherwise the add form)."""
     today = date.today()
+    _ensure_current_recurring_chores(today)
+    chores = Chore.query.order_by(Chore.timestamp.desc()).all()
     rules = {rule.id: rule for rule in RecurringChore.query.all()}
     ticked_ids = {c.id for c in chores if c.recurring_id and _ticked_for_now(c, rules.get(c.recurring_id), today)}
+    tags = selected_tags()
+    shown = with_any_tag(chores, tags)
+    done = [c for c in shown if c.done]
+    show = number_arg('show', DONE_PAGE_SIZE)
+    edit_form = None
+    if form is not None and form.chore_id:
+        editing, edit_form = int(form.chore_id), form
+    elif editing:
+        chore = db.session.get(Chore, editing)
+        edit_form = _chore_form(chore, rules.get(chore.recurring_id)) if chore else None
     return render_template(
         'chores.html',
-        chores=chores,
+        open_chores=sorted((c for c in shown if not c.done), key=lambda c: _list_order(c, c.id in ticked_ids, today)),
+        done=done[:show],
+        done_total=len(done),
+        next_show=show + DONE_PAGE_SIZE,
+        rules=rules,
         ticked_ids=ticked_ids,
-        show_chores_on_homepage=show_chores_on_homepage,
-        today_date=date.today(),
-        **form_state,
-        config=config,
+        all_tags=tag_summary(chores),
+        tags=tags,
+        editing=editing if edit_form else None,
+        edit_form=edit_form,
+        add_form=form if form is not None and not form.chore_id else _chore_form(),
+        show_chores_on_homepage=chores_on_home(),
+        today_date=today,
+        config=current_app.config['HOMEHUB_CONFIG'],
     )
 
 
 @main_bp.route('/chores', methods=['GET', 'POST'])
 def chores():
     if request.method == 'POST':
-        chore_id = request.form.get('chore_id')
-        recurring_rule_id = request.form.get('recurring_rule_id')
+        chore_id = request.form.get('chore_id', type=int)
+        recurring_rule_id = request.form.get('recurring_rule_id', type=int)
         description = sanitize_text(request.form['description'])
         creator = sanitize_text(request.form['creator'])
         user = _request_user()
-        raw_tags = request.form.get('tags', '').strip()
-        tags_list = []
-        if raw_tags:
-            try:
-                tags_list = json.loads(raw_tags)
-                if not isinstance(tags_list, list):
-                    tags_list = []
-            except Exception:
-                tags_list = [t.strip() for t in raw_tags.split(',') if t.strip()]
-        tags_list = sanitize_tags(tags_list)
+        tags_list = form_tags()
+        if not description:
+            flash(_('Write what needs doing first.'), 'error')
+            return back_to('main.chores', *_VIEW)
         is_recurring = request.form.get('is_recurring') in ('1', 'on', 'true', 'yes')
         if is_recurring:
             try:
@@ -193,37 +231,22 @@ def chores():
                 unit = 'day'
             start_date = _parse_date(request.form.get('rec_start_date')) or date.today()
             end_date = _parse_date(request.form.get('rec_end_date'))
+            problem = None
             if end_date and end_date < start_date:
-                flash(_('Recurring chore end date cannot be before the start date.'), 'error')
-                return _render_chores_page(
-                    form_description=description,
-                    form_tags=json.dumps(tags_list),
-                    form_is_recurring=True,
-                    form_rec_interval=interval,
-                    form_rec_unit=unit,
-                    form_rec_start_date=start_date,
-                    form_rec_end_date=end_date,
-                    form_chore_id=chore_id or '',
-                    form_recurring_rule_id=recurring_rule_id or '',
-                )
-            if end_date and end_date < date.today():
-                flash(_('Recurring chore ends in the past. Choose a future end date to create an active chore.'), 'error')
-                return _render_chores_page(
-                    form_description=description,
-                    form_tags=json.dumps(tags_list),
-                    form_is_recurring=True,
-                    form_rec_interval=interval,
-                    form_rec_unit=unit,
-                    form_rec_start_date=start_date,
-                    form_rec_end_date=end_date,
-                    form_chore_id=chore_id or '',
-                    form_recurring_rule_id=recurring_rule_id or '',
-                )
+                problem = _('Recurring chore end date cannot be before the start date.')
+            elif end_date and end_date < date.today():
+                problem = _('Recurring chore ends in the past. Choose a future end date to create an active chore.')
+            if problem:
+                flash(problem, 'error')
+                return _render_chores_page(form=_chore_form(
+                    description=description, tags=tags_list, is_recurring=True, interval=interval, unit=unit,
+                    start_date=start_date, end_date=end_date, chore_id=chore_id or '', rule_id=recurring_rule_id or '',
+                ))
             if recurring_rule_id:
-                rule = db.get_or_404(RecurringChore, int(recurring_rule_id))
+                rule = db.get_or_404(RecurringChore, recurring_rule_id)
                 if not can_modify(user, rule.creator or ''):
                     flash(_('Not allowed to update recurring rule.'), 'error')
-                    return redirect(url_for('main.chores'))
+                    return back_to('main.chores', *_VIEW)
                 snapshot = _chore_rule_snapshot(rule)
                 rule.description = description
                 rule.tags = json.dumps(tags_list)
@@ -270,39 +293,44 @@ def chores():
         else:
             if recurring_rule_id:
                 # "Recurring" was unticked: the chore stays as a one-off, its schedule goes to the trash
-                rule = db.get_or_404(RecurringChore, int(recurring_rule_id))
+                rule = db.get_or_404(RecurringChore, recurring_rule_id)
                 if not can_modify(user, rule.creator or ''):
                     flash(_('Not allowed to delete recurring rule.'), 'error')
-                    return redirect(url_for('main.chores'))
-                kept = db.session.get(Chore, int(chore_id)) if chore_id else None
+                    return back_to('main.chores', *_VIEW)
+                kept = db.session.get(Chore, chore_id) if chore_id else None
                 if kept is not None and kept.recurring_id == rule.id:
                     kept.description = description
                     kept.tags = json.dumps(tags_list)
                     trash_chore_rule(rule, user, _('%(chore)s is now a one-off chore. Its recurring schedule went to the trash.',
-                                                   chore=description), kept=kept)
-                    return redirect(url_for('main.chores'))
-                trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=rule.description))
+                                                   chore=plain(description)), kept=kept)
+                    return back_to('main.chores', *_VIEW)
+                trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=plain(rule.description)))
                 chore_id = None
             if chore_id:
-                chore = db.get_or_404(Chore, int(chore_id))
+                chore = db.get_or_404(Chore, chore_id)
                 if not can_modify(user, chore.creator or ''):
                     flash(_('Not allowed to update chore.'), 'error')
-                    return redirect(url_for('main.chores'))
+                    return back_to('main.chores', *_VIEW)
                 chore.description = description
                 chore.tags = json.dumps(tags_list)
+                # Only a form that shows the date may change it
+                if 'due_date' in request.form:
+                    chore.due_date = _parse_date(request.form['due_date'])
                 db.session.commit()
                 flash(_('Chore updated.'), 'success')
             else:
-                chore = Chore(description=description, creator=creator, tags=json.dumps(tags_list))
+                chore = Chore(description=description, creator=creator, tags=json.dumps(tags_list),
+                              due_date=_parse_date(request.form.get('due_date')))
                 db.session.add(chore)
                 db.session.commit()
                 flash(_('Chore added.'), 'success')
-        return redirect(url_for('main.chores'))
-    return _render_chores_page()
+        return back_to('main.chores', *_VIEW)
+    return _render_chores_page(editing=number_arg('edit'))
 
 
 @main_bp.route('/chores/edit/<int:chore_id>')
 def edit_chore(chore_id):
+    """The address of the edit form before 0.8 (now /chores?edit=ID); bookmarks and links still work."""
     chore = db.get_or_404(Chore, chore_id)
     user = request.args.get('user')
     if not user:
@@ -311,46 +339,22 @@ def edit_chore(chore_id):
     creator = (chore.creator or '')
     if not can_modify(user, creator):
         flash(_('Not allowed to edit chore.'), 'error')
-        return redirect(url_for('main.chores'))
-    form_state = {
-        'form_description': chore.description,
-        'form_tags': chore.tags or '[]',
-        'form_is_recurring': False,
-        'form_rec_interval': 1,
-        'form_rec_unit': 'day',
-        'form_rec_start_date': None,
-        'form_rec_end_date': None,
-        'form_chore_id': chore.id,
-        'form_recurring_rule_id': '',
-    }
-    if chore.recurring_id:
-        rule = db.session.get(RecurringChore, chore.recurring_id)
-        if rule:
-            form_state.update({
-                'form_description': rule.description,
-                'form_tags': rule.tags or '[]',
-                'form_is_recurring': True,
-                'form_rec_interval': rule.interval or 1,
-                'form_rec_unit': rule.unit or 'day',
-                'form_rec_start_date': rule.start_date,
-                'form_rec_end_date': rule.end_date,
-                'form_recurring_rule_id': rule.id,
-            })
-    return _render_chores_page(**form_state)
+        return back_to('main.chores', *_VIEW)
+    return _render_chores_page(editing=chore.id)
 
 
 @main_bp.route('/chores/settings', methods=['POST'])
 def chores_settings():
     if current_app.config['HOMEHUB_CONFIG'].get('password_hash') and not session.get('authed'):
         flash(_('Only admin can update chore settings.'), 'error')
-        return redirect(url_for('main.chores'))
+        return back_to('main.chores', *_VIEW)
     if not is_admin(sanitize_text(request.form.get('user', ''))):
         flash(_('Only admin can update chore settings.'), 'error')
-        return redirect(url_for('main.chores'))
+        return back_to('main.chores', *_VIEW)
     enabled = request.form.get('show_chores_on_homepage') in ('1', 'on', 'true', 'yes')
     _set_show_chores_on_homepage(enabled)
     flash(_('Chore settings updated.'), 'success')
-    return redirect(url_for('main.chores'))
+    return back_to('main.chores', *_VIEW)
 
 
 @main_bp.route('/chores/recurring/delete/<int:rule_id>', methods=['POST'])
@@ -359,9 +363,9 @@ def delete_recurring_chore(rule_id):
     user = _request_user()
     if not can_modify(user, rule.creator or ''):
         flash(_('Not allowed to delete recurring rule.'), 'error')
-        return redirect(url_for('main.chores'))
-    trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=rule.description))
-    return redirect(url_for('main.chores'))
+        return back_to('main.chores', *_VIEW)
+    trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=plain(rule.description)))
+    return back_to('main.chores', *_VIEW)
 
 
 @serialized
@@ -536,23 +540,23 @@ def toggle_chore(chore_id):
                 reopened = reopen_recurring_chore(chore, rule, today)
                 if reopened is None:
                     flash(_('This recurring chore has ended.'), 'info')
-                    return redirect(url_for('main.chores'))
-                flash(_('%(chore)s is open again. Due on %(date)s.', chore=chore.description, date=reopened), 'info')
-                return redirect(url_for('main.chores'))
+                    return back_to('main.chores', *_VIEW)
+                flash(_('%(chore)s is open again. Due: %(date)s.', chore=plain(chore.description), date=day_name(reopened)), 'info')
+                return back_to('main.chores', *_VIEW)
             # Ticking a recurring chore moves it to its next date, so offer a way back
             before, next_due = tick_recurring_chore(chore, rule)
             if next_due is None:
-                message = _('%(chore)s done. That was its last date.', chore=chore.description)
+                message = _('%(chore)s done. That was its last date.', chore=plain(chore.description))
             else:
-                message = _('%(chore)s done. Next due on %(date)s.', chore=chore.description, date=next_due)
+                message = _('%(chore)s done. Next due: %(date)s.', chore=plain(chore.description), date=day_name(next_due))
             offer_undo('chore_done', before, message)
-            return redirect(url_for('main.chores'))
+            return back_to('main.chores', *_VIEW)
         else:
             chore.done = not getattr(chore, 'done', False)
     else:
         chore.done = not getattr(chore, 'done', False)
     db.session.commit()
-    return redirect(url_for('main.chores'))
+    return back_to('main.chores', *_VIEW)
 
 
 @main_bp.route('/chores/delete/<int:chore_id>', methods=['POST'])
@@ -564,17 +568,17 @@ def delete_chore(chore_id):
         rule_creator = (rule.creator if rule else chore.creator) or ''
         if can_modify(user, rule_creator):
             if rule:
-                trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=rule.description))
+                trash_chore_rule(rule, user, _('Recurring chore %(chore)s moved to the trash.', chore=plain(rule.description)))
             else:
-                trash_chore(chore, user, _('%(chore)s moved to the trash.', chore=chore.description))
+                trash_chore(chore, user, _('%(chore)s moved to the trash.', chore=plain(chore.description)))
         else:
             flash(_('Not allowed to delete recurring rule.'), 'error')
-        return redirect(url_for('main.chores'))
+        return back_to('main.chores', *_VIEW)
     if can_modify(user, chore.creator):
-        trash_chore(chore, user, _('%(chore)s moved to the trash.', chore=chore.description))
+        trash_chore(chore, user, _('%(chore)s moved to the trash.', chore=plain(chore.description)))
     else:
         flash(_('Not allowed to delete chore.'), 'error')
-    return redirect(url_for('main.chores'))
+    return back_to('main.chores', *_VIEW)
 
 
 @main_bp.route('/api/chores/<int:chore_id>/tags', methods=['POST'])

@@ -171,6 +171,8 @@ def test_tag_with_quote_cannot_break_out_of_data_attribute(client):
     client.post('/shopping', data={'item': 'Milk', 'creator': 'Alice', 'tags': json.dumps([payload])})
     client.post('/chores', data={'description': 'Dishes', 'creator': 'Alice', 'tags': json.dumps([payload])})
     for path in ('/shopping', '/chores'):
-        html = client.get(path).get_data(as_text=True)
+        # The tag is in the list, in the filter links and, while editing, in the tag field
+        html = client.get(path + '?edit=1').get_data(as_text=True)
         assert "onmouseover='alert(1)" not in html
-        assert 'data-tags="[&#34;x&#39; onmouseover=&#39;alert(1)&#34;]"' in html
+        assert 'onmouseover=&#39;alert(1)' in html
+        assert 'data-tags="[&#34;x\\u0027 onmouseover=\\u0027alert(1)&#34;]"' in html

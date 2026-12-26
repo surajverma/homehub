@@ -201,12 +201,12 @@ def test_ticking_a_recurring_chore_again_takes_the_tick_back(client):
     client.post(f'/chores/toggle/{cid}')
     assert state(client) == (TODAY + timedelta(days=1), False)
     page = client.get('/chores').get_data(as_text=True)
-    assert 'Done. Next due on ' + (TODAY + timedelta(days=1)).isoformat() in page
+    assert 'Done. Next due: Tomorrow' in page
     assert 'class="check-btn is-checked"' in page
     flashes(client)
     # A second tap does not move it another day ahead
     client.post(f'/chores/toggle/{cid}')
-    assert flashes(client) == [f'Water plants is open again. Due on {TODAY.isoformat()}.']
+    assert flashes(client) == [f'Water plants is open again. Due: Today.']
     assert state(client) == (TODAY, False)
     assert 'class="check-btn "' in client.get('/chores').get_data(as_text=True)
 
@@ -235,13 +235,13 @@ def test_last_date_of_a_recurring_chore_shows_as_completed(client):
     assert state(client) == (TODAY, True)
     page = client.get('/chores').get_data(as_text=True)
     assert 'Completed. That was its last date.' in page
-    assert 'Next due on' not in page
+    assert 'Next due' not in page
     # Still completed on a later load
     assert state(client) == (TODAY, True)
     # Tapping it again opens it up
     client.post(f'/chores/toggle/{cid}')
     assert state(client) == (TODAY, False)
-    assert 'Next due on ' + TODAY.isoformat() in client.get('/chores').get_data(as_text=True)
+    assert 'Due: Today' in client.get('/chores').get_data(as_text=True)
 
 
 def test_ended_recurring_chore_cannot_be_reopened(client):
