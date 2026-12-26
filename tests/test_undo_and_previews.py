@@ -77,15 +77,15 @@ def last_token(client):
 def test_effective_from_defaults_to_today(client):
     rid = make_rule(client)
     html = client.get('/expenses/recurring').get_data(as_text=True)
-    assert f'id="rule-{rid}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{TODAY.isoformat()}"' in html
+    assert f'id="rule-{rid}-effective-from" type="date" name="effective_from" class="w-full border rounded-sm p-2" value="{TODAY.isoformat()}"' in html
 
 
 def test_effective_from_default_is_clamped_to_rule_window(client):
     ended = make_rule(client, start=days_ago(20), end_date=days_ago(5))
     upcoming = make_rule(client, start=TODAY + timedelta(days=3))
     html = client.get('/expenses/recurring').get_data(as_text=True)
-    assert f'id="rule-{ended}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{days_ago(5).isoformat()}"' in html
-    assert f'id="rule-{upcoming}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{(TODAY + timedelta(days=3)).isoformat()}"' in html
+    assert f'id="rule-{ended}-effective-from" type="date" name="effective_from" class="w-full border rounded-sm p-2" value="{days_ago(5).isoformat()}"' in html
+    assert f'id="rule-{upcoming}-effective-from" type="date" name="effective_from" class="w-full border rounded-sm p-2" value="{(TODAY + timedelta(days=3)).isoformat()}"' in html
 
 
 # --- Phase 3: dry run ------------------------------------------------------------------------

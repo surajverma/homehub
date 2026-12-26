@@ -133,29 +133,29 @@
               <!-- Edit Form -->
               <form method="POST" action="/expenses/recurring/edit/{{ r.id }}" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-4 border-t recurring-edit-form" data-creator="{{ r.creator }}">
                 <input type="hidden" name="user" value="">
-                <div class="md:col-span-3 p-3 rounded border bg-amber-50 text-amber-800 text-xs">
+                <div class="md:col-span-3 p-3 rounded-sm border bg-amber-50 text-amber-800 text-xs">
                   {{ _('Editing a recurring rule can affect generated entries. Choose a strategy to avoid accidental history loss.') }}
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-title" class="text-sm text-gray-600">{{ _('Title') }}</label>
-                  <input id="rule-{{ r.id }}-title" type="text" name="title" class="w-full border rounded p-2" value="{{ r.title }}">
+                  <input id="rule-{{ r.id }}-title" type="text" name="title" class="w-full border rounded-sm p-2" value="{{ r.title }}">
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-category" class="text-sm text-gray-600">{{ _('Category') }}</label>
-                  <input id="rule-{{ r.id }}-category" type="text" name="category" class="w-full border rounded p-2" value="{{ r.category or '' }}">
+                  <input id="rule-{{ r.id }}-category" type="text" name="category" class="w-full border rounded-sm p-2" value="{{ r.category or '' }}">
                   <div class="edit-category-chips mt-2 flex flex-wrap gap-2"></div>
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-unit-price" class="text-sm text-gray-600">{{ _('Unit Price') }}</label>
-                  <input id="rule-{{ r.id }}-unit-price" type="number" step="0.01" name="unit_price" class="w-full border rounded p-2" value="{{ ('%.' ~ expense_precision ~ 'f')|format(r.unit_price or 0) }}">
+                  <input id="rule-{{ r.id }}-unit-price" type="number" step="0.01" name="unit_price" class="w-full border rounded-sm p-2" value="{{ ('%.' ~ expense_precision ~ 'f')|format(r.unit_price or 0) }}">
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-default-quantity" class="text-sm text-gray-600">{{ _('Default Qty') }}</label>
-                  <input id="rule-{{ r.id }}-default-quantity" type="number" step="0.01" name="default_quantity" class="w-full border rounded p-2" value="{{ r.default_quantity }}">
+                  <input id="rule-{{ r.id }}-default-quantity" type="number" step="0.01" name="default_quantity" class="w-full border rounded-sm p-2" value="{{ r.default_quantity }}">
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-frequency" class="text-sm text-gray-600">{{ _('Frequency') }}</label>
-                  <select id="rule-{{ r.id }}-frequency" name="frequency" class="w-full border rounded p-2">
+                  <select id="rule-{{ r.id }}-frequency" name="frequency" class="w-full border rounded-sm p-2">
                     <option value="daily" {% if r.frequency=='daily' %}selected{% endif %}>{{ _('Daily') }}</option>
                     <option value="weekly" {% if r.frequency=='weekly' %}selected{% endif %}>{{ _('Weekly') }}</option>
                     <option value="monthly" {% if r.frequency=='monthly' %}selected{% endif %}>{{ _('Monthly') }}</option>
@@ -163,22 +163,22 @@
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-monthly-mode" class="text-sm text-gray-600">{{ _('Monthly Mode') }}</label>
-                  <select id="rule-{{ r.id }}-monthly-mode" name="monthly_mode" class="w-full border rounded p-2">
+                  <select id="rule-{{ r.id }}-monthly-mode" name="monthly_mode" class="w-full border rounded-sm p-2">
                     <option value="day_of_month" {% if (r.monthly_mode or 'day_of_month')=='day_of_month' %}selected{% endif %}>{{ _('Same day-of-month') }}</option>
                     <option value="calendar" {% if (r.monthly_mode or 'day_of_month')=='calendar' %}selected{% endif %}>{{ _('Calendar month') }}</option>
                   </select>
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-start-date" class="text-sm text-gray-600">{{ _('Start Date') }}</label>
-                  <input id="rule-{{ r.id }}-start-date" type="date" name="start_date" class="w-full border rounded p-2" value="{{ r.start_date }}">
+                  <input id="rule-{{ r.id }}-start-date" type="date" name="start_date" class="w-full border rounded-sm p-2" value="{{ r.start_date }}">
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-end-date" class="text-sm text-gray-600">{{ _('End Date') }}</label>
-                  <input id="rule-{{ r.id }}-end-date" type="date" name="end_date" class="w-full border rounded p-2" value="{{ r.end_date or '' }}">
+                  <input id="rule-{{ r.id }}-end-date" type="date" name="end_date" class="w-full border rounded-sm p-2" value="{{ r.end_date or '' }}">
                 </div>
                 <div>
                   <label for="rule-{{ r.id }}-edit-strategy" class="text-sm text-gray-600">{{ _('Edit Strategy') }}</label>
-                  <select id="rule-{{ r.id }}-edit-strategy" name="edit_strategy" class="w-full border rounded p-2">
+                  <select id="rule-{{ r.id }}-edit-strategy" name="edit_strategy" class="w-full border rounded-sm p-2">
                     <option value="apply_from" selected>{{ _('Keep history, apply changes from effective date') }}</option>
                     <option value="split_rule">{{ _('Create new rule from effective date (split)') }}</option>
                     <option value="rewrite_all">{{ _('Rewrite entire rule history (destructive)') }}</option>
@@ -196,7 +196,7 @@
                 {% if r.end_date and eff_default > r.end_date %}{% set eff_default = r.end_date %}{% endif -%}
                 <div class="effective-from-group">
                   <label for="rule-{{ r.id }}-effective-from" class="text-sm text-gray-600">{{ _('Effective From') }}</label>
-                  <input id="rule-{{ r.id }}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{{ eff_default }}">
+                  <input id="rule-{{ r.id }}-effective-from" type="date" name="effective_from" class="w-full border rounded-sm p-2" value="{{ eff_default }}">
                   <p class="text-xs text-gray-500 mt-1">{{ _('Used by apply/split strategies.') }}</p>
                 </div>
                 <div class="md:col-span-3 flex justify-end gap-2">
@@ -209,7 +209,7 @@
               <form method="POST" action="/expenses/recurring/delete/{{ r.id }}" class="mt-3 pt-3 border-t flex items-center gap-3 delete-form recurring-delete-form" data-creator="{{ r.creator }}">
                 <input type="hidden" name="user">
                 <label class="text-sm text-gray-600 inline-flex items-center gap-2">
-                  <input type="checkbox" name="delete_entries" value="1" class="rounded"> {{ _('Delete generated entries (unchecked = keep history)') }}
+                  <input type="checkbox" name="delete_entries" value="1" class="rounded-sm"> {{ _('Delete generated entries (unchecked = keep history)') }}
                 </label>
                 <span class="text-xs text-red-600">{{ _('This permanently removes linked generated entries.') }}</span>
                 <button type="submit" class="btn btn-danger">{{ _('Delete Rule') }}</button>
@@ -219,34 +219,34 @@
           {% endfor %}
         </div>
         {% else %}
-        <div class="p-4 bg-gray-50 rounded border">
+        <div class="p-4 bg-gray-50 rounded-sm border">
           <p class="text-gray-500">{{ _('No recurring rules yet. Add one below.') }}</p>
         </div>
         {% endif %}
 
         <!-- Add New Rule Form -->
-        <div class="border rounded p-6 bg-blue-50 mt-6">
+        <div class="border rounded-sm p-6 bg-blue-50 mt-6">
           <h3 class="text-lg font-semibold mb-4">{{ _('Add New Rule') }}</h3>
           <form id="recurring-form" method="POST" action="/expenses" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <input type="hidden" name="form_type" value="recurring">
-            <input type="text" name="title" class="md:col-span-4 p-2 border rounded" placeholder="{{ _('Title (e.g., Milk)') }}" required>
+            <input type="text" name="title" class="md:col-span-4 p-2 border rounded-sm" placeholder="{{ _('Title (e.g., Milk)') }}" required>
             <div class="md:col-span-4">
               <div id="recurring-category-chips" class="mb-2 flex flex-wrap gap-2"></div>
-              <input type="text" name="category" class="w-full p-2 border rounded" placeholder="{{ _('Category (opt)') }}">
+              <input type="text" name="category" class="w-full p-2 border rounded-sm" placeholder="{{ _('Category (opt)') }}">
             </div>
-            <input type="number" step="0.01" name="unit_price" class="md:col-span-4 p-2 border rounded" placeholder="{{ _('Unit price') }}" required>
-            <input type="number" step="0.01" name="default_quantity" class="md:col-span-4 p-2 border rounded" placeholder="{{ _('Default qty') }}" required>
-            <select name="frequency" class="md:col-span-4 p-2 border rounded">
+            <input type="number" step="0.01" name="unit_price" class="md:col-span-4 p-2 border rounded-sm" placeholder="{{ _('Unit price') }}" required>
+            <input type="number" step="0.01" name="default_quantity" class="md:col-span-4 p-2 border rounded-sm" placeholder="{{ _('Default qty') }}" required>
+            <select name="frequency" class="md:col-span-4 p-2 border rounded-sm">
               <option value="daily">{{ _('Daily') }}</option>
               <option value="weekly">{{ _('Weekly') }}</option>
               <option value="monthly">{{ _('Monthly') }}</option>
             </select>
-            <select name="monthly_mode" class="md:col-span-4 p-2 border rounded">
+            <select name="monthly_mode" class="md:col-span-4 p-2 border rounded-sm">
               <option value="day_of_month">{{ _('Monthly mode: Same day-of-month') }}</option>
               <option value="calendar">{{ _('Monthly mode: Calendar boundary') }}</option>
             </select>
-            <input type="date" name="start_date" class="md:col-span-6 p-2 border rounded" placeholder="{{ _('Start') }}">
-            <input type="date" name="end_date" class="md:col-span-6 p-2 border rounded" placeholder="{{ _('End (optional)') }}">
+            <input type="date" name="start_date" class="md:col-span-6 p-2 border rounded-sm" placeholder="{{ _('Start') }}">
+            <input type="date" name="end_date" class="md:col-span-6 p-2 border rounded-sm" placeholder="{{ _('End (optional)') }}">
             <input type="hidden" name="creator" id="recCreator">
             {% if split_people %}
             <div class="md:col-span-12">
@@ -271,18 +271,18 @@
           
           <div>
             <label for="currency-input" class="text-sm text-gray-600 font-semibold">{{ _('Currency symbol') }}</label>
-            <input type="text" name="currency" id="currency-input" class="w-full border rounded p-2 mt-1" placeholder="₹">
+            <input type="text" name="currency" id="currency-input" class="w-full border rounded-sm p-2 mt-1" placeholder="₹">
           </div>
           
           <div>
             <label for="fraction-factor-input" class="text-sm text-gray-600 font-semibold">{{ _('Fraction factor') }}</label>
-            <input type="number" min="1" step="1" name="fraction_factor" id="fraction-factor-input" class="w-full border rounded p-2 mt-1" value="{{ expense_settings.fraction_factor if expense_settings is defined and expense_settings.fraction_factor is defined else 100 }}" placeholder="100">
+            <input type="number" min="1" step="1" name="fraction_factor" id="fraction-factor-input" class="w-full border rounded-sm p-2 mt-1" value="{{ expense_settings.fraction_factor if expense_settings is defined and expense_settings.fraction_factor is defined else 100 }}" placeholder="100">
             <p class="text-xs text-gray-500 mt-2">{{ _('How many lower currency units make one main unit, like ₹1 contains 100 paise. Common values: 1, 100, 1000.') }}</p>
           </div>
           
           <div>
             <label for="categories-input" class="text-sm text-gray-600 font-semibold">{{ _('Categories (comma separated)') }}</label>
-            <input type="text" name="categories" id="categories-input" class="w-full border rounded p-2 mt-1" placeholder="{{ _('Groceries, Utilities, Housing') }}">
+            <input type="text" name="categories" id="categories-input" class="w-full border rounded-sm p-2 mt-1" placeholder="{{ _('Groceries, Utilities, Housing') }}">
             <div id="category-chips" class="mt-3 flex flex-wrap gap-2"></div>
           </div>
           
@@ -299,11 +299,11 @@
           <div class="grid grid-cols-2 gap-3 items-center">
             <label for="budget-overall" class="text-sm font-semibold text-gray-600">{{ _('Overall') }}</label>
             <input type="hidden" name="budget_category" value="">
-            <input type="number" min="0" step="any" name="budget_amount" id="budget-overall" class="border rounded p-2" value="{{ budgets.get('', '') }}" placeholder="{{ _('No budget') }}">
+            <input type="number" min="0" step="any" name="budget_amount" id="budget-overall" class="border rounded-sm p-2" value="{{ budgets.get('', '') }}" placeholder="{{ _('No budget') }}">
             {% for category in budget_categories %}
             <label for="budget-cat-{{ loop.index }}" class="text-sm text-gray-600">{{ category }}</label>
             <input type="hidden" name="budget_category" value="{{ category }}">
-            <input type="number" min="0" step="any" name="budget_amount" id="budget-cat-{{ loop.index }}" class="border rounded p-2" value="{{ budgets.get(category, '') }}" placeholder="{{ _('No budget') }}">
+            <input type="number" min="0" step="any" name="budget_amount" id="budget-cat-{{ loop.index }}" class="border rounded-sm p-2" value="{{ budgets.get(category, '') }}" placeholder="{{ _('No budget') }}">
             {% endfor %}
           </div>
           {% if not budget_categories %}

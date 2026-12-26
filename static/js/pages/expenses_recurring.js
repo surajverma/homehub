@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // Render category chips
   const chips = document.getElementById('category-chips');
-  chips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+  chips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded-sm bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
   chips.addEventListener('click', (e)=>{
     const btn = e.target.closest('button.add-cat'); if(!btn) return;
     const cat = btn.getAttribute('data-cat') || '';
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // Recurring category chips for add form
   const recChips = document.getElementById('recurring-category-chips');
   if (recChips){
-    recChips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+    recChips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded-sm bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
     recChips.addEventListener('click', (e)=>{
       const btn = e.target.closest('button.add-cat'); if(!btn) return;
       const cat = btn.getAttribute('data-cat') || '';
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // Edit category chips
   document.querySelectorAll('.edit-category-chips').forEach(container => {
-    container.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+    container.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded-sm bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
     container.addEventListener('click', (e)=>{
       const btn = e.target.closest('button.add-cat'); if(!btn) return;
       const cat = btn.getAttribute('data-cat') || '';

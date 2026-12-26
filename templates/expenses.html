@@ -43,7 +43,7 @@
     {# Rules and settings are not needed every day, so a quiet link rather than a card #}
     <div class="flex flex-wrap items-center gap-1">
       {{ trash_link('expenses') }}
-      <a href="/expenses/recurring" class="btn btn-ghost btn-sm flex-shrink-0 sm:mt-1" style="color: var(--primary-text);"><i class="fas fa-gear" aria-hidden="true"></i>{{ _('Recurring rules & config') }}</a>
+      <a href="/expenses/recurring" class="btn btn-ghost btn-sm shrink-0 sm:mt-1" style="color: var(--primary-text);"><i class="fas fa-gear" aria-hidden="true"></i>{{ _('Recurring rules & config') }}</a>
     </div>
   </div>
 
@@ -126,15 +126,15 @@
 
     <!-- Monthly Summary Sidebar -->
     <div class="xl:col-span-12 2xl:col-span-4 card p-4 monthly-summary-container relative z-0">
-      <div class="flex-shrink-0 flex items-center justify-between mb-3">
+      <div class="shrink-0 flex items-center justify-between mb-3">
         <h3 class="text-lg font-bold">{{ _('Entries This Month') }}</h3>
-        <label id="select-all-label" class="text-sm flex items-center gap-2" style="display: none;"><input type="checkbox" id="select-all-month" class="rounded"> {{ _('Select all') }}</label>
+        <label id="select-all-label" class="text-sm flex items-center gap-2" style="display: none;"><input type="checkbox" id="select-all-month" class="rounded-sm"> {{ _('Select all') }}</label>
       </div>
-      <form id="bulk-delete-form" method="POST" action="/expenses/bulk-delete" class="flex-grow overflow-y-auto pr-2 no-scrollbar" style="max-height:480px">
+      <form id="bulk-delete-form" method="POST" action="/expenses/bulk-delete" class="grow overflow-y-auto pr-2 no-scrollbar" style="max-height:480px">
         <input type="hidden" name="user" id="bulk-user">
         <div id="monthly-entries-list"></div>
       </form>
-      <div id="monthly-total-footer" class="flex-shrink-0 border-t pt-3 mt-3 flex justify-between items-center">
+      <div id="monthly-total-footer" class="shrink-0 border-t pt-3 mt-3 flex justify-between items-center">
         <div class="flex items-center gap-3">
           <button id="bulk-delete-btn" class="btn btn-danger" style="display: none;">{{ _('Delete Selected') }}</button>
           <a id="export-csv-link" href="/expenses/export.csv" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fas fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>
@@ -145,14 +145,14 @@
           <span id="monthly-total-amount" class="text-lg font-bold">₹0.00</span>
         </div>
       </div>
-      <details class="flex-shrink-0 mt-3 text-sm">
+      <details class="shrink-0 mt-3 text-sm">
         <summary class="cursor-pointer text-gray-500">{{ _('Export a date range') }}</summary>
         <form method="GET" action="/expenses/export.csv" class="mt-2 flex flex-wrap items-end gap-2">
           <label class="text-xs text-gray-600">{{ pgettext('date range', 'From') }}
-            <input type="date" name="start" class="mt-1 block border rounded p-1" required>
+            <input type="date" name="start" class="mt-1 block border rounded-sm p-1" required>
           </label>
           <label class="text-xs text-gray-600">{{ pgettext('date range', 'To') }}
-            <input type="date" name="end" class="mt-1 block border rounded p-1" required>
+            <input type="date" name="end" class="mt-1 block border rounded-sm p-1" required>
           </label>
           <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-file-csv" aria-hidden="true"></i>{{ _('Export') }}</button>
         </form>
@@ -192,7 +192,7 @@
 </div>
 
 <!-- Add/Edit Expense Modal -->
-<div id="expense-modal" class="modal fixed inset-0 z-50 bg-black bg-opacity-50 items-center justify-center p-4 hidden">
+<div id="expense-modal" class="modal fixed inset-0 z-50 bg-black/50 items-center justify-center p-4 hidden">
   <div class="modal-content card w-full max-w-md p-6 transform scale-95">
     <h2 class="text-2xl font-bold mb-4" id="modal-title">{{ _('Add Expense') }}</h2>
     <form id="expense-form" method="POST" action="/expenses">
@@ -201,43 +201,43 @@
       <div class="space-y-3">
         <div>
           <label for="expense-date" class="text-sm text-gray-600">{{ _('Date') }}</label>
-          <input type="date" id="expense-date" name="date" class="mt-1 block w-full border rounded p-2" required>
+          <input type="date" id="expense-date" name="date" class="mt-1 block w-full border rounded-sm p-2" required>
         </div>
         <div>
           <label for="expense-title" class="text-sm text-gray-600">{{ _('Title') }}</label>
-          <input type="text" id="expense-title" name="title" class="mt-1 block w-full border rounded p-2" required>
+          <input type="text" id="expense-title" name="title" class="mt-1 block w-full border rounded-sm p-2" required>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="expense-category" class="text-sm text-gray-600">{{ _('Category') }}</label>
-            <input type="text" id="expense-category" name="category" class="mt-1 block w-full border rounded p-2" placeholder="{{ _('e.g., Groceries') }}">
+            <input type="text" id="expense-category" name="category" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('e.g., Groceries') }}">
             <div id="modal-category-chips" class="mt-2 flex flex-wrap gap-2"></div>
           </div>
           <div>
             <label for="expense-quantity" class="text-sm text-gray-600">{{ _('Quantity') }}</label>
-            <input type="number" step="0.01" id="expense-quantity" name="quantity" class="mt-1 block w-full border rounded p-2" placeholder="{{ _('optional') }}">
+            <input type="number" step="0.01" id="expense-quantity" name="quantity" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('optional') }}">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="expense-unit-price" class="text-sm text-gray-600">{{ _('Unit Price') }}</label>
-            <input type="number" step="0.01" id="expense-unit-price" name="unit_price" class="mt-1 block w-full border rounded p-2" placeholder="{{ _('optional') }}">
+            <input type="number" step="0.01" id="expense-unit-price" name="unit_price" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('optional') }}">
           </div>
           <div>
             <label for="expense-amount" class="text-sm text-gray-600">{{ _('Total Amount') }}</label>
-            <input type="number" step="0.01" id="expense-amount" name="amount" class="mt-1 block w-full border rounded p-2" required>
+            <input type="number" step="0.01" id="expense-amount" name="amount" class="mt-1 block w-full border rounded-sm p-2" required>
           </div>
         </div>
         <div>
           <label for="expense-payer" class="text-sm text-gray-600">{{ _('Paid by') }}</label>
           {% if split_people %}
-          <select id="expense-payer" name="payer" class="mt-1 block w-full border rounded p-2" required>
+          <select id="expense-payer" name="payer" class="mt-1 block w-full border rounded-sm p-2" required>
             {% for member in split_people %}
             <option value="{{ member }}">{{ member }}</option>
             {% endfor %}
           </select>
           {% else %}
-          <input type="text" id="expense-payer" name="payer" class="mt-1 block w-full border rounded p-2" required>
+          <input type="text" id="expense-payer" name="payer" class="mt-1 block w-full border rounded-sm p-2" required>
           {% endif %}
         </div>
         {% if split_people %}

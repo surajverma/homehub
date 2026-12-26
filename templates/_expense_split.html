@@ -4,7 +4,7 @@
   <input type="hidden" name="split_present" value="1">
   <div class="flex items-center justify-between gap-2">
     <label class="text-sm text-gray-600">{{ _('Split with') }}</label>
-    <select name="split_mode" class="split-mode border rounded p-1 text-sm" aria-label="{{ _('Split method') }}">
+    <select name="split_mode" class="split-mode border rounded-sm p-1 text-sm" aria-label="{{ _('Split method') }}">
       <option value="equal" {% if mode == 'equal' %}selected{% endif %}>{{ _('Equally') }}</option>
       <option value="shares" {% if mode == 'shares' %}selected{% endif %}>{{ _('By shares') }}</option>
       <option value="percent" {% if mode == 'percent' %}selected{% endif %}>{{ _('By percentage') }}</option>
@@ -18,13 +18,13 @@
     {% for member in ns.members %}
     <div class="split-row flex items-center justify-between gap-2 text-sm">
       <label class="inline-flex items-center gap-2 min-w-0">
-        <input type="checkbox" name="split_with" value="{{ member }}" class="rounded split-member" {% if selected and member in selected %}checked{% endif %}>
+        <input type="checkbox" name="split_with" value="{{ member }}" class="rounded-sm split-member" {% if selected and member in selected %}checked{% endif %}>
         <span class="min-w-0">
           <span class="block truncate">{{ member }}</span>
           <span class="split-share block text-xs text-gray-500"></span>
         </span>
       </label>
-      <input type="number" step="any" min="0" name="split_weight__{{ member }}" value="{{ weights.get(member, '') }}" class="split-weight border rounded text-right hidden" aria-label="{{ _('%(name)s split value', name=member) }}">
+      <input type="number" step="any" min="0" name="split_weight__{{ member }}" value="{{ weights.get(member, '') }}" class="split-weight border rounded-sm text-right hidden" aria-label="{{ _('%(name)s split value', name=member) }}">
     </div>
     {% endfor %}
   </div>

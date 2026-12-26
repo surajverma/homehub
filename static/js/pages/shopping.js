@@ -106,7 +106,7 @@ document.addEventListener('user-switched', applyShoppingUserContext);
                 <div>
                     <label for="editTagInput" class="block text-sm mb-1">${th('Tags')}</label>
                     <div id="editTagWrap" class="flex flex-wrap gap-2 border rounded-lg p-2">
-                        <input type="text" id="editTagInput" class="flex-1 min-w-[140px] outline-none bg-transparent" placeholder="${th('Add tag and press Enter')}" />
+                        <input type="text" id="editTagInput" class="flex-1 min-w-[140px] outline-hidden bg-transparent" placeholder="${th('Add tag and press Enter')}" />
                     </div>
                             <div class="mt-2 flex flex-wrap gap-2 text-xs" id="editTagLibrary"></div>
                 </div>

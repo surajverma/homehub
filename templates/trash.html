@@ -7,7 +7,7 @@
             <p class="page-subtitle">{{ _('What was deleted in the last 7 days, newest first. After 7 days it is deleted for good.') }}</p>
         </div>
         {% if current %}
-        <a href="{{ url_for(current.endpoint) }}" class="btn btn-ghost btn-sm flex-shrink-0 self-start sm:mt-1" style="color: var(--primary-text);"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to %(page)s', page=current.label) }}</a>
+        <a href="{{ url_for(current.endpoint) }}" class="btn btn-ghost btn-sm shrink-0 self-start sm:mt-1" style="color: var(--primary-text);"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to %(page)s', page=current.label) }}</a>
         {% endif %}
     </div>
 
@@ -36,7 +36,7 @@
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:flex-shrink-0 trash-actions" data-owner="{{ e.owner }}">
+            <div class="flex items-center gap-2 sm:shrink-0 trash-actions" data-owner="{{ e.owner }}">
                 <form method="POST" action="{{ url_for('main.trash_restore', entry_id=e.id) }}">
                     <input type="hidden" name="user">
                     <input type="hidden" name="stamp" value="{{ stamp(e) }}">

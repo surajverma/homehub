@@ -12,7 +12,7 @@
         <form method="POST" action="/chores/settings" class="flex items-center gap-2 text-sm hidden" id="homepageToggleForm">
             <input type="hidden" name="user" id="settingsUser">
             <label class="inline-flex items-center gap-2 hidden" id="homepageToggleWrap">
-                <input type="checkbox" name="show_chores_on_homepage" class="rounded" {% if show_chores_on_homepage %}checked{% endif %}>
+                <input type="checkbox" name="show_chores_on_homepage" class="rounded-sm" {% if show_chores_on_homepage %}checked{% endif %}>
                 <span class="text-gray-600 dark:text-gray-300">{{ _('Show on welcome page') }}</span>
             </label>
             <button type="submit" class="btn btn-secondary hidden" id="homepageSaveBtn">{{ _('Save') }}</button>
@@ -32,7 +32,7 @@
             </div>
             <div class="md:col-span-4">
                 <label for="tagInput" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Tags (assignees, context)') }}</label>
-                <div class="flex flex-wrap gap-2 rounded items-start h-10" id="tagInputWrap">
+                <div class="flex flex-wrap gap-2 rounded-sm items-start h-10" id="tagInputWrap">
                     <input type="text" id="tagInput" class="flex-1 min-w-[140px] h-full" placeholder="{{ _('Add tag and press Enter') }}">
                 </div>
                 <input type="hidden" name="tags" id="tagsField" value="{{ form_tags if form_tags is defined else '[]' }}">
@@ -51,7 +51,7 @@
             </div>
             <div class="md:col-span-12 flex justify-start pt-1">
                 <label class="inline-flex items-center gap-2 text-sm">
-                    <input type="checkbox" id="isRecurringChore" name="is_recurring" class="rounded" {% if form_is_recurring is defined and form_is_recurring %}checked{% endif %}>
+                    <input type="checkbox" id="isRecurringChore" name="is_recurring" class="rounded-sm" {% if form_is_recurring is defined and form_is_recurring %}checked{% endif %}>
                     <span>{{ _('Recurring chore') }}</span>
                 </label>
             </div>
@@ -135,8 +135,8 @@
     </ul>
 </div>
 
-<script src="{{ url_for('static', filename='js/tags.js') }}"></script>
-<script src="{{ url_for('static', filename='js/form_tags.js') }}"></script>
+<script src="{{ asset_url('js/tags.js') }}"></script>
+<script src="{{ asset_url('js/form_tags.js') }}"></script>
 <script src="{{ asset_url('js/pages/chores.js') }}"></script>
 <script src="{{ asset_url('js/pages/chores_suggestions.js') }}"></script>
 {% endblock %}

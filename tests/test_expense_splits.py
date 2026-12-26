@@ -439,7 +439,7 @@ def test_rule_edit_form_keeps_former_members(client):
         db.session.commit()
     html = client.get('/expenses/recurring').get_data(as_text=True)
     assert 'name="split_weight__Dave" value="2' in html
-    assert 'value="Dave" class="rounded split-member" checked' in html
+    assert 'value="Dave" class="rounded-sm split-member" checked' in html
 
 
 @pytest.mark.parametrize('field', ['amount', 'unit_price', 'quantity'])

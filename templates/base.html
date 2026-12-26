@@ -132,6 +132,15 @@
     </script>
 </head>
 <body class="min-h-screen flex flex-col">
+    {# Tailwind 4 needs Safari 16.4, Chrome 111 or Firefox 128. Inline styles and old-style script on purpose:
+       this has to work in exactly the browsers where the stylesheet does not. #}
+    <div id="oldBrowserNotice" role="alert" style="display:none; padding:12px 16px; background:#fef3c7; color:#78350f; font-family:sans-serif; font-size:14px; text-align:center;">{{ _('This browser is too old to show HomeHub properly. Please update your browser.') }}</div>
+    <script>
+        (function(){
+            var ok = window.CSS && CSS.supports && CSS.registerProperty && CSS.supports('color', 'color-mix(in oklab, red, red)');
+            if (!ok) document.getElementById('oldBrowserNotice').style.display = 'block';
+        })();
+    </script>
     <div class="flex flex-1">
         <!-- Global JSON data for client scripts -->
         <script id="familyData" type="application/json">{{ config.family_members | tojson }}</script>

@@ -17,7 +17,7 @@ window.REMINDERS_CAL_START = (function(){
 </script>
 {% if not calendar_only and config.weather and config.weather.enabled %}
 <script id="weatherConfigData" type="application/json">{{ config.weather|tojson }}</script>
-<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+<script src="{{ asset_url('js/weather.js') }}"></script>
 {% endif %}
 {% endblock %}
 {% block content %}
@@ -31,7 +31,7 @@ window.REMINDERS_CAL_START = (function(){
 					<h1 class="text-2xl md:text-[1.75rem] md:leading-9 font-bold tracking-tight mb-1">{{ _('Welcome to %(name)s', name=config.instance_name) }}</h1>
 					<p class="text-sm text-gray-500">{{ _('Pick a tool from the left to get started.') }}</p>
 				</div>
-				<div class="flex flex-col items-start text-left gap-0.5 md:flex-col md:items-end md:text-right md:gap-1 flex-shrink-0">
+				<div class="flex flex-col items-start text-left gap-0.5 md:flex-col md:items-end md:text-right md:gap-1 shrink-0">
 					<div class="text-lg md:text-2xl font-semibold tabular-nums text-gray-800 dark:text-gray-200" id="currentTime">--:--:--</div>
 					<div class="text-xs md:text-sm text-gray-500" id="currentDate"></div>
 				</div>
@@ -76,7 +76,7 @@ window.REMINDERS_CAL_START = (function(){
 				<div class="text-sm text-gray-500">{{ _('No notices yet. Admin can post one below.') }}</div>
 			{% endif %}
 			<form method="POST" action="/notice" class="mt-4 space-y-2" id="noticeForm">
-				<textarea name="content" rows="4" aria-label="{{ _('Notice text') }}" class="w-full p-2 border rounded" placeholder="{{ _('Leave blank and submit to clear the notice') }}"></textarea>
+				<textarea name="content" rows="4" aria-label="{{ _('Notice text') }}" class="w-full p-2 border rounded-sm" placeholder="{{ _('Leave blank and submit to clear the notice') }}"></textarea>
 				<input type="hidden" name="user" value="">
 				<button type="submit" class="btn btn-primary">{{ _('Update Notice (Admin)') }}</button>
 			</form>
@@ -98,7 +98,7 @@ window.REMINDERS_CAL_START = (function(){
 						{% set st = who_statuses.get(member) %}
 						<span class="px-2 py-1 rounded-full border bg-white flex items-center gap-1.5" data-member="{{ member }}">
 							<span class="font-medium">{{ member }}</span>
-							<span class="status-pill px-1.5 py-0.5 rounded text-[10px] leading-none
+							<span class="status-pill px-1.5 py-0.5 rounded-sm text-[10px] leading-none
 							{% if st == 'Home' %} bg-green-100 text-green-700 border border-green-300
 							{% elif st == 'Away' %} bg-gray-100 text-gray-600 border border-gray-300
 							{% elif st == 'Out' %} bg-amber-100 text-amber-700 border border-amber-300
@@ -112,7 +112,7 @@ window.REMINDERS_CAL_START = (function(){
 				<form id="whoUnifiedForm" method="POST" action="/whoishome" onsubmit="return false" class="flex flex-wrap items-center gap-2 text-xs" data-ajax="1">
 					<input type="hidden" name="action" id="whoAction" value="update">
 					<input type="hidden" name="name" id="whoName" value="">
-					<select name="status" aria-label="{{ _('My status') }}" class="border rounded p-1 text-xs">
+					<select name="status" aria-label="{{ _('My status') }}" class="border rounded-sm p-1 text-xs">
 						<option value="Home">{{ who_labels['Home'] }}</option>
 						<option value="Away">{{ who_labels['Away'] }}</option>
 						<option value="Out">{{ who_labels['Out'] }}</option>
@@ -135,7 +135,7 @@ window.REMINDERS_CAL_START = (function(){
 				</div>
 				<form id="memberStatusForm" action="/status/update" method="POST" class="flex items-center gap-2 text-xs">
 					<input type="hidden" name="name" id="memberStatusName" value="">
-					<input type="text" name="text" placeholder="{{ _('My status') }}" aria-label="{{ _('My status') }}" class="flex-1 border rounded p-1" />
+					<input type="text" name="text" placeholder="{{ _('My status') }}" aria-label="{{ _('My status') }}" class="flex-1 border rounded-sm p-1" />
 					<button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
 				</form>
 				<form id="memberStatusDelete" action="/status/delete" method="POST" class="mt-2 text-right">
@@ -163,7 +163,7 @@ window.REMINDERS_CAL_START = (function(){
 							{% if chore.due_date %} • {{ _('Due %(date)s', date=chore.due_date.strftime('%Y-%m-%d')) }}{% endif %}
 						</div>
 					</div>
-					{% if chore.recurring_id %}<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">{{ _('Recurring') }}</span>{% endif %}
+					{% if chore.recurring_id %}<span class="text-[10px] px-2 py-0.5 rounded-sm bg-indigo-100 text-indigo-700">{{ _('Recurring') }}</span>{% endif %}
 				</li>
 				{% endfor %}
 			</ul>
@@ -191,7 +191,7 @@ window.REMINDERS_CAL_START = (function(){
 			{% else %}
 			{# Backups hold everyone's data and may contain the site password, so the page needs a real admin password #}
 			<p class="text-sm mb-2">{{ _('Set an admin password to use backups. On the server, run:') }}</p>
-			<pre class="text-xs border rounded p-2 overflow-x-auto mb-2">docker exec -it homehub flask set-admin-password</pre>
+			<pre class="text-xs border rounded-sm p-2 overflow-x-auto mb-2">docker exec -it homehub flask set-admin-password</pre>
 			{% set readme_link %}<a href="https://github.com/surajverma/homehub#backup-and-restore" target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--primary-text);">README</a>{% endset -%}
 			<p class="text-xs text-gray-500">{{ _('Until then, you can make and restore backups on the server with flask backup and flask restore. See the %(link)s for details.')|html_params(link=readme_link) }}</p>
 			<p class="text-xs text-gray-500 mt-2">{{ _('API tokens are managed on the server with flask api-token until an admin password is set.') }}</p>
@@ -224,38 +224,38 @@ window.REMINDERS_CAL_START = (function(){
 			</div>
 			<div id="calendarModuleTools" class="{{ '' if calendar_only else 'hidden' }} mb-3 space-y-2">
 				<div class="flex flex-wrap items-center gap-2">
-					<input id="calendarSearch" type="text" aria-label="{{ _('Search reminders') }}" class="h-10 flex-1 min-w-[220px] border rounded p-2 text-sm" placeholder="{{ _('Search reminders by title or description') }}">
-					<a href="{{ url_for('main.trash_page', module='reminders') }}" id="trashLink" class="h-8 px-3 text-xs rounded border bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-1" title="{{ _('Deleted reminders, restorable for 7 days') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ _('Trash') }}</a>
+					<input id="calendarSearch" type="text" aria-label="{{ _('Search reminders') }}" class="h-10 flex-1 min-w-[220px] border rounded-sm p-2 text-sm" placeholder="{{ _('Search reminders by title or description') }}">
+					<a href="{{ url_for('main.trash_page', module='reminders') }}" id="trashLink" class="h-8 px-3 text-xs rounded-sm border bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-1" title="{{ _('Deleted reminders, restorable for 7 days') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ _('Trash') }}</a>
 				</div>
 				<div class="text-xs text-gray-500">{{ _('Drag reminder cards onto a date to reschedule.') }}</div>
-				<div id="upcomingTimeline" class="border rounded bg-white p-2"></div>
+				<div id="upcomingTimeline" class="border rounded-sm bg-white p-2"></div>
 			</div>
 			<!-- Inline form now appears directly under header -->
 			<div id="reminderInlineFormWrap" class="hidden mb-3">
-				<form id="reminderInlineForm" class="space-y-3 bg-gray-50 dark:bg-slate-800/60 border rounded p-3">
+				<form id="reminderInlineForm" class="space-y-3 bg-gray-50 dark:bg-slate-800/60 border rounded-sm p-3">
 					<input type="hidden" name="id" value="">
 					<div>
 						<label for="reminder-title" class="block text-xs font-semibold mb-1">{{ _('Title') }}</label>
-						<input id="reminder-title" type="text" name="title" required class="w-full h-10 border rounded p-2 text-sm" placeholder="{{ _('Reminder title') }}">
+						<input id="reminder-title" type="text" name="title" required class="w-full h-10 border rounded-sm p-2 text-sm" placeholder="{{ _('Reminder title') }}">
 					</div>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 						<div>
 							<label for="reminder-date" class="block text-xs font-semibold mb-1">{{ _('Start Date') }}</label>
-							<input id="reminder-date" name="date" required type="date" class="h-10 w-full border rounded p-2 text-sm">
+							<input id="reminder-date" name="date" required type="date" class="h-10 w-full border rounded-sm p-2 text-sm">
 						</div>
 						<div>
 							<label for="reminder-time" class="block text-xs font-semibold mb-1">{{ _('Start Time') }} <span class="text-gray-500 font-normal">{{ _('(Optional)') }}</span></label>
-							<input id="reminder-time" name="time" type="time" class="h-10 w-full border rounded p-2 text-sm" aria-label="{{ _('Start time (optional)') }}">
+							<input id="reminder-time" name="time" type="time" class="h-10 w-full border rounded-sm p-2 text-sm" aria-label="{{ _('Start time (optional)') }}">
 						</div>
 					</div>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 						<div>
 							<label for="reminder-end-date" class="block text-xs font-semibold mb-1">{{ _('End Date') }} <span class="text-gray-500 font-normal">{{ _('(Optional)') }}</span></label>
-							<input id="reminder-end-date" name="end_date" type="date" class="h-10 w-full border rounded p-2 text-sm" aria-label="{{ _('End date (optional)') }}">
+							<input id="reminder-end-date" name="end_date" type="date" class="h-10 w-full border rounded-sm p-2 text-sm" aria-label="{{ _('End date (optional)') }}">
 						</div>
 						<div>
 							<label for="reminder-end-time" class="block text-xs font-semibold mb-1">{{ _('End Time') }} <span class="text-gray-500 font-normal">{{ _('(Optional)') }}</span></label>
-							<input id="reminder-end-time" name="end_time" type="time" class="h-10 w-full border rounded p-2 text-sm" aria-label="{{ _('End time (optional)') }}">
+							<input id="reminder-end-time" name="end_time" type="time" class="h-10 w-full border rounded-sm p-2 text-sm" aria-label="{{ _('End time (optional)') }}">
 						</div>
 					</div>
 					<div class="text-[11px] text-gray-500">{{ _('If Start Time and End Date/Time are blank, this is treated as an all-day reminder. If End Date/Time is set, this reminder spans that duration.') }}</div>
@@ -263,10 +263,10 @@ window.REMINDERS_CAL_START = (function(){
 						<div class="flex items-end justify-between gap-3">
 							<div class="flex-1">
 								<label for="reminder-category" class="block text-xs font-semibold mb-1">{{ _('Category') }}</label>
-								<select id="reminder-category" name="category" class="h-10 w-full border rounded p-2 text-sm"></select>
+								<select id="reminder-category" name="category" class="h-10 w-full border rounded-sm p-2 text-sm"></select>
 							</div>
-							<label class="inline-flex items-center gap-2 text-xs flex-shrink-0 mb-1">
-								<input type="checkbox" name="is_recurring" class="rounded">
+							<label class="inline-flex items-center gap-2 text-xs shrink-0 mb-1">
+								<input type="checkbox" name="is_recurring" class="rounded-sm">
 								<span>{{ _('Recurring') }}</span>
 							</label>
 						</div>
@@ -275,8 +275,8 @@ window.REMINDERS_CAL_START = (function(){
 					<div id="recurrenceControls" class="hidden space-y-2">
 						<div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
 							<label for="reminder-rec-interval" class="text-xs text-gray-700 self-center">{{ _('Repeat this every') }}</label>
-							<input id="reminder-rec-interval" name="rec_interval" type="number" min="1" step="1" value="1" class="h-10 w-full border rounded p-2 text-sm" aria-label="{{ _('Recurrence interval') }}">
-							<select name="rec_unit" class="h-10 w-full border rounded p-2 text-sm" aria-label="{{ _('Recurrence unit') }}">
+							<input id="reminder-rec-interval" name="rec_interval" type="number" min="1" step="1" value="1" class="h-10 w-full border rounded-sm p-2 text-sm" aria-label="{{ _('Recurrence interval') }}">
+							<select name="rec_unit" class="h-10 w-full border rounded-sm p-2 text-sm" aria-label="{{ _('Recurrence unit') }}">
 								<option value="day">{{ _('day') }}</option>
 								<option value="week">{{ _('week') }}</option>
 								<option value="month">{{ _('month') }}</option>
@@ -285,13 +285,13 @@ window.REMINDERS_CAL_START = (function(){
 						</div>
 						<div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
 							<label for="reminder-rec-end-date" class="text-xs text-gray-700 self-center">{{ _('till') }}</label>
-							<input id="reminder-rec-end-date" name="rec_end_date" type="date" class="h-10 w-full border rounded p-2 text-sm" placeholder="{{ _('End date (optional)') }}" aria-label="{{ _('End date (optional)') }}">
+							<input id="reminder-rec-end-date" name="rec_end_date" type="date" class="h-10 w-full border rounded-sm p-2 text-sm" placeholder="{{ _('End date (optional)') }}" aria-label="{{ _('End date (optional)') }}">
 						</div>
-						<div id="recurrenceGuardrail" class="hidden border border-amber-300 bg-amber-50 rounded p-2 text-xs text-amber-800"></div>
+						<div id="recurrenceGuardrail" class="hidden border border-amber-300 bg-amber-50 rounded-sm p-2 text-xs text-amber-800"></div>
 					</div>
 					<div>
 						<label for="reminder-description" class="block text-xs font-semibold mb-1">{{ _('Description') }}</label>
-						<textarea id="reminder-description" name="description" rows="2" class="w-full border rounded p-2 text-sm"></textarea>
+						<textarea id="reminder-description" name="description" rows="2" class="w-full border rounded-sm p-2 text-sm"></textarea>
 					</div>
 					<div class="flex gap-2 justify-end pt-2 border-t">
 						<button type="button" id="reminderCancelBtn" class="btn btn-secondary">{{ _('Cancel') }}</button>
@@ -300,7 +300,7 @@ window.REMINDERS_CAL_START = (function(){
 				</form>
 			</div>
 			<form id="bulkDeleteForm" class="mb-2" data-creator="" >
-				<div id="remindersBulkBar" class="hidden flex items-center gap-3 bg-red-50 border border-red-200 rounded p-2 text-xs">
+				<div id="remindersBulkBar" class="hidden flex items-center gap-3 bg-red-50 border border-red-200 rounded-sm p-2 text-xs">
 					<span>{{ _('%(count)s selected')|html_params(count='<span id="bulkCount">0</span>'|safe) }}</span>
 					<input type="hidden" id="bulkIds" value="">
 					<input type="hidden" id="bulkUser" name="creator" value="">
@@ -311,7 +311,7 @@ window.REMINDERS_CAL_START = (function(){
 			<div class="flex items-center justify-between mb-1 text-[11px] text-gray-500">
 				<div id="reminderCategorySummary" class="flex flex-wrap gap-2"></div>
 			</div>
-			<div id="remindersScroll" class="space-y-2 border rounded p-2 bg-white" aria-label="{{ _('Reminders list') }}"></div>
+			<div id="remindersScroll" class="space-y-2 border rounded-sm p-2 bg-white" aria-label="{{ _('Reminders list') }}"></div>
 			<noscript>
 				<div class="mt-4 text-sm text-gray-600">{{ _('JavaScript disabled: reminders editing requires JS. Existing reminder counts are shown on the calendar only.') }}</div>
 			</noscript>

@@ -2,7 +2,7 @@
 
 This file is for anyone changing HomeHub, people and coding agents alike. Read it before you open a pull request.
 
-HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja templates and Tailwind 3, shipped as a Docker image. It runs on a home network for one household, and people upgrade by pulling a new image over their existing data. Most rules below exist to keep those upgrades safe.
+HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja templates and Tailwind 4, shipped as a Docker image. It runs on a home network for one household, and people upgrade by pulling a new image over their existing data. Most rules below exist to keep those upgrades safe.
 
 ## Layout
 
@@ -98,7 +98,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Front end
 
-- Tailwind 3. Dark mode is switched on by `data-theme="dark"` on `<html>` (`darkMode: ['selector', '[data-theme="dark"]']` in `tailwind.config.js`), not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
+- Tailwind 4, set up in `static/input.css` (there is no `tailwind.config.js`). Dark mode is switched on by `data-theme="dark"` on `<html>`, not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
 - `static/output.css` is built by `npm run build:css` and is not committed.
 
 ## Files that must not be committed

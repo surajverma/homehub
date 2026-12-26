@@ -21,7 +21,7 @@
             </div>
             <div class="md:col-span-4">
                 <label for="tagInput" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Tags (stores, categories)') }}</label>
-                <div class="flex flex-wrap gap-2 rounded items-start h-10" id="tagInputWrap">
+                <div class="flex flex-wrap gap-2 rounded-sm items-start h-10" id="tagInputWrap">
                     <input type="text" id="tagInput" class="flex-1 min-w-[140px] h-full" placeholder="{{ _('Add tag and press Enter') }}">
                 </div>
                 <input type="hidden" name="tags" id="tagsField" value="[]">
@@ -70,8 +70,8 @@
 </div>
 
 {% block extra_head %}{% endblock %}
-<script src="{{ url_for('static', filename='js/tags.js') }}"></script>
-<script src="{{ url_for('static', filename='js/form_tags.js') }}"></script>
+<script src="{{ asset_url('js/tags.js') }}"></script>
+<script src="{{ asset_url('js/form_tags.js') }}"></script>
 <script id="shoppingSuggestions" type="application/json">{{ suggestions|tojson|safe }}</script>
 <script src="{{ asset_url('js/pages/shopping.js') }}"></script>
 {% endblock %}

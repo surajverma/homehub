@@ -2,7 +2,7 @@
 {% from "_trash_link.html" import trash_link %}
 {% block content %}
 <!-- Quill Editor CSS (local) -->
-<link href="{{ url_for('static', filename='quill/quill.snow.css') }}" rel="stylesheet">
+<link href="{{ asset_url('quill/quill.snow.css') }}" rel="stylesheet">
 
 <div class="max-w-5xl mx-auto">
     <div class="page-header flex items-start justify-between gap-4">
@@ -30,7 +30,7 @@
         
         <div class="mb-3">
             <label for="tagInput" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Tags') }}</label>
-            <div class="flex flex-wrap gap-2 rounded items-start h-10" id="tagInputWrap">
+            <div class="flex flex-wrap gap-2 rounded-sm items-start h-10" id="tagInputWrap">
                 <input type="text" id="tagInput" class="flex-1 min-w-[140px] h-full" placeholder="{{ _('Add tag and press Enter') }}">
             </div>
             <input type="hidden" name="tags" id="tagsInput" value="{{ form_tags if form_tags is defined else '[]' }}">
@@ -132,10 +132,10 @@
 </div>
 
 <!-- Quill Editor JS -->
-<script src="{{ url_for('static', filename='quill/quill.js') }}"></script>
+<script src="{{ asset_url('quill/quill.js') }}"></script>
 <!-- Tag Management JS (reuse from shopping/chores) -->
-<script src="{{ url_for('static', filename='js/tags.js') }}"></script>
-<script src="{{ url_for('static', filename='js/form_tags.js') }}"></script>
+<script src="{{ asset_url('js/tags.js') }}"></script>
+<script src="{{ asset_url('js/form_tags.js') }}"></script>
 
 <script src="{{ asset_url('js/pages/recipes.js') }}"></script>
 {% endblock %}

@@ -34,7 +34,7 @@
 				const newText=(st && WHO_LABELS[st])||st||'—';
 				if(pill.textContent!==newText) pill.textContent=newText;
 				// Compute new classes
-				const baseClasses=['px-1.5','py-0.5','rounded','text-[10px]','leading-none','status-pill'];
+				const baseClasses=['px-1.5','py-0.5','rounded-sm','text-[10px]','leading-none','status-pill'];
 				let colorClasses=[];
 				if(st==='Home'){ colorClasses=['bg-green-100','text-green-700','border','border-green-300']; }
 				else if(st==='Away'){ colorClasses=['bg-gray-100','text-gray-600','border','border-gray-300']; }

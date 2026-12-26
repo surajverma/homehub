@@ -14,12 +14,12 @@
     <p class="text-sm font-semibold">{{ _('Copy this token now. HomeHub keeps only a fingerprint of it and cannot show it again.') }}</p>
     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
       <input type="text" readonly id="newTokenValue" class="w-full font-mono text-sm" value="{{ new_secret }}" aria-label="{{ _('Token') }}" autocomplete="off" spellcheck="false">
-      <button type="button" class="btn btn-primary btn-sm flex-shrink-0" data-copy-target="newTokenValue"><i class="fa-solid fa-copy" aria-hidden="true"></i>{{ _('Copy') }}</button>
+      <button type="button" class="btn btn-primary btn-sm shrink-0" data-copy-target="newTokenValue"><i class="fa-solid fa-copy" aria-hidden="true"></i>{{ _('Copy') }}</button>
     </div>
     <p class="text-sm">{{ _('Try it:') }}</p>
     <div class="flex items-start gap-2">
-      <pre class="text-xs border rounded p-2 overflow-x-auto flex-1 min-w-0" id="newTokenCurl">curl -H "Authorization: Bearer {{ new_secret }}" {{ base_url }}/api/v1/</pre>
-      <button type="button" class="btn btn-secondary btn-sm flex-shrink-0" data-copy-target="newTokenCurl" title="{{ _('Copy the example') }}"><i class="fa-solid fa-copy" aria-hidden="true"></i>{{ _('Copy') }}</button>
+      <pre class="text-xs border rounded-sm p-2 overflow-x-auto flex-1 min-w-0" id="newTokenCurl">curl -H "Authorization: Bearer {{ new_secret }}" {{ base_url }}/api/v1/</pre>
+      <button type="button" class="btn btn-secondary btn-sm shrink-0" data-copy-target="newTokenCurl" title="{{ _('Copy the example') }}"><i class="fa-solid fa-copy" aria-hidden="true"></i>{{ _('Copy') }}</button>
     </div>
     <p class="text-xs text-gray-500">{{ _('Keep it secret: anyone with this token can use what it gives access to. If it leaks, regenerate or revoke it below.') }}</p>
   </div>
@@ -122,7 +122,7 @@
           <div class="min-w-0">
             <div class="font-medium break-words">
               {{ t.name }} <span class="text-xs font-normal text-gray-500 font-mono">{{ t.prefix }}…</span>
-              {% if t.revoked_at %}<span class="ml-1 px-1.5 py-0.5 rounded text-xs font-normal bg-gray-100 text-gray-600 whitespace-nowrap">{{ _('Revoked') }}</span>{% endif %}
+              {% if t.revoked_at %}<span class="ml-1 px-1.5 py-0.5 rounded-sm text-xs font-normal bg-gray-100 text-gray-600 whitespace-nowrap">{{ _('Revoked') }}</span>{% endif %}
             </div>
             <div class="text-xs mt-0.5 token-access">
               {% for a in item.access %}<span class="{{ '' if a.enabled else 'line-through text-gray-400' }}" {% if not a.enabled %}title="{{ _('Switched off in config.yml') }}"{% endif %}>{{ a.label }}: {{ a.level }}</span>{{ ' · ' if not loop.last }}{% endfor %}

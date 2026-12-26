@@ -1,6 +1,24 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source(none);
+
+/* Where Tailwind looks for class names */
+@source "../templates";
+@source "./js";
+
+/* base.html sets data-theme="dark" on <html>, so dark: variants key off that attribute */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Tailwind 4 puts utilities in a CSS layer, and rules outside any layer win over every layer.
+   So a class that utilities should be able to adjust (.btn, .card...) belongs in
+   @layer components below. */
+@layer base {
+    /* Tailwind 4 draws a plain "border" in the text colour; HomeHub expects a light grey line */
+    *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentcolor); }
+    button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
 
 /* ========================================
    Design tokens
@@ -276,9 +294,7 @@ input[type="time"],
 input[type="number"],
 input[type="email"],
 input[type="url"],
-input[type="search"],
-select,
-textarea {
+input[type="search"] {
     background-color: var(--input-bg);
     color: var(--input-text);
     border: 1px solid var(--input-border);
@@ -295,12 +311,30 @@ input[type="time"]:focus,
 input[type="number"]:focus,
 input[type="email"]:focus,
 input[type="url"]:focus,
-input[type="search"]:focus,
+input[type="search"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
+}
+/* Utilities may adjust these two (as with p-1 on a small select) */
+@layer components {
+select,
+textarea {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border: 1px solid var(--input-border);
+    border-radius: var(--control-radius);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
 select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
+}
 }
 input::placeholder,
 textarea::placeholder { color: var(--subtle-text); opacity: 1; }

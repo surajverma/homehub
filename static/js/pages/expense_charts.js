@@ -182,8 +182,8 @@
       else note = `<span class="text-gray-500">${th('{amount} left', { amount: fmt(b.amount - b.spent) })}</span>`;
       return `<div>
         <div class="flex justify-between text-sm"><span class="font-semibold">${esc(name)}</span><span class="tabular-nums text-gray-600">${th('{spent} of {budget}', { spent: fmt(b.spent), budget: fmt(b.amount) })}</span></div>
-        <div class="w-full h-2 rounded mt-1 overflow-hidden" style="background: var(--hover-bg);" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${esc(name)}">
-          <div class="h-2 rounded" style="width:${pct}%; background:${Object.prototype.hasOwnProperty.call(colors, b.level) ? colors[b.level] : colors.ok};"></div>
+        <div class="w-full h-2 rounded-sm mt-1 overflow-hidden" style="background: var(--hover-bg);" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${esc(name)}">
+          <div class="h-2 rounded-sm" style="width:${pct}%; background:${Object.prototype.hasOwnProperty.call(colors, b.level) ? colors[b.level] : colors.ok};"></div>
         </div>
         <div class="text-xs mt-1 flex justify-between"><span>${note}</span><span class="tabular-nums text-gray-500">${percent}%</span></div>
       </div>`;

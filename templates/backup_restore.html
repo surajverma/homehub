@@ -23,7 +23,7 @@
       <legend class="text-sm text-gray-600 mb-1">{{ _('What to restore') }}</legend>
       {% for part, p in info.parts.items() %}
       <label class="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="parts" value="{{ part }}" class="rounded mt-1" checked>
+        <input type="checkbox" name="parts" value="{{ part }}" class="rounded-sm mt-1" checked>
         <span>
           {{ part_labels[part] }}
           <span class="text-gray-500 tabular-nums">({{ ngettext('%(num)s file', '%(num)s files', p.files) }}, {{ p.bytes|filesize }})</span>
@@ -37,7 +37,7 @@
     <p class="text-sm">{{ _('Before anything is replaced, the current data is saved as a safety backup in the list.') }}</p>
     <div>
       <label for="restorePassword" class="text-sm text-gray-600">{{ _('Admin password') }}</label>
-      <input id="restorePassword" type="password" name="password" class="mt-1 block w-full max-w-xs border rounded p-2" required autocomplete="off" {% if lockout_seconds %}disabled{% endif %}>
+      <input id="restorePassword" type="password" name="password" class="mt-1 block w-full max-w-xs border rounded-sm p-2" required autocomplete="off" {% if lockout_seconds %}disabled{% endif %}>
       {% if lockout_seconds %}
       <p class="text-sm text-red-600 mt-1" role="alert">{{ ngettext('Too many attempts. Try again in %(num)s second.', 'Too many attempts. Try again in %(num)s seconds.', lockout_seconds) }}</p>
       {% endif %}

@@ -171,8 +171,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
       const groupTotal = group.entries.reduce((s,e)=>s+e.counted, 0);
       const badge = group.isRecurring
-        ? `<span class="inline-block text-xs px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 leading-none">${th('recurring')}</span>`
-        : `<span class="inline-block text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 leading-none">${th('manual')}</span>`;
+        ? `<span class="inline-block text-xs px-1.5 py-0.5 rounded-sm bg-blue-100 text-blue-700 leading-none">${th('recurring')}</span>`
+        : `<span class="inline-block text-xs px-1.5 py-0.5 rounded-sm bg-gray-100 text-gray-500 leading-none">${th('manual')}</span>`;
 
       const runsHtml = runs.map(run=>{
         const count = run.entries.length;
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function(){
         ).join('');
         return `
           <div class="run-row flex items-center gap-2 px-3 py-2 border-b last:border-b-0 hover:bg-gray-50">
-            <input type="checkbox" class="run-check rounded shrink-0 cursor-pointer" title="${th('Select all entries in this period')}">
+            <input type="checkbox" class="run-check rounded-sm shrink-0 cursor-pointer" title="${th('Select all entries in this period')}">
             <div class="flex-1 min-w-0">
               <span class="text-sm font-medium">${dateRange}</span>
               <span class="text-xs text-gray-500 ml-1.5">${escapeHtml(runDesc)}</span>
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
       const payerLine = !group.isRecurring && group.payer ? `<span class="text-xs text-gray-400">${th('by {name}', { name: group.payer })}</span>` : '';
       return `
-        <div class="mb-3 last:mb-0 border rounded overflow-hidden">
+        <div class="mb-3 last:mb-0 border rounded-sm overflow-hidden">
           <div class="flex items-center justify-between gap-2 px-3 py-2 bg-gray-50 border-b">
             <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
               <span class="font-semibold text-sm truncate">${escapeHtml(group.title)}</span>
@@ -248,8 +248,8 @@ document.addEventListener('DOMContentLoaded', function(){
       const allowed = (currentUser()===(e.owner || e.payer)) || isAdmin();
       const addedBy = e.created_by && e.created_by !== e.payer ? ` • ${th('Added by {name}', { name: e.created_by })}` : '';
       const badges = [
-        e.skipped ? '<span class="text-xs px-1.5 py-0.5 rounded bg-gray-200 text-gray-600">'+th('skipped')+'</span>' : '',
-        e.is_settlement ? '<span class="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700">'+th('settlement')+'</span>' : '',
+        e.skipped ? '<span class="text-xs px-1.5 py-0.5 rounded-sm bg-gray-200 text-gray-600">'+th('skipped')+'</span>' : '',
+        e.is_settlement ? '<span class="text-xs px-1.5 py-0.5 rounded-sm bg-green-100 text-green-700">'+th('settlement')+'</span>' : '',
       ].join(' ');
       const splitLine = (!e.is_settlement && e.split_with && e.split_with.length)
         ? `<div class="text-xs text-gray-500">${th('Split:')} ${e.split_with.map(n=>`${escapeHtml(n)} ${fmt((e.shares||{})[n])}`).join(', ')}</div>` : '';
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function(){
               <button type="submit" class="text-gray-700 hover:underline">${e.skipped ? th('Restore') : th('Skip day')}</button>
             </form>` : '';
       return `
-      <div class="flex items-start justify-between p-2 border rounded mb-2 ${e.skipped ? 'bg-gray-50' : ''}">
+      <div class="flex items-start justify-between p-2 border rounded-sm mb-2 ${e.skipped ? 'bg-gray-50' : ''}">
         <div>
           <div class="font-medium ${e.skipped ? 'line-through text-gray-400' : ''}">${escapeHtml(e.title)}${e.quantity? ` (${e.quantity})` : ''}</div>
           <div class="text-xs text-gray-500">${escapeHtml(e.category || '')} ${e.payer? `• ${th('by {name}', { name: e.payer })}`:''}${addedBy} ${badges}</div>
@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const missingHtml = (missingRecurring[ds]||[]).map(m=>{
       const allowed = (currentUser()===m.creator) || isAdmin();
       return `
-      <div class="flex items-center justify-between p-2 border border-dashed rounded mb-2 text-gray-500">
+      <div class="flex items-center justify-between p-2 border border-dashed rounded-sm mb-2 text-gray-500">
         <div class="text-sm">${escapeHtml(m.title)} <span class="text-xs">${th('(removed)')}</span></div>
         <form method="POST" action="/expenses/recurring/${m.rule_id}/restore" class="inline restore-form ${allowed ? '' : 'hidden'}">
           <input type="hidden" name="user" value="${escapeHtml(currentUser())}">
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <div class="text-lg font-semibold">${fmt(dayData.total||0)}</div>
       </div>
       <div>${entriesHtml || (missingHtml ? '' : '<div class=\'text-gray-500\'>'+th('No expenses yet.')+'</div>')}${missingHtml}</div>
-      <button id="add-expense-btn" class="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"><i class="fa-solid fa-plus mr-1"></i> ${th('Add Expense')}</button>
+      <button id="add-expense-btn" class="mt-3 w-full bg-blue-600 text-white py-2 rounded-sm hover:bg-blue-700"><i class="fa-solid fa-plus mr-1"></i> ${th('Add Expense')}</button>
     `;
   }
 
@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // Pre-fill settings UI for modal category chips usability
   const modalChips = document.getElementById('modal-category-chips');
   if (modalChips){
-    modalChips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+    modalChips.innerHTML = (settings.categories||[]).map(c=> `<button type="button" class="px-2 py-1 text-xs rounded-sm bg-gray-100 hover:bg-gray-200 add-cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
     modalChips.addEventListener('click', (e)=>{
       const btn = e.target.closest('button.add-cat'); if(!btn) return;
       const cat = btn.getAttribute('data-cat') || '';

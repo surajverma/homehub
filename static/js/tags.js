@@ -156,7 +156,7 @@
       const bg = colorFor(tag);
       const fg = textColorFor(bg);
       const span = document.createElement('span');
-      span.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs shadow cursor-pointer';
+      span.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs shadow-sm cursor-pointer';
       span.style.background = active ? bg : 'transparent';
       span.style.border = `1px solid ${bg}`;
       span.style.color = active ? fg : bg;
@@ -170,7 +170,7 @@
       const bg = colorFor(tag);
       const fg = textColorFor(bg);
       const span = document.createElement('span');
-      span.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs shadow cursor-pointer';
+      span.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs shadow-sm cursor-pointer';
       span.style.background = bg;
       span.style.border = `1px solid ${bg}`;
       span.style.color = fg;
@@ -214,7 +214,7 @@
         const plus = document.createElement('span'); plus.title=t('Add'); plus.className='opacity-100'; plus.innerHTML='<i class="fa fa-plus"></i>';
         const text = document.createElement('span'); text.textContent = tag;
         const del = document.createElement('button'); del.type='button'; del.title=t('Delete');
-        del.className = 'opacity-0 group-hover:opacity-100 text-red-600 ml-1';
+        del.className = 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-red-600 ml-1';
         del.innerHTML = '<i class="fa fa-times"></i>';
         del.addEventListener('click', (e)=>{
           e.stopPropagation();

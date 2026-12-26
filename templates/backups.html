@@ -18,7 +18,7 @@
     <h2 class="section-title"><i class="fa-solid fa-file-lines section-icon" aria-hidden="true"></i>{{ _('Config from the restored backup') }}</h2>
     <p class="text-sm">{{ _('This is the config.yml from the backup. HomeHub did not change your current config.yml. To bring back your custom settings, copy what you need from it into config.yml on the server and restart HomeHub.') }}</p>
     <p class="text-sm text-gray-500">{{ _('Passwords and keys are hidden below. The full file is saved as %(path)s.', path=config_from_backup_path) }}</p>
-    <pre class="text-xs border rounded p-3 overflow-x-auto" style="max-height: 24rem;">{{ config_from_backup }}</pre>
+    <pre class="text-xs border rounded-sm p-3 overflow-x-auto" style="max-height: 24rem;">{{ config_from_backup }}</pre>
     <form method="POST" action="/admin/backups/config-from-backup/dismiss" data-confirm="{{ _('Delete the saved config from the backup?') }}">
       <input type="hidden" name="user" value="{{ user }}">
       <button type="submit" class="btn btn-secondary btn-sm">{{ _('Done, delete this copy') }}</button>
@@ -31,7 +31,7 @@
     <p class="font-semibold" id="backupJobTitle">
       {% if job and job.kind == 'restore' %}{{ _('Restoring backup…') }}{% else %}{{ _('Creating backup…') }}{% endif %}
     </p>
-    <div class="w-full h-2 rounded mt-3 overflow-hidden" style="background: var(--hover-bg);">
+    <div class="w-full h-2 rounded-sm mt-3 overflow-hidden" style="background: var(--hover-bg);">
       <div id="backupJobBar" class="h-2" style="width: 0%; background: var(--primary-color);"></div>
     </div>
     <p class="text-xs text-gray-500 mt-2">{{ _('You can leave this page; the work carries on in the background.') }} <span id="backupJobProgress"></span></p>
@@ -46,7 +46,7 @@
         <legend class="text-sm text-gray-600 mb-1">{{ _('What to include') }}</legend>
         {% for part in ['database', 'uploads', 'pdfs', 'media', 'config'] %}
         <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="parts" value="{{ part }}" class="rounded backup-part" data-bytes="{{ sizes[part] }}"
+          <input type="checkbox" name="parts" value="{{ part }}" class="rounded-sm backup-part" data-bytes="{{ sizes[part] }}"
             {% if part in default_parts %}checked{% endif %} {% if part == 'database' %}disabled{% endif %}>
           <span>{{ part_labels[part] }}</span>
           <span class="text-gray-500 tabular-nums">({{ sizes[part]|filesize }})</span>
@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="font-medium break-all">
             {{ b.name }}
-            {% if b.kind == 'safety' %}<span class="ml-1 px-1.5 py-0.5 rounded text-xs font-normal bg-amber-100 text-amber-700 whitespace-nowrap">{{ _('Safety backup') }}</span>{% endif %}
+            {% if b.kind == 'safety' %}<span class="ml-1 px-1.5 py-0.5 rounded-sm text-xs font-normal bg-amber-100 text-amber-700 whitespace-nowrap">{{ _('Safety backup') }}</span>{% endif %}
           </div>
           <div class="text-xs text-gray-500">{{ (b.created_at or b.modified)|localtime }} · {{ b.size|filesize }}</div>
           {% if b.kind == 'safety' %}
@@ -92,7 +92,7 @@
           </div>
           {% endif %}
         </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <a href="/admin/backups/download/{{ b.name }}?user={{ user|urlencode }}" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</a>
           {# Only a safety backup restores from here (it undoes a restore); other backups are restored by uploading them #}
           {% if b.kind == 'safety' and not b.error %}
