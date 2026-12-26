@@ -147,17 +147,15 @@ def test_settings_page_lists_categories_for_budgets(client):
     # Configured categories, plus a budgeted category that is no longer in the list
     for name in ('Food', 'Home', 'Travel'):
         assert f'value="{name}"' in html
-    assert 'value="5000.0"' in html and 'value="800.0"' in html
+    assert 'value="5000"' in html and 'value="800"' in html
 
 
 def test_expenses_page_has_budget_and_chart_cards(client):
+    assert 'id="budgets-card"' not in client.get('/expenses').get_data(as_text=True)
+    save_budgets(client, overall=5000)
     html = client.get('/expenses').get_data(as_text=True)
     assert 'id="budgets-card"' in html and 'id="charts-card"' in html
-    assert 'expense_charts.js' in html
-    # A summary line instead of the cards, charts above the budgets and the calendar, settings as a quiet link
-    assert 'id="summary-line"' in html and 'Top Category' not in html
-    assert html.index('id="summary-line"') < html.index('id="charts-card"') < html.index('id="budgets-card"') < html.index('id="calendar-grid"')
-    assert 'class="btn btn-sm chart-tab w-full justify-center" data-chart="categories"' in html
+    assert html.index('id="summary-line"') < html.index('id="calendar-grid"') < html.index('id="charts-card"')
     assert 'href="/expenses/recurring"' in html
 
 

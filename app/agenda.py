@@ -3,18 +3,14 @@
 The Home page ("Up next" and the small calendar) and the Calendar page read it here, so a reminder, a chore,
 an expiry date or a recurring expense is found, named and sorted the same way in both.
 """
-import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from babel.dates import get_day_names
-from flask import current_app
 from sqlalchemy import func
 
 from .blueprints.chores import _ensure_current_recurring_chores, chores_on_home, recurring_chore_ticked
 from .blueprints.dashboard import live_reminders
 from .blueprints.expenses import _rule_first_date, _rule_next_date
-from .i18n import active_language
 from .models import Chore, ExpiryItem, RecurringChore, RecurringExpense, RecurringReminder, Reminder, db
 from .pages import feature_on
 from .recurrence import first_on_or_after, occurrences_between
@@ -140,30 +136,6 @@ def day_groups(events: list, today: date) -> list:
     return [(key, days.get(key), rows) for key, rows in groups.items() if rows]
 
 
-# Month grids
-
-def first_weekday() -> int:
-    """The day a week starts on (0 is Monday), from reminders > calendar_start_day in config.yml."""
-    names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-    settings = (current_app.config.get('HOMEHUB_CONFIG') or {}).get('reminders') or {}
-    wanted = str(settings.get('calendar_start_day', 'sunday')).strip().lower()
-    if wanted in names:
-        index = names.index(wanted)
-    else:
-        index = int(wanted) if wanted in ('0', '1', '2', '3', '4', '5', '6') else 0
-    return (index - 1) % 7
-
-
-def month_weeks(month: date) -> list:
-    """The month as weeks of seven dates, with the days of its neighbours that complete them."""
-    return calendar.Calendar(first_weekday()).monthdatescalendar(month.year, month.month)
-
-
-def weekday_names(width: str = 'abbreviated') -> list:
-    names = get_day_names(width, context='stand-alone', locale=active_language())
-    return [names[(first_weekday() + i) % 7] for i in range(7)]
-
-
 def by_day(events: list, start: date, end: date) -> dict:
     """{day: [events]} for every day of the window; one over several days is on each of them."""
     days = {start + timedelta(days=i): [] for i in range((end - start).days + 1)}
@@ -173,10 +145,3 @@ def by_day(events: list, start: date, end: date) -> dict:
             days[day].append(event)
             day += timedelta(days=1)
     return days
-
-
-def month_of(day: date, step: int = 0) -> date:
-    """The first of the month ``day`` is in, or of one ``step`` months away. Kept within the years a
-    calendar has a use for, so an odd address cannot ask for a month that does not exist."""
-    index = min(max(day.year * 12 + day.month - 1 + step, 1900 * 12), 2200 * 12)
-    return date(index // 12, index % 12 + 1, 1)

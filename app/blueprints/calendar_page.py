@@ -7,12 +7,13 @@ from flask_babel import gettext as _
 from flask_babel import ngettext
 
 from ..admin import can_modify
-from ..agenda import (by_day, chores_between, month_of, month_weeks, reminder_event, reminders_between,
-                      repeating_reminders_between, rule_event, weekday_names)
+from ..agenda import (by_day, chores_between, reminder_event, reminders_between, repeating_reminders_between,
+                      rule_event)
 from ..blueprints import main_bp
 from ..clock import utcnow
 from ..models import RecurringReminder, Reminder, db
-from ..pages import back_to, came_from, date_arg, number_arg, parse_date, plain
+from ..pages import (back_to, came_from, date_arg, month_of, month_weeks, number_arg, parse_date, plain,
+                     weekday_names)
 from ..recurrence import UNITS, first_on_or_after, rule_interval_unit
 from ..security import sanitize_html, sanitize_text
 from ..undo import flash_undo, offer_batch_undo, offer_undo, restorer, stamp, valid_ids

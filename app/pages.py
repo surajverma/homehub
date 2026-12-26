@@ -5,12 +5,14 @@ A page is one template for both ways of asking for it. ``{% extends layout %}`` 
 do not need to know which: they answer a form with the usual redirect, and the browser follows it to the
 updated page. docs/design-rules.md explains how to build a page this way.
 """
+import calendar
 import html
 import json
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from urllib.parse import parse_qsl, urlsplit
 
-from babel.dates import format_date, format_skeleton
+from babel.dates import format_date, format_skeleton, get_day_names
 from flask import current_app, make_response, redirect, request, url_for
 from flask_babel import gettext as _, ngettext
 
@@ -156,6 +158,15 @@ def plain(value) -> str:
 
 # Dates and people
 
+def plain_number(value) -> str:
+    """A number for a field or a sentence: 2 rather than 2.0, and 0.0000001 rather than 1e-07.
+    Empty for None; text that was typed stays as it is."""
+    if value is None or isinstance(value, str):
+        return value or ''
+    text = format(Decimal(repr(float(value))), 'f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
 def _config() -> dict:
     return current_app.config.get('HOMEHUB_CONFIG') or {}
 
@@ -244,6 +255,37 @@ def person_colour(name) -> str:
     return 'var(--chart-other)'
 
 
+# A month as a grid
+
+def first_weekday() -> int:
+    """The day a week starts on (0 is Monday), from reminders > calendar_start_day in config.yml."""
+    names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+    settings = (current_app.config.get('HOMEHUB_CONFIG') or {}).get('reminders') or {}
+    wanted = str(settings.get('calendar_start_day', 'sunday')).strip().lower()
+    if wanted in names:
+        index = names.index(wanted)
+    else:
+        index = int(wanted) if wanted in ('0', '1', '2', '3', '4', '5', '6') else 0
+    return (index - 1) % 7
+
+
+def month_weeks(month: date) -> list:
+    """The month as weeks of seven dates, with the days of its neighbours that complete them."""
+    return calendar.Calendar(first_weekday()).monthdatescalendar(month.year, month.month)
+
+
+def weekday_names(width: str = 'abbreviated') -> list:
+    names = get_day_names(width, context='stand-alone', locale=active_language())
+    return [names[(first_weekday() + i) % 7] for i in range(7)]
+
+
+def month_of(day: date, step: int = 0) -> date:
+    """The first of the month ``day`` is in, or of one ``step`` months away. Kept within the years a
+    calendar has a use for, so an odd address cannot ask for a month that does not exist."""
+    index = min(max(day.year * 12 + day.month - 1 + step, 1900 * 12), 2200 * 12)
+    return date(index // 12, index % 12 + 1, 1)
+
+
 # Sidebar
 
 def feature_on(name: str) -> bool:
@@ -290,6 +332,7 @@ def init_app(app):
     app.add_template_filter(tag_hue)
     app.add_template_filter(stored_tags)
     app.add_template_filter(plain)
+    app.add_template_filter(plain_number)
     app.add_template_filter(day_name)
     app.add_template_filter(full_date)
     app.add_template_filter(repeats)

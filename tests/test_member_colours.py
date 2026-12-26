@@ -187,7 +187,7 @@ def test_pages_without_colours_have_no_colour_variables(tmp_path, monkeypatch):
 
 def test_charts_card_folds_from_its_header():
     html = make_client().get('/expenses').get_data(as_text=True)
-    assert 'id="charts-toggle"' in html and 'aria-controls="charts-body"' in html
-    # The summary line and budgets sit outside the part that folds away
-    body_start = html.index('id="charts-body"')
-    assert html.index('id="summary-line"') < body_start < html.index('id="budgets-card"')
+    card = html[html.index('<details class="card charts" id="charts-card" data-remember='):]
+    assert '<summary' in card
+    # The summary line and the calendar sit outside the part that folds away
+    assert 'id="summary-line"' not in card and 'id="calendar-grid"' not in card

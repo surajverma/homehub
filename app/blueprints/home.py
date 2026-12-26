@@ -6,12 +6,12 @@ from flask import current_app, flash, render_template, request
 from flask_babel import gettext as _
 
 from ..admin import is_admin
-from ..agenda import (UP_NEXT_ROWS, by_day, chores_between, day_groups, month_of, month_weeks, reminders_between,
-                      repeating_reminders_between, up_next, weekday_names)
+from ..agenda import (UP_NEXT_ROWS, by_day, chores_between, day_groups, reminders_between, repeating_reminders_between,
+                      up_next)
 from ..blueprints import main_bp
 from ..clock import utcnow
 from ..models import Chore, ExpenseEntry, ExpiryItem, HomeStatus, MemberStatus, Note, Notice, db
-from ..pages import back_to, date_arg, feature_on, parse_date
+from ..pages import back_to, date_arg, feature_on, month_of, month_weeks, parse_date, weekday_names
 from ..security import sanitize_html, sanitize_text
 from .dashboard import _parse_time_param, save_one_off_reminder
 from .expenses import (_all_finite, _amount_problem, _form_number, _generate_recurring_entries_until,
@@ -20,6 +20,7 @@ from .shopping import add_shopping_item
 
 # What the address keeps after a change: whose things are shown, all of them, and the month
 HOME_VIEW = ('mine', 'all', 'month')
+
 
 def who_statuses_for(family) -> dict:
     """{name: 'Home' | 'Away' | ...} for family members who have a Who is home status."""

@@ -122,8 +122,7 @@ def entry_count(client):
     ({'amount': '', 'quantity': '2', 'unit_price': '0'}, 'Amount must be greater than zero.'),
 ])
 def test_expense_with_zero_amount_or_quantity_is_rejected(client, fields, message):
-    add_expense(client, **fields)
-    assert flashes(client) == [message]
+    assert message in add_expense(client, **fields).text
     assert entry_count(client) == 0
 
 
@@ -142,10 +141,10 @@ def test_editing_an_expense_to_zero_is_rejected_and_old_zero_rows_can_be_fixed(c
     # It still shows up
     month = client.get(f'/api/expenses/month?year={TODAY.year}&month={TODAY.month}').get_json()
     assert month['by_date'][TODAY.isoformat()]['entries'][0]['title'] == 'Old'
-    client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '0'})
-    assert flashes(client) == ['Quantity must be greater than zero.']
-    client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '1'})
-    assert flashes(client) == ['Amount must be greater than zero.']
+    resp = client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '0'})
+    assert 'Quantity must be greater than zero.' in resp.text
+    resp = client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '1'})
+    assert 'Amount must be greater than zero.' in resp.text
     client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Fixed', 'amount': '12', 'quantity': '1'})
     with client.application.app_context():
         entry = db.session.get(ExpenseEntry, eid)

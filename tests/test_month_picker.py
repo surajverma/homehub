@@ -32,7 +32,7 @@ def test_calendar_month_label_is_a_picker_button(client):
 
 def test_expenses_month_label_is_a_picker_button(client):
     html = client.get('/expenses').get_data(as_text=True)
-    assert re.search(r'<h2 class="text-lg font-semibold"><button type="button" id="calendar-header" class="month-picker-label" title="Choose month and year">', html)
+    assert re.search(r'<button type="button" id="calendar-header" class="month-picker-label" [^>]*title="Choose month and year"', html)
     scripts = _script_order(html)
     assert 'month-picker.js' in scripts
     assert scripts.index('month-picker.js') < scripts.index('pages/expenses.js')

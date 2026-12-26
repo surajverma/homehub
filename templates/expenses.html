@@ -1,260 +1,233 @@
-{% extends "base.html" %}
-{% from "_trash_link.html" import trash_link %}
-{% from "_expense_split.html" import split_box, split_script %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_expense_charts.html" as charts with context %}
+{% from "_expense_split.html" import split_box, category_field %}
+{% block heading %}{{ _('Expenses') }}{% endblock %}
+{% block topbar_actions %}<a href="{{ address(add=1) }}" hx-boost="true" class="btn btn-primary" id="addExpense"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add expense') }}</span></a>{% endblock %}
+
+{% macro expense_form() %}
+{# hx-morph keeps a form only while it is about the same entry, so opening another one starts clean #}
+<form method="POST" action="/expenses" hx-boost="true" class="card add-card" id="expenseForm" data-precision="{{ settings.fraction_precision }}" {% if form.id %}data-owner="{{ form.owner or '' }}"{% endif %}>
+    <div id="expense-{{ form.id or 'new' }}">
+    <h2 class="section-title mb-3">{{ _('Edit expense') if form.id else _('Add an expense') }}</h2>
+    {{ ui.user_field() }}<input type="hidden" name="form_type" value="single"><input type="hidden" name="id" value="{{ form.id or '' }}">
+    <div class="grid gap-2.5">
+        <label><span class="field-label">{{ _('Title') }}</span><input type="text" name="title" value="{{ form.title|plain }}" maxlength="250" required autofocus autocomplete="off" class="w-full"></label>
+        <div class="grid grid-cols-2 gap-2.5">
+            <label><span class="field-label">{{ _('Amount') }}</span><input type="number" name="amount" value="{{ form.amount|plain_number }}" min="0" step="any" required inputmode="decimal" class="w-full"></label>
+            <label><span class="field-label">{{ _('Date') }}</span><input type="date" name="date" value="{{ form.date }}" required class="w-full"></label>
+            {{ category_field(form.category, settings.categories) }}
+            <label><span class="field-label">{{ _('Paid by') }}</span>
+                {% if split_people %}<select name="payer" required class="w-full" {{ 'data-current-user' if not form.id and not form.payer }}>
+                    {% for name in split_people + ([form.payer] if form.payer and form.payer not in split_people else []) %}<option value="{{ name }}" {{ 'selected' if name == form.payer }}>{{ name|plain }}</option>{% endfor %}
+                </select>{% else %}<input type="text" name="payer" value="{{ form.payer|plain }}" required class="w-full" {{ 'data-current-user' if not form.id and not form.payer }}>{% endif %}
+            </label>
+        </div>
+        <details {{ 'open' if form.quantity is not none and form.quantity != '' or form.unit_price is not none and form.unit_price != '' }}>
+            <summary class="quiet-summary">{{ _('Quantity and unit price') }}</summary>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <label><span class="field-label">{{ _('Quantity') }}</span><input type="number" name="quantity" value="{{ form.quantity|plain_number }}" min="0" step="any" inputmode="decimal" class="w-full"></label>
+                <label><span class="field-label">{{ _('Unit Price') }}</span><input type="number" name="unit_price" value="{{ form.unit_price|plain_number }}" min="0" step="any" inputmode="decimal" class="w-full"></label>
+            </div>
+        </details>
+        {% if split_people %}{{ split_box(split_people, settings, form.split_mode, form.split_weights) }}{% endif %}
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _('Save') if form.id else _('Add') }}</button>
+        <a href="{{ address() }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+    </div>
+    </div>
+</form>
+{% endmacro %}
+
+{% macro entry_row(e) %}
+{% set title = e.title|plain %}
+<li class="row row-top" id="entry-{{ e.id }}">
+    <div class="row-main">
+        <p class="row-title {{ 'is-done' if e.skipped }}">{{ title }}{% if e.quantity and e.quantity != 1 %} <span class="meta">× {{ e.quantity|plain_number }}</span>{% endif %}</p>
+        <div class="row-meta">
+            {%- if e.skipped %}<span>{{ _('skipped') }}</span>{% endif %}
+            {%- if e.is_settlement %}<span>{{ _('settlement') }}</span>{% endif %}
+            {%- if e.category %}<span>{{ e.category|plain }}</span>{% endif %}
+            {%- if e.recurring_id is not none %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ _('Repeats') }}</span>{% endif %}
+            {%- if e.payer %}{{ ui.person(e.payer) }}{% endif %}
+            {%- if e.created_by and e.created_by != e.payer %}<span>{{ _('Added by %(name)s', name=e.created_by|plain) }}</span>{% endif %}</div>
+        {% if e.shares and not e.is_settlement %}<p class="row-note">{{ _('Split:') }} {% for name, part in e.shares.items() %}{{ name|plain }} {{ money(part) }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    </div>
+    <div class="text-right">
+        <p class="amount {{ 'is-done' if e.skipped }}">{{ money(e.amount) }}</p>
+        <div class="row-actions">
+            {% if e.recurring_id is not none and not e.is_settlement or e.skipped %}
+            <form method="POST" action="{{ url_for('main.toggle_skip_expense_entry', entry_id=e.id) }}" hx-boost="true" data-owner="{{ e.owner }}">{{ ui.user_field() }}<button type="submit" class="btn btn-ghost btn-sm">{{ _('Restore') if e.skipped else _('Skip day') }}</button></form>
+            {% endif %}
+            {% if not e.skipped and not e.is_settlement %}{{ ui.edit_link(address(edit=e.id), e.owner, _('Edit %(item)s', item=title)) }}{% endif %}
+            {{ ui.delete_form(url_for('main.delete_expense_entry', entry_id=e.id), e.owner, _('Delete this expense?'), _('Delete %(item)s', item=title)) }}
+        </div>
+    </div>
+</li>
+{% endmacro %}
+
 {% block content %}
-<style>
-  .modal { transition: opacity 0.2s ease; }
-  .modal-content { transition: transform 0.2s ease; max-height: 80vh; overflow-y: auto; }
-  .monthly-summary-container { display:flex; flex-direction:column; }
-  .no-scrollbar::-webkit-scrollbar { display:none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .expense-tab {
-    border-bottom: 2px solid transparent;
-    color: var(--muted-text);
-    border-radius: 0.5rem 0.5rem 0 0;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-  .expense-tab:hover,
-  .expense-tab:focus-visible {
-    color: var(--text-color);
-    background: var(--hover-bg);
-    border-color: var(--border-color);
-    outline: none;
-  }
-  .expense-tab.active {
-    background: var(--primary-soft);
-    color: var(--primary-text);
-    border-color: var(--primary-color);
-    font-weight: 600;
-  }
-</style>
-
-{% set expense_precision = (expense_settings.fraction_precision if expense_settings is defined and expense_settings.fraction_precision is defined else 2) %}
-
-<!-- Bootstrap data for the month -->
-<script id="expensesData" type="application/json">{{ expenses_json | safe }}</script>
-
-<div class="max-w-screen-2xl mx-auto space-y-6">
-  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-    <div class="min-w-0">
-      <h1 class="page-title">{{ _('Expense Tracker') }}</h1>
-      <p class="page-subtitle">{{ _('Spending by day, with shared balances.') }}</p>
-    </div>
-    {# Rules and settings are not needed every day, so a quiet link rather than a card #}
-    <div class="flex flex-wrap items-center gap-1">
-      {{ trash_link('expenses') }}
-      <a href="/expenses/recurring" class="btn btn-ghost btn-sm shrink-0 sm:mt-1" style="color: var(--primary-text);"><i class="fas fa-gear" aria-hidden="true"></i>{{ _('Recurring rules & config') }}</a>
-    </div>
-  </div>
-
-  <!-- Month summary: the headline figures; the charts below break them down -->
-  <div class="card px-4 py-3 flex flex-wrap items-baseline gap-x-8 gap-y-2" id="summary-line">
-    <div class="flex items-baseline gap-2">
-      <span class="text-sm text-gray-500">{{ _('Total This Month') }}</span>
-      <span class="text-xl font-bold tabular-nums" id="total-this-month">₹0.00</span>
-    </div>
-    <div class="flex items-baseline gap-2">
-      <span class="text-sm text-gray-500">{{ _('You paid') }}</span>
-      <span class="text-lg font-semibold tabular-nums" id="my-spending">₹0.00</span>
-    </div>
-    <div class="flex items-baseline gap-2">
-      <span class="text-sm text-gray-500">{{ _('Your share after splits') }}</span>
-      <span class="text-lg font-semibold tabular-nums" id="my-share">₹0.00</span>
-    </div>
-  </div>
-
-  <!-- Charts for the month shown; drawn by expense_charts.js. Phones show one at a time.
-       The header folds them away (remembered per browser); the summary and budgets stay. -->
-  <div class="card p-4" id="charts-card">
-    <h3 class="text-lg font-bold">
-      <button type="button" class="charts-toggle w-full flex items-center justify-between gap-2 text-left" id="charts-toggle" aria-expanded="true" aria-controls="charts-body">
-        <span><i class="fas fa-chart-column mr-2 text-gray-500" aria-hidden="true"></i>{{ _('Charts') }}</span>
-        <i class="fas fa-chevron-down charts-toggle-icon text-sm text-gray-500" aria-hidden="true"></i>
-      </button>
-    </h3>
-    <div id="charts-body" class="mt-3">
-      <div class="grid grid-cols-3 gap-2 mb-3 lg:hidden" role="tablist" aria-label="{{ _('Charts') }}" id="chart-tabs">
-        <button type="button" role="tab" class="btn btn-sm chart-tab w-full justify-center" data-chart="categories">{{ _('Category') }}</button>
-        <button type="button" role="tab" class="btn btn-sm chart-tab w-full justify-center" data-chart="people">{{ _('People') }}</button>
-        <button type="button" role="tab" class="btn btn-sm chart-tab w-full justify-center" data-chart="days">{{ _('Daily') }}</button>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <figure class="chart-panel" data-chart="categories" role="tabpanel">
-          <figcaption class="text-sm font-semibold text-gray-600 mb-2">{{ _('Spending by category') }}</figcaption>
-          <div id="chart-categories"></div>
-        </figure>
-        <figure class="chart-panel" data-chart="people" role="tabpanel">
-          <figcaption class="text-sm font-semibold text-gray-600 mb-2">{{ _('Paid and share by person') }}</figcaption>
-          <div id="chart-people"></div>
-        </figure>
-        <figure class="chart-panel" data-chart="days" role="tabpanel">
-          <figcaption class="text-sm font-semibold text-gray-600 mb-2">{{ _('Spending by day') }}</figcaption>
-          <div id="chart-days"></div>
-        </figure>
-      </div>
-    </div>
-  </div>
-
-  <!-- Budgets for the month shown; filled in by expenses.js, hidden when none are set -->
-  <div class="card p-4 hidden" id="budgets-card">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-lg font-bold"><i class="fas fa-bullseye mr-2 text-gray-500" aria-hidden="true"></i>{{ _('Budgets') }}</h3>
-      <a href="/expenses/recurring?tab=general-settings" class="text-sm hover:underline" style="color: var(--primary-text);">{{ _('Change budgets') }}</a>
-    </div>
-    <div id="budgets-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-  </div>
-
-  <!-- Main Content -->
-  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-    <!-- Calendar and day panel side by side; the month list joins them as a third column only on wide screens -->
-  <div class="xl:col-span-7 2xl:col-span-5 card p-4 relative z-0">
-      <div class="relative flex items-center justify-between mb-3">
-        <button id="prev-month" class="btn btn-secondary btn-icon" title="{{ _('Previous month') }}" aria-label="{{ _('Previous month') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-        <h2 class="text-lg font-semibold"><button type="button" id="calendar-header" class="month-picker-label" title="{{ _('Choose month and year') }}"></button></h2>
-        <button id="next-month" class="btn btn-secondary btn-icon" title="{{ _('Next month') }}" aria-label="{{ _('Next month') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-      </div>
-    <div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-500 mb-1">
-        <div>{{ _('Sun') }}</div><div>{{ _('Mon') }}</div><div>{{ _('Tue') }}</div><div>{{ _('Wed') }}</div><div>{{ _('Thu') }}</div><div>{{ _('Fri') }}</div><div>{{ _('Sat') }}</div>
-      </div>
-      <div id="calendar-grid" class="grid grid-cols-7 gap-1 pb-4"></div>
-    </div>
-
-    <!-- Side Panel -->
-    <div id="side-panel" class="xl:col-span-5 2xl:col-span-3 card p-4 relative z-0">
-      <div id="panel-content"></div>
-    </div>
-
-    <!-- Monthly Summary Sidebar -->
-    <div class="xl:col-span-12 2xl:col-span-4 card p-4 monthly-summary-container relative z-0">
-      <div class="shrink-0 flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold">{{ _('Entries This Month') }}</h3>
-        <label id="select-all-label" class="text-sm flex items-center gap-2" style="display: none;"><input type="checkbox" id="select-all-month" class="rounded-sm"> {{ _('Select all') }}</label>
-      </div>
-      <form id="bulk-delete-form" method="POST" action="/expenses/bulk-delete" class="grow overflow-y-auto pr-2 no-scrollbar" style="max-height:480px">
-        <input type="hidden" name="user" id="bulk-user">
-        <div id="monthly-entries-list"></div>
-      </form>
-      <div id="monthly-total-footer" class="shrink-0 border-t pt-3 mt-3 flex justify-between items-center">
-        <div class="flex items-center gap-3">
-          <button id="bulk-delete-btn" class="btn btn-danger" style="display: none;">{{ _('Delete Selected') }}</button>
-          <a id="export-csv-link" href="/expenses/export.csv" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fas fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>
-          <a href="/expenses/import" class="btn btn-secondary btn-sm"><i class="fas fa-file-import" aria-hidden="true"></i>{{ _('Import CSV') }}</a>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="font-semibold">{{ _('Month Total:') }}</span>
-          <span id="monthly-total-amount" class="text-lg font-bold">₹0.00</span>
-        </div>
-      </div>
-      <details class="shrink-0 mt-3 text-sm">
-        <summary class="cursor-pointer text-gray-500">{{ _('Export a date range') }}</summary>
-        <form method="GET" action="/expenses/export.csv" class="mt-2 flex flex-wrap items-end gap-2">
-          <label class="text-xs text-gray-600">{{ pgettext('date range', 'From') }}
-            <input type="date" name="start" class="mt-1 block border rounded-sm p-1" required>
-          </label>
-          <label class="text-xs text-gray-600">{{ pgettext('date range', 'To') }}
-            <input type="date" name="end" class="mt-1 block border rounded-sm p-1" required>
-          </label>
-          <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-file-csv" aria-hidden="true"></i>{{ _('Export') }}</button>
-        </form>
-      </details>
-    </div>
-  </div>
-
-  <!-- Balances: who owes whom (all-time, across months) -->
-  <div class="card p-4" id="balances-card">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-lg font-bold"><i class="fas fa-scale-balanced mr-2 text-gray-500"></i>{{ _('Balances') }}</h3>
-      <span class="text-xs text-gray-500">{{ _('Shared expenses, all months') }}</span>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div>
-        <div class="text-sm font-semibold text-gray-600 mb-2">{{ _('Net balance') }}</div>
-        <div id="balances-net"></div>
-      </div>
-      <div>
-        <div class="text-sm font-semibold text-gray-600 mb-2">{{ _('To settle up') }}</div>
-        <div id="balances-settlements"></div>
-      </div>
-      <div>
-        <div class="text-sm font-semibold text-gray-600 mb-2">{{ _('This month: paid vs share') }}</div>
-        <div id="month-shares"></div>
-      </div>
-    </div>
-    <form id="settle-form" method="POST" action="/expenses/settle" class="hidden">
-      <input type="hidden" name="user" id="settle-user">
-      <input type="hidden" name="from_member" id="settle-from">
-      <input type="hidden" name="to_member" id="settle-to">
-      <input type="hidden" name="amount" id="settle-amount">
-    </form>
-  </div>
-
-  <!-- Removed inline recurring/config section in favor of modal -->
+<div class="figures card" id="summary-line">
+    <div><span class="meta">{{ _('Total This Month') }}</span><strong>{{ money(summary.total_this_month) }}</strong></div>
+    {% for name in (split_people + summary.per_payer|list + summary.per_share|list)|unique %}{% if name %}
+    <div data-for-user="{{ name }}" hidden><span class="meta">{{ _('You paid') }}</span><strong>{{ money(summary.per_payer.get(name, 0)) }}</strong></div>
+    <div data-for-user="{{ name }}" hidden><span class="meta">{{ _('Your share after splits') }}</span><strong>{{ money(summary.per_share.get(name, 0)) }}</strong></div>
+    {% endif %}{% endfor %}
+    <nav class="page-lead-actions ml-auto">
+        <a href="/expenses/recurring" class="btn btn-ghost btn-sm"><i class="fa-solid fa-repeat" aria-hidden="true"></i>{{ _('Recurring and settings') }}</a>
+        <a href="{{ url_for('main.trash_page', module='expenses') }}" class="btn btn-ghost btn-sm trash-link"><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i>{{ _('Trash') }}</a>
+    </nav>
 </div>
 
-<!-- Add/Edit Expense Modal -->
-<div id="expense-modal" class="modal fixed inset-0 z-50 bg-black/50 items-center justify-center p-4 hidden">
-  <div class="modal-content card w-full max-w-md p-6 transform scale-95">
-    <h2 class="text-2xl font-bold mb-4" id="modal-title">{{ _('Add Expense') }}</h2>
-    <form id="expense-form" method="POST" action="/expenses">
-      <input type="hidden" name="form_type" value="single">
-      <input type="hidden" name="user" id="expense-user">
-      <div class="space-y-3">
-        <div>
-          <label for="expense-date" class="text-sm text-gray-600">{{ _('Date') }}</label>
-          <input type="date" id="expense-date" name="date" class="mt-1 block w-full border rounded-sm p-2" required>
-        </div>
-        <div>
-          <label for="expense-title" class="text-sm text-gray-600">{{ _('Title') }}</label>
-          <input type="text" id="expense-title" name="title" class="mt-1 block w-full border rounded-sm p-2" required>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="expense-category" class="text-sm text-gray-600">{{ _('Category') }}</label>
-            <input type="text" id="expense-category" name="category" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('e.g., Groceries') }}">
-            <div id="modal-category-chips" class="mt-2 flex flex-wrap gap-2"></div>
-          </div>
-          <div>
-            <label for="expense-quantity" class="text-sm text-gray-600">{{ _('Quantity') }}</label>
-            <input type="number" step="0.01" id="expense-quantity" name="quantity" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('optional') }}">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="expense-unit-price" class="text-sm text-gray-600">{{ _('Unit Price') }}</label>
-            <input type="number" step="0.01" id="expense-unit-price" name="unit_price" class="mt-1 block w-full border rounded-sm p-2" placeholder="{{ _('optional') }}">
-          </div>
-          <div>
-            <label for="expense-amount" class="text-sm text-gray-600">{{ _('Total Amount') }}</label>
-            <input type="number" step="0.01" id="expense-amount" name="amount" class="mt-1 block w-full border rounded-sm p-2" required>
-          </div>
-        </div>
-        <div>
-          <label for="expense-payer" class="text-sm text-gray-600">{{ _('Paid by') }}</label>
-          {% if split_people %}
-          <select id="expense-payer" name="payer" class="mt-1 block w-full border rounded-sm p-2" required>
-            {% for member in split_people %}
-            <option value="{{ member }}">{{ member }}</option>
-            {% endfor %}
-          </select>
-          {% else %}
-          <input type="text" id="expense-payer" name="payer" class="mt-1 block w-full border rounded-sm p-2" required>
-          {% endif %}
-        </div>
-        {% if split_people %}
-        <div id="expense-split">{{ split_box(split_people) }}</div>
-        {% endif %}
-      </div>
-      <p id="expense-form-error" class="text-sm text-red-600 mt-3 hidden" role="alert"></p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button type="button" id="cancel-expense" class="btn">{{ _('Cancel') }}</button>
-        <button type="submit" class="btn btn-primary">{{ _('Save Expense') }}</button>
-      </div>
-    </form>
-  </div>
-  </div>
+<div class="calendar-grid">
+    <div class="calendar-main">
+        <section class="card" aria-label="{{ month|month_name }}" id="expenseMonth">
+            <div class="card-head month-nav">
+                <h2 class="section-title relative"><button type="button" id="calendar-header" class="month-picker-label" data-month="{{ month }}" title="{{ _('Choose month and year') }}">{{ month|month_name }}</button></h2>
+                <a href="/expenses" hx-boost="true" class="btn btn-secondary btn-sm">{{ _('Today') }}</a>
+                <a href="{{ address(y=previous_month.year, m=previous_month.month, sel=none) }}" hx-boost="true" class="btn btn-ghost btn-icon" id="prev-month" aria-label="{{ _('Previous month') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+                <a href="{{ address(y=next_month.year, m=next_month.month, sel=none) }}" hx-boost="true" class="btn btn-ghost btn-icon" id="next-month" aria-label="{{ _('Next month') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="month month-money" id="calendar-grid">
+                {% for name in weekdays %}<span class="month-weekday" aria-hidden="true">{{ name }}</span>{% endfor %}
+                {% for week in weeks %}{% for date in week %}
+                {% set other = date.month != month.month %}
+                {% set total = 0 if other else by_date.get(date.isoformat(), {}).get('total', 0) %}
+                <a href="{{ address(sel=date, y=date.year, m=date.month) }}" hx-boost="true" class="month-day {{ 'is-other' if other }} {{ 'is-selected' if date == day }}" {% if date == today %}aria-current="date"{% endif %} aria-label="{{ date|full_date }}{% if total %}, {{ money(total) }}{% endif %}">
+                    <span class="month-number">{{ date.day }}</span>
+                    {% if total %}<span class="month-amount" title="{{ money(total) }}"><span class="is-wide">{{ short_money(total) if total >= 99950 else settings.currency ~ '%.0f'|format(total) }}</span><span class="is-narrow">{{ short_money(total) }}</span></span>{% endif %}
+                </a>
+                {% endfor %}{% endfor %}
+            </div>
+        </section>
 
-{{ split_script() }}
+        <details class="card charts" id="charts-card" data-remember="expenses:charts" open>
+            <summary class="card-head"><h2 class="section-title">{{ _('Charts') }}</h2><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            {% if categories %}
+            <div class="chart-panels" id="charts-body">{{ charts.by_category(categories, money) }}{{ charts.by_person(people_chart, money) }}{{ charts.by_day(day_chart, money) }}</div>
+            {% else %}<p class="card-body meta">{{ _('No spending this month.') }}</p>{% endif %}
+        </details>
+
+        <section class="card" id="monthEntries">
+            <div class="card-head">
+                <h2 class="section-title">{{ _('Entries This Month') }}</h2>
+                {% if groups %}
+                {% if selecting %}<label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" id="selectAll">{{ _('Select all') }}</label>
+                {% else %}<a href="{{ address(select=1) }}" hx-boost="true" class="btn btn-ghost btn-icon" title="{{ _('Select several') }}" aria-label="{{ _('Select several') }}"><i class="fa-solid fa-list-check" aria-hidden="true"></i></a>{% endif %}
+                {% endif %}
+            </div>
+            {% if selecting %}
+            <form method="POST" action="{{ url_for('main.bulk_delete_expenses') }}" hx-boost="true" id="bulkDelete" class="bulk-bar" data-confirm="{{ _('Move the selected expenses to the trash?') }}">
+                {{ ui.user_field() }}
+                <button type="submit" class="btn btn-danger btn-sm">{{ _('Delete selected') }}</button>
+                <a href="{{ address() }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Cancel') }}</a>
+            </form>
+            {% endif %}
+            <ul class="rows" id="entryGroups">
+                {% for group in groups %}
+                {% for run in group.runs %}
+                <li class="row {{ 'row-joined' if not loop.first }}" id="run-{{ run.entries[0] }}">
+                    {% if selecting %}<input type="checkbox" name="ids" value="{{ run.entries|join(',') }}" form="bulkDelete" class="row-select" data-owner="{{ run.owner }}" aria-label="{{ _('Select %(item)s', item=group.title|plain) }}">{% endif %}
+                    <div class="row-main">
+                        {% if loop.first %}<p class="row-title">{{ group.title|plain }}{% if group.runs|length > 1 %} <span class="meta">{{ money(group.total) }}</span>{% endif %}</p>{% endif %}
+                        <div class="row-meta">
+                            <a href="{{ address(sel=run.first) }}" hx-boost="true">{{ run.first|short_date }}{% if run.last > run.first %} – {{ run.last|short_date }}{% endif %}</a>
+                            {%- set count = run.entries|length %}
+                            {%- if run.skipped %}<span>{{ ngettext('skipped %(num)s day', 'skipped %(num)s days', count) }}</span>
+                            {%- elif group.recurring and run.quantity is not none and run.unit_price is not none %}<span>{{ ngettext('%(qty)s × %(num)s day @ %(price)s', '%(qty)s × %(num)s days @ %(price)s', count, qty=run.quantity|plain_number, price=money(run.unit_price)) }}</span>
+                            {%- elif count > 1 %}<span>{{ ngettext('%(num)s entry', '%(num)s entries', count) }}</span>{% endif %}
+                            {%- if loop.first %}{% if group.recurring %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ _('Repeats') }}</span>{% endif %}{{ ui.person(group.payer) }}{% endif %}</div>
+                    </div>
+                    <p class="amount {{ 'is-done' if run.skipped }}">{{ money(run.amount) }}</p>
+                </li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+            {% if not groups %}<p class="card-body meta">{{ _('No entries this month.') }}</p>{% endif %}
+            <div class="entry-tools">
+                <a href="{{ url_for('main.export_expenses_csv', month='%04d-%02d'|format(month.year, month.month)) }}" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>
+                <a href="/expenses/import" class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-import" aria-hidden="true"></i>{{ _('Import CSV') }}</a>
+                <details>
+                    <summary class="quiet-summary">{{ _('Export a date range') }}</summary>
+                    <form method="GET" action="/expenses/export.csv" class="flex flex-wrap items-end gap-2 pt-2">
+                        <label><span class="field-label">{{ pgettext('date range', 'From') }}</span><input type="date" name="start" required></label>
+                        <label><span class="field-label">{{ pgettext('date range', 'To') }}</span><input type="date" name="end" required></label>
+                        <button type="submit" class="btn btn-secondary">{{ _('Export') }}</button>
+                    </form>
+                </details>
+            </div>
+        </section>
+    </div>
+
+    <div class="calendar-side">
+        {% if form %}{{ expense_form() }}{% endif %}
+        <section class="card" id="dayPanel" aria-labelledby="dayTitle">
+            <div class="card-head"><h2 class="section-title" id="dayTitle">{{ day|day_name if day else _('Pick a day') }}</h2>{% if day %}<p class="amount">{{ money(day_entries.get('total', 0)) }}</p>{% endif %}</div>
+            {% if day %}
+            <ul class="rows" id="dayEntries">
+                {% for e in day_entries.get('entries', []) %}{{ entry_row(e) }}{% endfor %}
+                {% for m in missing %}
+                <li class="row" id="missing-{{ m.rule_id }}">
+                    <p class="row-main meta">{{ m.title|plain }} {{ _('(removed)') }}</p>
+                    <form method="POST" action="{{ url_for('main.restore_recurring_day', rid=m.rule_id) }}" hx-boost="true" data-owner="{{ m.creator }}">{{ ui.user_field() }}<input type="hidden" name="date" value="{{ day }}"><button type="submit" class="btn btn-ghost btn-sm">{{ _('Add back') }}</button></form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not day_entries.get('entries') and not missing %}<p class="card-body meta">{{ _('No expenses yet.') }}</p>{% endif %}
+            {% else %}<p class="card-body meta">{{ _('Pick a day on the calendar to view or add expenses.') }}</p>{% endif %}
+        </section>
+
+        {% if budgets %}
+        <section class="card" id="budgets-card">
+            <div class="card-head"><h2 class="section-title">{{ _('Budgets') }}</h2><a href="/expenses/recurring?tab=general-settings" class="btn btn-ghost btn-sm">{{ _('Change') }}</a></div>
+            <ul class="card-body budgets">
+                {% for b in budgets %}
+                {% set name = b.category|plain if b.category else _('Overall') %}
+                <li>
+                    <p class="budget-line"><strong>{{ name }}</strong><span>{{ _('%(spent)s of %(budget)s', spent=money(b.spent), budget=money(b.amount)) }}</span></p>
+                    <progress class="budget-bar is-{{ b.level }}" max="100" value="{{ [b.percent, 100]|min }}" aria-label="{{ name }}">{{ b.percent }}%</progress>
+                    <p class="budget-line meta">{% if b.level == 'over' %}<span class="is-late"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ _('%(amount)s over budget', amount=money(b.spent - b.amount)) }}</span>{% else %}<span class="{{ 'is-soon' if b.level == 'near' }}">{{ _('%(amount)s left', amount=money(b.amount - b.spent)) }}</span>{% endif %}<span>{{ b.percent }}%</span></p>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        <section class="card" id="balances-card">
+            <div class="card-head"><h2 class="section-title">{{ _('Balances') }}</h2><span class="meta">{{ _('Shared expenses, all months') }}</span></div>
+            {% if balances.settlements %}
+            <ul class="rows" id="settlements">
+                {% for s in balances.settlements %}
+                <li class="row row-top" id="settle-{{ loop.index }}">
+                    <div class="row-main">
+                        <p class="row-title">{{ _('%(from_name)s owes %(to_name)s', from_name=s.from|plain, to_name=s.to|plain) }}</p>
+                        <details data-owner="{{ s.from }}" data-also="{{ s.to }}">
+                            <summary class="quiet-summary">{{ _('Settle up') }}</summary>
+                            <form method="POST" action="{{ url_for('main.settle_up') }}" hx-boost="true" class="flex items-end gap-2 pt-2">
+                                {{ ui.user_field() }}<input type="hidden" name="from_member" value="{{ s.from }}"><input type="hidden" name="to_member" value="{{ s.to }}">
+                                <label class="flex-1"><span class="field-label">{{ _('Amount paid back') }}</span><input type="number" name="amount" value="{{ '%.*f'|format(settings.fraction_precision, s.amount) }}" min="0" step="any" required inputmode="decimal" class="w-full"></label>
+                                <button type="submit" class="btn btn-primary">{{ _('Record payment') }}</button>
+                            </form>
+                        </details>
+                    </div>
+                    <p class="amount">{{ money(s.amount) }}</p>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="card-body meta">{{ _('Everyone is settled up.') }}</p>{% endif %}
+            {% if balances.net|length > 2 %}
+            <details class="card-body"><summary class="quiet-summary">{{ _('Net balance') }}</summary>
+                <ul class="net">{% for name, value in balances.net.items() %}<li>{{ ui.person(name) }}<span>{{ _('gets back %(amount)s', amount=money(value)) if value > 0 else _('owes %(amount)s', amount=money(-value)) }}</span></li>{% endfor %}</ul>
+            </details>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script src="{{ asset_url('js/month-picker.js') }}"></script>
-<script src="{{ asset_url('js/pages/expense_charts.js') }}"></script>
+<script src="{{ asset_url('js/expense_split.js') }}"></script>
 <script src="{{ asset_url('js/pages/expenses.js') }}"></script>
 {% endblock %}

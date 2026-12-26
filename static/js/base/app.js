@@ -23,8 +23,16 @@
             input.value = user;
         });
         // data-owner: for the owner and the admin; data-not-owner: the note everybody else sees instead
-        area.querySelectorAll('[data-owner]').forEach(function(el){ el.hidden = !mayChange(el.dataset.owner); });
+        // data-also: a second person who may, such as the other side of a debt
+        area.querySelectorAll('[data-owner]').forEach(function(el){
+            el.hidden = !mayChange(el.dataset.owner) && !(el.dataset.also && mayChange(el.dataset.also));
+        });
         area.querySelectorAll('[data-not-owner]').forEach(function(el){ el.hidden = mayChange(el.dataset.notOwner); });
+        // data-for-user: something about one person, such as what they paid, shown to them only
+        area.querySelectorAll('[data-for-user]').forEach(function(el){ el.hidden = el.dataset.forUser !== user; });
+        area.querySelectorAll('select[data-current-user]').forEach(function(select){
+            if (Array.from(select.options).some(function(option){ return option.value === user; })) select.value = user;
+        });
         // Links to pages that read the user from the address. Only the query is set, so the link's own
         // path is never rebuilt from page text.
         area.querySelectorAll('a[data-user-link]').forEach(function(a){

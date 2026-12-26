@@ -334,9 +334,9 @@ def test_admin_can_share_an_expense(client):
     })
     with client.application.app_context():
         assert _compute_balances(2)['net'] == {admin: 3750.0, 'Alice': -1250.0, 'Bob': -1250.0, 'Carol': -1250.0}
-    html = client.get('/expenses').get_data(as_text=True)
+    html = client.get('/expenses?add=1').get_data(as_text=True)
     assert f'name="split_with" value="{admin}"' in html
-    assert f'<option value="{admin}">' in html
+    assert f'<option value="{admin}" >' in html
 
 
 def test_recurring_rule_keeps_uneven_split(client):
@@ -354,9 +354,9 @@ def test_recurring_rule_keeps_uneven_split(client):
         rule = RecurringExpense.query.one()
         assert rule.split_mode == 'shares' and rule.split_weights == {first: 1.0, second: 2.0}
         assert _compute_balances(2)['net'] == {first: 40.0, second: -40.0}
-    html = client.get('/expenses/recurring').get_data(as_text=True)
+    html = client.get('/expenses/recurring?edit=1').get_data(as_text=True)
     assert 'by shares' in html
-    assert f'name="split_weight__{second}" value="2.0"' in html
+    assert f'name="split_weight__{second}" value="2"' in html
 
 
 def test_settling_rounded_shares_leaves_no_residue(client):
@@ -437,9 +437,9 @@ def test_rule_edit_form_keeps_former_members(client):
         rule = db.session.get(RecurringExpense, rid)
         rule.split_with = json.dumps({'mode': 'shares', 'weights': {'Alice': 1, 'Dave': 2}})
         db.session.commit()
-    html = client.get('/expenses/recurring').get_data(as_text=True)
+    html = client.get(f'/expenses/recurring?edit={rid}').get_data(as_text=True)
     assert 'name="split_weight__Dave" value="2' in html
-    assert 'value="Dave" class="rounded-sm split-member" checked' in html
+    assert 'name="split_with" value="Dave" checked' in html
 
 
 @pytest.mark.parametrize('field', ['amount', 'unit_price', 'quantity'])
@@ -483,8 +483,8 @@ def test_non_numeric_expense_is_rejected(client, field):
     data = {'form_type': 'single', 'title': 'Bad', 'amount': '10', 'unit_price': '5', 'quantity': '2', 'payer': 'Alice', 'date': '2026-06-01'}
     data[field] = 'abc'
     res = client.post('/expenses', data=data)
-    assert res.status_code == 302
-    assert flashed(client) == ['Invalid amount.']
+    # The form comes back as it was typed
+    assert res.status_code == 200 and 'Invalid amount.' in res.text and 'value="Bad"' in res.text
     with client.application.app_context():
         assert ExpenseEntry.query.count() == 0
 
@@ -510,8 +510,7 @@ def test_non_numeric_edit_leaves_entry_unchanged(client, field):
         db.session.commit()
         eid = ExpenseEntry.query.one().id
     res = client.post(f'/expenses/edit/{eid}', data={'user': 'Alice', 'title': 'Changed', field: 'abc'})
-    assert res.status_code == 302
-    assert flashed(client) == ['Invalid amount.']
+    assert res.status_code == 200 and 'Invalid amount.' in res.text and 'value="Changed"' in res.text
     with client.application.app_context():
         e = db.session.get(ExpenseEntry, eid)
         assert (e.title, e.amount, e.unit_price, e.quantity) == ('Trip', 90.0, 45.0, 2.0)
@@ -567,17 +566,22 @@ def test_rule_edit_hides_unexpected_errors_but_keeps_form_messages(client, monke
     assert res.get_json()['error'] == 'Percentages add up to 20%, not 100%.'
 
 
-def test_blank_amounts_keep_their_defaults(client):
+def test_blank_numbers(client):
     # A blank amount is worked out from unit price x quantity; a blank quantity means one
     client.post('/expenses', data={'form_type': 'single', 'title': 'Milk', 'amount': '', 'unit_price': '30', 'quantity': '', 'payer': 'Alice', 'date': '2026-06-01'})
     with client.application.app_context():
         e = ExpenseEntry.query.one()
         assert (e.amount, e.unit_price, e.quantity) == (30.0, 30.0, None)
         eid = e.id
-    client.post(f'/expenses/edit/{eid}', data={'user': 'Alice', 'title': 'Milk', 'amount': '', 'unit_price': '', 'quantity': '2'})
+    client.post(f'/expenses/edit/{eid}', data={'user': 'Alice', 'title': 'Milk', 'amount': '', 'unit_price': '30', 'quantity': '2'})
     with client.application.app_context():
         e = db.session.get(ExpenseEntry, eid)
-        assert (e.amount, e.unit_price, e.quantity) == (30.0, 30.0, 2.0)
+        assert (e.amount, e.unit_price, e.quantity) == (60.0, 30.0, 2.0)
+    # Emptied when changing an entry: gone. Not part of the form at all: unchanged
+    client.post(f'/expenses/edit/{eid}', data={'user': 'Alice', 'title': 'Milk', 'amount': '45', 'quantity': ''})
+    with client.application.app_context():
+        e = db.session.get(ExpenseEntry, eid)
+        assert (e.amount, e.unit_price, e.quantity) == (45.0, 30.0, None)
 
 
 def test_restore_rejects_dates_before_last_edit(client):

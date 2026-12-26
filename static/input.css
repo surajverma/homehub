@@ -488,6 +488,7 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .added { display: inline-flex; align-items: center; gap: 0.4375rem; white-space: nowrap; }
 .added > time:not(:first-child)::before { content: ""; display: inline-block; width: 3px; height: 3px; margin-right: 0.4375rem; border-radius: 9999px; background-color: var(--subtle-text); vertical-align: middle; }
 .tags { display: inline-flex; flex-wrap: wrap; gap: 0.1875rem 0.3125rem; min-width: 0; }
+.text-right > .row-actions { justify-content: flex-end; }
 .row-actions { display: flex; align-items: center; flex-shrink: 0; margin-right: -0.5rem; }
 .row-form { padding: 0.875rem 1.25rem; background-color: var(--hover-bg); }
 .row + .row-form, .row-form + .row { border-top: 1px solid var(--divider-color); }
@@ -646,8 +647,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 
 /* Calendar: the month with its entries, and the list beside it */
 .calendar-grid { display: grid; gap: 1rem; align-items: start; }
-@media (max-width: 1023px) { .calendar-side { display: contents; } .calendar-side > form { order: -1; margin: 0; } }
-@media (min-width: 1024px) { .calendar-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; } }
+@media (max-width: 1023px) { .calendar-side, .calendar-main { display: contents; } .calendar-main > :not(:first-child) { order: 1; } .calendar-side > form { order: -1; margin: 0; } }
+@media (min-width: 1024px) { .calendar-side, .calendar-main { display: grid; align-content: start; gap: 1rem; min-width: 0; } .calendar-side > form { margin: 0; } .calendar-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; } }
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--divider-color); overflow: hidden; border-radius: 0 0 var(--radius) var(--radius); }
 .month-weekday { padding: 0.375rem 0.5rem; text-align: center; font-size: 0.71875rem; font-weight: 600; color: var(--muted-text); }
 .month-day { display: flex; flex-direction: column; gap: 2px; min-height: 5.75rem; padding: 0.25rem; border-top: 1px solid var(--divider-color); font-size: 0.8125rem; }
@@ -848,21 +849,6 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
 .rich-text :is(h1, h2, h3) { font-weight: 600; }
 .rich-text a { color: var(--primary-text); text-decoration: underline; }
 
-/* Calendar days (reminders) */
-.calendar-day { border-color: var(--border-color) !important; border-radius: var(--control-radius) !important; }
-.calendar-day[aria-pressed="true"] { border-color: var(--primary-color) !important; background-color: var(--primary-soft); }
-/* Expense tracker calendar: same selected look as the reminders calendar, today marked by its date colour */
-.calendar-cell { border-color: var(--border-color); transition: background-color .15s, border-color .15s; }
-.calendar-cell:hover { background-color: var(--hover-bg); }
-.calendar-cell { min-width: 0; overflow: hidden; }
-.calendar-cell .calendar-cell-amount { color: var(--muted-text); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .calendar-cell .calendar-cell-amount { font-size: .68rem; } }
-.calendar-cell.is-today .calendar-cell-day { color: var(--primary-text); }
-.calendar-cell.is-selected { border-color: var(--primary-color); background-color: var(--primary-soft); color: var(--text-color); }
-.calendar-cell.is-selected .calendar-cell-amount { color: var(--primary-text); }
-.calendar-cell .calendar-cell-amount.is-tight { font-size: .6rem; letter-spacing: -0.02em; }
-[data-theme="dark"] .calendar-cell.is-selected { background-color: rgba(59,130,246,0.28); border-color: rgba(147,197,253,0.55); }
-
 /* ========================================
    Month picker (static/js/month-picker.js)
    ======================================== */
@@ -898,27 +884,86 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
 [data-theme="dark"] .month-picker { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
 [data-theme="dark"] .month-picker-month.is-selected { background-color: rgba(59,130,246,0.28); border-color: rgba(147,197,253,0.55); }
 
-/* Expense charts: compact rows of name, bar and amount (expense_charts.js) */
-.chart-rows { display: flex; flex-direction: column; gap: 0.375rem; }
-.chart-row {
-    display: grid;
-    grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) auto;
-    column-gap: 0.5rem;
-    row-gap: 0.125rem;
-    align-items: center;
-    font-size: 0.75rem;
-    line-height: 1rem;
+/* Expenses */
+.figures { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; margin-bottom: 1rem; padding: 0.625rem 1.25rem; }
+.figures > div { display: flex; flex-direction: column; }
+.figures strong { font-size: 1.125rem; line-height: 1.5rem; font-variant-numeric: tabular-nums; }
+.amount { flex-shrink: 0; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.month-money .month-day { min-height: 3.875rem; align-items: center; }
+.month-amount { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; line-height: 1rem; color: var(--muted-text); font-variant-numeric: tabular-nums; }
+.month-amount > .is-narrow { display: none; }
+.row-joined { padding-top: 0.125rem; }
+.rows > .row-joined { border-top: 0; }
+.entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--divider-color); }
+.budgets { display: grid; gap: 0.875rem; }
+.budget-line { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.budget-bar { display: block; appearance: none; width: 100%; height: 0.5rem; margin: 0.25rem 0; border: 0; border-radius: 9999px; overflow: hidden; background-color: var(--hover-bg); --bar: var(--primary-color); }
+.budget-bar.is-near { --bar: #d97706; }
+.budget-bar.is-over { --bar: var(--danger-color); }
+.budget-bar::-webkit-progress-bar { background-color: var(--hover-bg); }
+.budget-bar::-webkit-progress-value { background-color: var(--bar); border-radius: 9999px; }
+.budget-bar::-moz-progress-bar { background-color: var(--bar); border-radius: 9999px; }
+.net li { display: flex; justify-content: space-between; padding: 0.25rem 0; font-size: 0.8125rem; }
+/* Shown only for the choice they belong to */
+form:has([name="frequency"]):not(:has([name="frequency"] option[value="monthly"]:checked)) .only-monthly,
+form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-date { display: none; }
+.rule-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.625rem; }
+.rule-delete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid var(--border-color); }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.budget-field { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.1875rem 0; font-size: 0.875rem; }
+.budget-field input { width: 10rem; }
+.split-box { padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--control-radius); }
+.split-box select, .split-row input[type="number"] { width: 8.5rem; height: 2rem; padding-block: 0; font-size: 0.8125rem; }
+.split-row { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; font-size: 0.875rem; }
+.split-row label { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+    .month-amount { font-size: 0.6875rem; letter-spacing: -0.02em; }
+    .month-amount > .is-wide { display: none; }
+    .month-amount > .is-narrow { display: inline; }
+    .month-money .month-day { min-height: 3.25rem; }
 }
+
+/* A table with more columns than a list has room for */
+.data-table { width: 100%; font-size: 0.8125rem; }
+.data-table :is(th, td) { padding: 0.4375rem 0.5rem; text-align: left; }
+.data-table th { font-weight: 600; color: var(--muted-text); }
+.data-table tbody tr { border-top: 1px solid var(--divider-color); }
+.data-table .is-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table th.is-number { text-align: right; }
+.data-table td.is-number:not(:nth-child(-n+3)) { text-align: right; }
+.import-counts { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+
+/* Charts (_expense_charts.html): compact rows of name, bar and amount, and a column for each day */
+.charts > summary { cursor: pointer; list-style: none; }
+.charts > summary::-webkit-details-marker { display: none; }
+.charts > summary > i { margin-left: auto; font-size: 0.75rem; color: var(--subtle-text); transition: transform 0.15s ease; }
+.charts:not([open]) > summary > i { transform: rotate(-90deg); }
+.chart-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.25rem, 1fr)); gap: 1.5rem; padding: 0 1.25rem 1.25rem; }
+.chart { min-width: 0; }
+.chart figcaption { margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted-text); }
+.chart-rows { display: flex; flex-direction: column; gap: 0.375rem; }
+.chart-row { display: grid; grid-template-columns: minmax(0, 5.25rem) minmax(0, 1fr) auto; column-gap: 0.5rem; row-gap: 0.125rem; align-items: center; font-size: 0.75rem; line-height: 1rem; }
 .chart-row-pair .chart-name { grid-row: span 2; }
-.chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-color); }
+.chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted-text); }
 .chart-track { height: 0.5rem; border-radius: 9999px; background-color: var(--hover-bg); overflow: hidden; }
 .chart-row-pair .chart-track { height: 0.375rem; }
-.chart-bar { height: 100%; border-radius: inherit; }
+.chart-bar { display: block; height: 100%; border-radius: inherit; }
+.chart-bar, .chart-swatch { background-color: var(--bar); }
+.chart-bar.is-hatched, .chart-swatch.is-hatched { background: repeating-linear-gradient(135deg, var(--bar) 0 2px, transparent 2px 5px), color-mix(in srgb, var(--bar) 18%, transparent); }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--muted-text); }
 .chart-swatch { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.25rem; border-radius: 2px; vertical-align: -1px; }
-.charts-toggle-icon { transition: transform 0.15s ease; }
-.charts-toggle[aria-expanded="false"] .charts-toggle-icon { transform: rotate(-90deg); }
+.chart svg { width: 100%; overflow: visible; }
+.chart text { font-size: 10px; fill: var(--muted-text); }
+.day-bar, .day-today { fill: var(--primary-color); }
+.day-bar:not(.is-strong) { fill-opacity: 0.55; }
+.day-none { fill: var(--subtle-text); fill-opacity: 0.35; }
+.day-axis { stroke: var(--border-color); }
+.day-budget { stroke: var(--muted-text); stroke-dasharray: 4 3; }
+.chart-table table { width: 100%; margin-top: 0.25rem; font-size: 0.75rem; }
+.chart-table :is(th, td) { padding: 0.125rem 0; text-align: left; }
+.chart-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* API access page: preset chips. Same look as secondary buttons in both themes; the applied one is filled */
 .preset-chip {

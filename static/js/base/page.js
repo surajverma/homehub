@@ -8,11 +8,19 @@
 
     HomeHub.onPage = function(fn){ listeners.push(fn); fn(); };
 
+    function here(){ return location.pathname + location.search; }
     HomeHub.open = async function(address){
         await htmx.ajax('GET', address, { target: '#page', swap: 'outerMorph transition:true' });
-        history.replaceState(history.state, '', address);
+        if (address !== here()) history.pushState({ htmx: true }, '', address);
     };
-    HomeHub.refresh = function(){ return HomeHub.open(location.pathname + location.search); };
+    HomeHub.refresh = function(){ return HomeHub.open(here()); };
+
+    // The back button goes back through what was opened (a recipe, another month, a filter). Saving a form, or
+    // cancelling it, takes the place of the view with the form instead.
+    document.addEventListener('htmx:before:history:update', function(ev){
+        const link = ev.detail.sourceElement;
+        if (link.matches('a') && !link.closest('form') && ev.detail.history.path !== here()) ev.detail.history.type = 'push';
+    });
 
     // A change that can be taken back: a toast with an Undo button for 20 seconds (the server's UNDO_SECONDS).
     window.undoToast = function(message, token, type, seconds){
@@ -54,9 +62,23 @@
     }
     showMessages();
 
+    // <details data-remember="key"> stays open or closed the way this browser left it
+    function applyRemembered(area){
+        area.querySelectorAll('details[data-remember]').forEach(function(el){
+            let left = null;
+            try { left = localStorage.getItem(el.dataset.remember); } catch(e) {}
+            if (left) el.open = left === 'open';
+        });
+    }
+    applyRemembered(document);
+    document.addEventListener('toggle', function(ev){
+        const key = ev.target.dataset.remember;
+        if (key) try { localStorage.setItem(key, ev.target.open ? 'open' : 'closed'); } catch(e) {}
+    }, true);
+
     // The user and the owner-only buttons are filled in before the new content is shown
     document.addEventListener('htmx:before:swap', function(ev){
-        ev.detail.tasks.forEach(function(task){ HomeHub.applyUserContext(task.fragment); });
+        ev.detail.tasks.forEach(function(task){ HomeHub.applyUserContext(task.fragment); applyRemembered(task.fragment); });
         // Only the rows and other named parts move during an update; the rest changes at once
         root.dataset.updating = '';
         rememberRow(ev.detail.ctx);

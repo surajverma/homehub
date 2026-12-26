@@ -33,7 +33,7 @@ HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it wo
 
 - **Routes do not change for htmx.** A POST saves and redirects, as always. Redirect with `back_to('main.shopping', 'tag', 'show')`, which keeps the filter the person was looking at; the named parameters are the only thing taken from the old address.
 - **Messages** use `flash()` and `offer_undo()`. They appear as toasts at the bottom of the screen.
-- **What is on the screen has an address.** A filter, an open recipe or a row being edited is a query parameter, so reload and the back button do what people expect.
+- **What is on the screen has an address.** A filter, an open recipe or a row being edited is a query parameter, so reload and the back button do what people expect: a link adds a step to go back to, saving or cancelling a form does not.
 - **Put `hx-boost="true"` on the form or link itself.** Leave it off downloads, uploads and links to other pages, which stay normal page loads.
 - **Forms.** `ui.user_field()` for who is asking, `data-reset` to empty an "add" form after it saved, `data-first` on the field that gets the focus back. `hx-morph-skip` keeps an element, and what is typed in it, as it is during an update.
 - **Permissions.** `data-owner="Priya"` shows an element to Priya and the admin, `data-not-owner` to everyone else, and `admin-only` to the admin. That is only a convenience for the reader: the route checks with `can_modify` or `is_admin` every time.
