@@ -3,7 +3,7 @@
 //     options(query)  returns the texts to offer, best first
 //     onPick(text)    a suggestion was chosen (default: put it in the input)
 //     onRemove(text)  when given, each suggestion gets a small cross that calls it
-// Arrow keys, Enter and Escape work as in a native list.
+// It opens on a click, while typing and with the arrow keys. Arrow keys, Enter and Escape work as in a native list.
 (function(){
     let count = 0;
 
@@ -73,8 +73,10 @@
             mark(-1);
         }
 
-        input.addEventListener('focus', open);
+        // Not on focus: the input gets the focus back after each entry, and the list would cover that entry
+        input.addEventListener('click', open);
         input.addEventListener('input', open);
+        if (input.form) input.form.addEventListener('reset', close);
         input.addEventListener('blur', close);
         input.addEventListener('keydown', function(ev){
             if (ev.isComposing) return;
