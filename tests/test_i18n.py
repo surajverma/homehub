@@ -68,7 +68,6 @@ def test_english_output_is_unchanged(tmp_path, monkeypatch, language):
     assert '<h1 class="page-title mb-1">Sign in</h1>' in html
     assert '<p class="text-sm text-gray-500 mb-5">This instance requires a password to access.</p>' in html
     assert '<input type="password" name="password" aria-label="Password" class="w-full" placeholder="Enter password" required>' in html
-    assert 'title="Welcome"><i class="fa-solid fa-house w-5 text-center"></i><span class="nav-label">Welcome</span></a>' in html
     assert ('            If you found this useful, consider <a href="https://ko-fi.com/skv" target="_blank" '
             'rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline" '
             'style="color: var(--primary-text);"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> '

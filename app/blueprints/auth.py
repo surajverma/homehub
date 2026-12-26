@@ -4,6 +4,7 @@ from .. import admin
 from .. import api
 from ..config import load_config, upload_limit_bytes
 from ..models import db
+from ..pages import redirect_from_htmx
 from werkzeug.security import check_password_hash
 from flask_babel import gettext as _, ngettext
 from urllib.parse import urlsplit
@@ -54,6 +55,9 @@ def reload_config_and_auth():
             if api.is_api_request():
                 if not api.token_opens_gate():
                     return api.unauthorized_response()
+            elif request.headers.get('HX-Request') == 'true':
+                # An update of an open page after the login ran out: the login page replaces the whole page
+                return redirect_from_htmx(url_for('main.login'))
             else:
                 return redirect(url_for('main.login'))
     else:

@@ -67,6 +67,10 @@ def entries(module: str | None = None) -> list:
     return query.order_by(UndoStash.deleted_at.desc(), UndoStash.id.desc()).all()
 
 
+def count_entries() -> int:
+    return UndoStash.query.filter(UndoStash.module.isnot(None), UndoStash.expires_at >= utcnow()).count()
+
+
 def days_left(entry: UndoStash, now=None) -> int:
     """Whole days until the entry is deleted for good, rounded up (so never 0 while it is still there)."""
     seconds = (entry.expires_at - (now or utcnow())).total_seconds()

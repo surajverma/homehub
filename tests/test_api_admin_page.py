@@ -345,12 +345,13 @@ def sidebar_admin(body):
 @pytest.mark.parametrize('path', ['/', '/notes', '/shopping'])
 def test_sidebar_has_the_admin_group(bare, path):
     body = bare.client.get(path).get_data(as_text=True)
-    assert 'id="sidebarAdmin" class="admin-only sidebar-admin" style="display:none"' in body
+    # Hidden by the stylesheet until the admin is the selected user; the pages check for themselves
+    assert 'id="sidebarAdmin" class="admin-only"' in body
     group = sidebar_admin(body)
-    assert 'href="/admin/backups" data-user-link' in group and 'fa-box-archive' in group
-    assert 'href="/admin/api" data-user-link' in group and 'fa-key' in group
+    assert 'href="/admin/backups" class="nav-link"' in group and 'fa-box-archive' in group
+    assert 'href="/admin/api" class="nav-link"' in group and 'fa-key' in group
     assert 'title="Backups"' in group and 'title="API access"' in group
-    assert group.count('class="flex items-center gap-3 py-2 px-3 sidebar-link"') == 2
+    assert group.count('data-user-link') == 2
     # Inside the sidebar nav, after the other links
     nav = body.split('id="sidebarNav"')[1].split('</nav>')[0]
     assert 'id="sidebarAdmin"' in nav

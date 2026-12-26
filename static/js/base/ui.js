@@ -109,7 +109,7 @@
     function toastHost(){
         let host = document.getElementById('toastHost');
         if (!host){
-            host = el('div', 'fixed top-4 right-4 left-4 sm:left-auto z-50 pointer-events-none flex flex-col items-end gap-2');
+            host = el('div', 'fixed bottom-4 right-4 left-4 sm:left-auto z-70 pointer-events-none flex flex-col items-end gap-2');
             host.id = 'toastHost';
             host.setAttribute('role', 'status');
             host.setAttribute('aria-live', 'polite');

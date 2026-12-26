@@ -1,0 +1,70 @@
+{# Building blocks for every page. docs/design-rules.md says when to use which. #}
+
+{# "✎ Priya" with the person's colour; an empty name (saved without a user) shows nothing #}
+{% macro person(name) %}{% if name %}<span class="person"><span class="avatar avatar-xs" style="--person: {{ person_colour(name) }}" aria-hidden="true">{{ (name|plain)[:1]|upper }}</span>{{ name|plain }}</span>{% endif %}{% endmacro %}
+
+{# Who added a record and when, with the full time on hover #}
+{% macro added(name, timestamp) %}{% if name or timestamp %}<span class="added">{{ person(name) }}{% if timestamp %}<time title="{{ timestamp|localtime }}">{{ timestamp|short_time }}</time>{% endif %}</span>{% endif %}{% endmacro %}
+
+{% macro tag(name) %}<span class="tag" style="--tag-hue: {{ name|tag_hue }}">{{ name|plain }}</span>{% endmacro %}
+
+{# The user of this browser; filled in by app.js #}
+{% macro user_field(name='user') %}<input type="hidden" name="{{ name }}">{% endmacro %}
+
+{# The line above a page's content: a short summary on the left, links such as Trash on the right #}
+{% macro page_lead(summary, trash=none) %}
+<div class="page-lead">
+    <p>{{ summary }}</p>
+    <div class="page-lead-actions">
+        {{ caller() if caller }}
+        {% if trash %}<a href="{{ url_for('main.trash_page', module=trash) }}" class="btn btn-ghost btn-sm trash-link"><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i>{{ _('Trash') }}</a>{% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{# The square "done" button of a list row #}
+{% macro check(action, checked, label) %}
+<form method="POST" action="{{ action }}" hx-boost="true" class="row-check">
+    <button type="submit" class="check-btn {{ 'is-checked' if checked }}" aria-pressed="{{ 'true' if checked else 'false' }}" title="{{ label }}" aria-label="{{ label }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+</form>
+{% endmacro %}
+
+{# Edit: opens the row as a form (?edit=ID on the same address) #}
+{% macro edit_link(href, owner, label) %}
+<a href="{{ href }}" hx-boost="true" data-owner="{{ owner or '' }}" class="btn btn-ghost btn-icon" title="{{ _('Edit') }}" aria-label="{{ label }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+{% endmacro %}
+
+{# Delete: asks first, then moves the record to the trash #}
+{% macro delete_form(action, owner, question, label) %}
+<form method="POST" action="{{ action }}" hx-boost="true" data-owner="{{ owner or '' }}" data-confirm="{{ question }}">
+    {{ user_field() }}
+    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ label }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+</form>
+{% endmacro %}
+
+{# Tags as removable pills (tag-input.js); without JavaScript, words with commas between them #}
+{% macro tag_field(id, tags=[], placeholder=none) %}
+<div class="tag-field" id="{{ id }}" data-tags="{{ tags|map('plain')|list|tojson|forceescape }}" hx-morph-skip>
+    <input type="text" name="tags" value="{{ tags|map('plain')|join(', ') }}" aria-label="{{ _('Tags') }}" placeholder="{{ placeholder or _('Add tag and press Enter') }}" autocomplete="off">
+</div>
+{% endmacro %}
+
+{# The tags a tag field suggests; tags is a tag_summary() list. Once per page #}
+{% macro known_tags(tags) %}<script id="knownTags" type="application/json">{{ tags|map('first')|map('plain')|list|tojson }}</script>{% endmacro %}
+
+{# Filter by tag. Each chip is a link that switches its tag on or off, so a filtered list has its own address #}
+{% macro tag_filter(tags, selected, endpoint) %}
+{% if tags %}
+<nav class="chips" aria-label="{{ _('Filter by tag') }}">
+    {% for name, count in tags %}
+    {% set on = name in selected %}
+    <a href="{{ url_for(endpoint, tag=(selected|reject('equalto', name)|list if on else selected + [name])) }}" hx-boost="true" class="tag tag-link" style="--tag-hue: {{ name|tag_hue }}" {% if on %}aria-current="true"{% endif %}>{{ name|plain }} <span class="tag-count">{{ count }}</span></a>
+    {% endfor %}
+    {% if selected %}<a href="{{ url_for(endpoint) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Clear') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro empty(icon, text) %}
+<div class="card empty"><i class="fa-solid {{ icon }}" aria-hidden="true"></i><p>{{ text }}</p>{{ caller() if caller }}</div>
+{% endmacro %}

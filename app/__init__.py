@@ -97,6 +97,9 @@ def create_app(test_config: dict | None = None):
     from . import i18n
     i18n.init_app(app)
 
+    from . import pages
+    pages.init_app(app)
+
     from . import web_speed
     web_speed.init_app(app)
 

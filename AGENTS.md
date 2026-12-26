@@ -6,10 +6,10 @@ HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja template
 
 ## Layout
 
-- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `admin.py` and `i18n.py`.
+- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `pages.py` (what every page shares), `admin.py` and `i18n.py`.
 - `templates/` holds the Jinja pages and `static/js/` the page scripts.
 - `translations/` holds one `messages.po` per language and the `messages.pot` template.
-- `docs/` holds the API guide (`api.md`), the generated `openapi.json` and the calendar feed guide.
+- `docs/` holds the design rules (`design-rules.md`), the API guide (`api.md`), the generated `openapi.json` and the calendar feed guide.
 - `tests/` holds the pytest suite.
 
 ## Running it
@@ -98,6 +98,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Front end
 
+- [docs/design-rules.md](docs/design-rules.md) says how pages are built and how they update without a reload (htmx). Follow it for every new or changed page.
 - Tailwind 4, set up in `static/input.css` (there is no `tailwind.config.js`). Dark mode is switched on by `data-theme="dark"` on `<html>`, not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
 - `npm run build:css` builds `static/output.css` and copies the fonts, icons and htmx from npm packages to `static/vendor/` (`scripts/copy-vendor.mjs`). Neither is committed. Pages load nothing from other sites.
 - Link static files with `asset_url(...)`, never `url_for('static', ...)`: browsers keep versioned files for good, so a plain URL would go stale or be fetched again each time.

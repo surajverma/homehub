@@ -1,0 +1,1 @@
+{% set count = trash_count() %}<span id="trashCount" class="nav-count nav-label" {% if oob %}hx-swap-oob="true"{% endif %} {% if not count %}hidden{% endif %}>{{ count }}</span>

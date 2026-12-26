@@ -531,12 +531,15 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 # --- Phase 6: sidebar ------------------------------------------------------------------------
 
-def test_sidebar_is_one_flat_list_in_its_usual_order(client):
+def test_sidebar_groups_its_links(client):
     html = client.get('/chores').get_data(as_text=True)
     nav = html.split('id="sidebarNav">')[1].split('</nav>')[0]
     hrefs = [part.split('"')[0] for part in nav.split('<a href="')[1:]]
+    groups = [part.split('</p>')[0] for part in nav.split('<p class="nav-group">')[1:]]
     # The example config leaves the URL shortener off, so its link is not there
     # The admin's links (shown only to the admin, see test_api_admin_page.py) come after the usual list
-    assert hrefs == ['/', '/notes', '/upload', '/shopping', '/calendar', '/chores', '/recipes', '/expiry',
-                     '/media', '/pdfs', '/qr', '/expenses', '/trash', '/admin/backups', '/admin/api']
-    assert 'nav-group' not in nav
+    assert groups == ['Family', 'Lists', 'Money', 'Tools', 'Admin']
+    assert hrefs == ['/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
+                     '/expenses', '/media', '/pdfs', '/qr', '/admin/backups', '/admin/api']
+    # Trash stays in sight below the list, however long that gets
+    assert 'href="/trash"' in html.split('class="sidebar-foot">')[1].split('</aside>')[0]

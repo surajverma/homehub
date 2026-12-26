@@ -1,11 +1,13 @@
-from flask import render_template, request, redirect, url_for, current_app, jsonify, flash
+from flask import render_template, request, current_app, jsonify, flash
 from flask_babel import gettext as _
 from datetime import timedelta
 from ..models import db, ShoppingItem, GroceryHistory
 from ..blueprints import main_bp, json_error_response
 from ..clock import utcnow
 from ..admin import can_modify
-from ..security import sanitize_text, sanitize_tags
+from ..pages import (DONE_PAGE_SIZE, back_to, form_tags, number_arg, plain, selected_tags, tag_summary,
+                     with_any_tag)
+from ..security import sanitize_text
 from ..undo import row_restorer, trash_info, trash_row
 import json
 
@@ -49,57 +51,66 @@ def shopping_item_dict(i: ShoppingItem) -> dict:
     return {"id": i.id, "item": i.item, "checked": i.checked, "creator": i.creator, "timestamp": i.timestamp.isoformat(), "tags": item_tags(i.tags)}
 
 
-@main_bp.route('/shopping', methods=['GET', 'POST'])
-def shopping():
-    if request.method == 'POST':
-        item = sanitize_text(request.form['item'])
-        creator = sanitize_text(request.form['creator'])
-        raw_tags = request.form.get('tags', '').strip()
-        tags_list = []
-        if raw_tags:
-            try:
-                # Expect JSON array from enhanced UI
-                tags_list = json.loads(raw_tags)
-                if not isinstance(tags_list, list):
-                    tags_list = []
-            except Exception:
-                # Fallback: comma separated
-                tags_list = [t.strip() for t in raw_tags.split(',') if t.strip()]
-        # sanitize each tag
-        tags_list = sanitize_tags(tags_list)
-        add_shopping_item(item, creator, tags_list)
-        flash(_('Item added.'), 'success')
-        return redirect(url_for('main.shopping'))
-    # Filtering by tags (if provided)
-    filter_tags = request.args.get('tags')
-    q = ShoppingItem.query
-    items = q.order_by(ShoppingItem.checked.asc(), ShoppingItem.timestamp.desc()).all()
-    if filter_tags:
-        try:
-            selected = json.loads(filter_tags)
-            if isinstance(selected, list) and selected:
-                def match(item_tags):
-                    try:
-                        arr = json.loads(item_tags or '[]')
-                    except Exception:
-                        arr = []
-                    return any(t in arr for t in selected)
-                items = [i for i in items if match(i.tags)]
-        except Exception:
-            pass
-    cutoff = utcnow() - timedelta(days=90)
-    existing = {i.item.lower() for i in items}
+# The part of the address that says which items are shown, kept after a change
+_VIEW = ('tag', 'show')
+
+
+def _suggestions(items) -> list:
+    """What the household bought most in the last 90 days, without what is on the list already."""
+    on_list = {i.item.lower() for i in items}
     rows = db.session.execute(db.text("""
         SELECT item, COUNT(*) as cnt
         FROM grocery_history
         WHERE timestamp >= :cutoff
         GROUP BY item
         ORDER BY cnt DESC
-        LIMIT 20
-    """), {"cutoff": cutoff}).fetchall()
-    suggestions = [r[0] for r in rows if r[0].lower() not in existing][:10]
-    config = current_app.config['HOMEHUB_CONFIG']
-    return render_template('shopping.html', items=items, suggestions=suggestions, config=config)
+        LIMIT 60
+    """), {"cutoff": utcnow() - timedelta(days=90)}).fetchall()
+    return [plain(r[0]) for r in rows if r[0].lower() not in on_list][:20]
+
+
+@main_bp.route('/shopping', methods=['GET', 'POST'])
+def shopping():
+    if request.method == 'POST':
+        item = sanitize_text(request.form['item'])
+        if not item:
+            flash(_('Write what to buy first.'), 'error')
+            return back_to('main.shopping', *_VIEW)
+        add_shopping_item(item, sanitize_text(request.form['creator']), form_tags())
+        flash(_('Item added.'), 'success')
+        return back_to('main.shopping', *_VIEW)
+    items = ShoppingItem.query.order_by(ShoppingItem.checked.asc(), ShoppingItem.timestamp.desc()).all()
+    tags = selected_tags()
+    shown = with_any_tag(items, tags)
+    bought = [i for i in shown if i.checked]
+    show = number_arg('show', DONE_PAGE_SIZE)
+    return render_template(
+        'shopping.html',
+        to_buy=[i for i in shown if not i.checked],
+        bought=bought[:show],
+        bought_total=len(bought),
+        next_show=show + DONE_PAGE_SIZE,
+        all_tags=tag_summary(items),
+        tags=tags,
+        editing=number_arg('edit'),
+        suggestions=_suggestions(items),
+        config=current_app.config['HOMEHUB_CONFIG'],
+    )
+
+
+@main_bp.route('/shopping/edit/<int:item_id>', methods=['POST'])
+def edit_shopping(item_id):
+    item = db.get_or_404(ShoppingItem, item_id)
+    text = sanitize_text(request.form.get('item'))
+    if not can_modify(sanitize_text(request.form.get('user')), item.creator):
+        flash(_('Not allowed to edit item.'), 'error')
+    elif not text:
+        flash(_('Write what to buy first.'), 'error')
+        return back_to('main.shopping', *_VIEW, 'edit')
+    else:
+        edit_shopping_item(item, text, form_tags())
+        flash(_('Item updated.'), 'success')
+    return back_to('main.shopping', *_VIEW)
 
 
 @main_bp.route('/shopping/check/<int:item_id>', methods=['POST'])
@@ -107,7 +118,7 @@ def check_shopping(item_id):
     item = db.get_or_404(ShoppingItem, item_id)
     item.checked = not item.checked
     db.session.commit()
-    return redirect(url_for('main.shopping'))
+    return back_to('main.shopping', *_VIEW, 'edit')
 
 
 @main_bp.route('/shopping/delete/<int:item_id>', methods=['POST'])
@@ -115,10 +126,10 @@ def delete_shopping(item_id):
     item = db.get_or_404(ShoppingItem, item_id)
     user = sanitize_text(request.form['user'])
     if can_modify(user, item.creator):
-        trash_shopping_item(item, user, _('%(item)s moved to the trash.', item=item.item))
+        trash_shopping_item(item, user, _('%(item)s moved to the trash.', item=plain(item.item)))
     else:
         flash(_('Not allowed to delete item.'), 'error')
-    return redirect(url_for('main.shopping'))
+    return back_to('main.shopping', *_VIEW, 'edit')
 
 
 def trash_shopping_item(item: ShoppingItem, deleted_by: str, message: str | None = None) -> str:
