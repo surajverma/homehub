@@ -88,13 +88,16 @@ def up_next(today: date, person: str | None = None) -> list:
     """
     until = today + timedelta(days=UP_NEXT_DAYS)
     since = today - timedelta(days=OVERDUE_DAYS)
+    # Before anything is loaded: this may save, and after saving every row is read again one by one
+    with_chores = feature_on('chores') and chores_on_home()
+    if with_chores:
+        _ensure_current_recurring_chores(today)
     events = reminders_between(since, until)
     for rule in RecurringReminder.query:
         day = first_on_or_after(rule, today)
         if day and day <= until:
             events.append(rule_event(rule, day))
-    if feature_on('chores') and chores_on_home():
-        _ensure_current_recurring_chores(today)
+    if with_chores:
         events += [_chore(c, today) for c in Chore.query.filter(Chore.done.is_(False)) if not c.due_date or c.due_date <= until]
     if feature_on('expiry_tracker'):
         events += [Event('expiry', item, item.name, item.expiry_date, item.expiry_date, owner=item.creator or '')
