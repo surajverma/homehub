@@ -87,13 +87,25 @@ def test_tools_list_is_filtered_by_permissions(home):
 def test_trash_tool_needs_allow_delete_and_is_destructive(home):
     without = home.token('A', reminders='write')
     names = [t['name'] for t in rpc(home, without, 'tools/list').get_json()['result']['tools']]
-    assert 'reminders_add' in names and 'reminders_trash' not in names
+    assert 'reminders_add' in names and 'reminders_delete' not in names
     with_delete = home.token('B', reminders='write', allow_delete=True)
     tools = {t['name']: t for t in rpc(home, with_delete, 'tools/list').get_json()['result']['tools']}
-    assert tools['reminders_trash']['annotations']['destructiveHint'] is True
-    assert [n for n, t in tools.items() if t['annotations'].get('destructiveHint')] == ['reminders_trash']
+    assert tools['reminders_delete']['annotations']['destructiveHint'] is True
+    assert [n for n, t in tools.items() if t['annotations'].get('destructiveHint')] == ['reminders_delete']
     # No "by" in the schema for a token that cannot act as family members
     assert 'by' not in tools['reminders_add']['inputSchema']['properties']
+
+
+def test_a_renamed_tool_still_answers_to_its_old_name(home):
+    """reminders_trash became reminders_delete in 0.8; saved prompts and scripts may still use the old name."""
+    call = {'name': 'reminders_trash'}
+    secret = home.token('B', reminders='write', allow_delete=True)
+    rid = home.post('/reminders', secret, json={'title': 'Dentist', 'date': '2030-01-02'}).get_json()['id']
+    without = home.token('A', reminders='write')
+    refused = rpc(home, without, 'tools/call', {**call, 'arguments': {'reminder_id': rid}}).get_json()
+    assert 'Unknown tool' in refused['error']['message']
+    result = rpc(home, secret, 'tools/call', {**call, 'arguments': {'reminder_id': rid}}, version='2025-06-18').get_json()['result']
+    assert result['isError'] is False and result['structuredContent']['trashed'] is True
 
 
 def test_switched_off_tools_leave_the_list(home):

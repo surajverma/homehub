@@ -1,4 +1,4 @@
-"""API operations for the Welcome page: who is home, personal status, the notice board and reminders."""
+"""API operations for the Home page: who is home, personal status, the notice board and reminders."""
 from datetime import date
 
 from flask_babel import gettext as _
@@ -120,7 +120,7 @@ def statuses_set(ctx, args):
 
 @operation('notice_get', tool='notice', level='read', method='GET', path='/notice',
            title='Notice board',
-           description='The notice on the Welcome page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.',
+           description='The notice on the Home page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.',
            idempotent=True)
 def notice_get(ctx, args):
     n = Notice.query.order_by(Notice.updated_at.desc()).first()
@@ -259,13 +259,13 @@ def reminders_set_done(ctx, args):
     return {**_reminder(r), 'summary': summary}
 
 
-@operation('reminders_trash', tool='reminders', level='write', method='DELETE', path='/reminders/<int(signed=True):reminder_id>',
+@operation('reminders_delete', tool='reminders', level='write', method='DELETE', path='/reminders/<int(signed=True):reminder_id>',
            title='Move a reminder to the trash',
            description=('Move a reminder to the trash, where it can be restored from the Trash page for 7 days. Needs a '
                         'token with Allow deleting. Only whoever added the reminder may do this.'),
            properties={'reminder_id': ID_PROPERTY},
            required=('reminder_id',), idempotent=True, destructive=True)
-def reminders_trash(ctx, args):
+def reminders_delete(ctx, args):
     r = _stored_reminder(ctx, args['reminder_id'])
     reminder_id, title = r.id, r.title
     if dashboard.trash_reminder(r, ctx.deleted_by) is None:

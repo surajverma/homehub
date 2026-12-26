@@ -104,13 +104,14 @@ feature_toggles:
   chores: true # to-do list and chores
   recipes: true
   expiry_tracker: true
-  url_shortener: false
-  media_downloader: true
-  pdf_compressor: true
-  qr_generator: true
   expense_tracker: true
-  who_is_home: true # Welcome page: who is home right now
-  personal_status: true # Welcome page: a short status per person
+  who_is_home: true # Home page: who is home right now
+  personal_status: true # Home page: a short status per person
+  # Extra tools, off unless you want them
+  url_shortener: false
+  media_downloader: false
+  pdf_compressor: false
+  qr_generator: false
 
 # ---------------------------------------------------------------------------
 # OPTIONAL: delete any block you do not need
@@ -163,7 +164,7 @@ calendar_feed:
   token: ""
   alerts: true # false = events without phone alerts
 
-# Weather widget on the Welcome page (Open-Meteo, no account needed). Off unless enabled.
+# Weather widget on the Home page (Open-Meteo, no account needed). Off unless enabled.
 weather:
   enabled: false
   label: "" # place name shown on the widget; empty hides it
@@ -251,7 +252,7 @@ The restore takes the reference in the first column of `flask trash list` (it st
 
 Backups are zip files kept on the server in `data/backups/` (on the host through the `./data` volume). The Backups page and the `flask backup` command save to the same folder and see the same list. A backup only protects you once it is copied to another device, so download it or copy it off the machine.
 
-**From the browser:** set an [admin password](#admin-password-optional) first; backups hold everyone's data and may contain the site password, so the Backups page stays off without one. Then, as the unlocked admin, open **Manage backups** on the Welcome page.
+**From the browser:** set an [admin password](#admin-password-optional) first; backups hold everyone's data and may contain the site password, so the Backups page stays off without one. Then, as the unlocked admin, open **Admin > Backups** in the menu.
 
 - **Create a backup:** tick what to include. Each part shows its size, with a running total. The database and settings are always included. Downloaded media is off by default because it can be very large, and the page warns above about 1 GB. The backup is built in the background, so you can leave the page.
 - **Download** any backup in the list (an interrupted download can resume), then **delete** it to free up space on the server.
@@ -319,7 +320,7 @@ If it leaks, change the token in `config.yml`; old links stop working straight a
 
 HomeHub has a token-protected JSON API at `/api/v1/` and a built-in [MCP](https://modelcontextprotocol.io) endpoint at `/api/v1/mcp`, so Home Assistant, phone shortcuts, NFC tags, Node-RED, scripts and AI agents (such as Hermes or Claude) can read and update who is home, reminders, the shopping list, chores, notes, recipes, the expiry tracker and expenses, and read the notice board and the weather.
 
-The API is off until you create a token. Switch to the admin user and open **Admin > API access** on the Welcome page (it needs an [admin password](#admin-password-optional)), or use the command line:
+The API is off until you create a token. Switch to the admin user and open **Admin > API access** in the menu (it needs an [admin password](#admin-password-optional)), or use the command line:
 
 ```bash
 docker exec -it homehub flask api-token create "Home Assistant" --tool presence=write --tool reminders=read --act-as-members

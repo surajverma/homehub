@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from app import create_app, db
+from app import config as config_module, create_app, db
 from app.clock import utcnow
 from app.models import Chore, ExpenseEntry, RecurringChore, RecurringExpense, RecurringReminder, UndoStash
 
@@ -535,15 +535,21 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 # --- Phase 6: sidebar ------------------------------------------------------------------------
 
-def test_sidebar_groups_its_links(client):
+def test_sidebar_groups_its_links(client, tmp_path, monkeypatch):
+    # The example config leaves the extra tools off, and a group without links is not shown
+    assert '<p class="nav-group">Tools</p>' not in client.get('/chores').get_data(as_text=True)
+    with open(config_module.CONFIG_PATH, encoding='utf-8') as f:
+        text = f.read()
+    path = tmp_path / 'config.yml'
+    path.write_text(re.sub(r'(url_shortener|media_downloader|pdf_compressor|qr_generator): false', r'\1: true', text), encoding='utf-8')
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(path))
     html = client.get('/chores').get_data(as_text=True)
     nav = html.split('id="sidebarNav">')[1].split('</nav>')[0]
     hrefs = [part.split('"')[0] for part in nav.split('<a href="')[1:]]
     groups = [part.split('</p>')[0] for part in nav.split('<p class="nav-group">')[1:]]
-    # The example config leaves the URL shortener off, so its link is not there
     # The admin's links (shown only to the admin, see test_api_admin_page.py) come after the usual list
     assert groups == ['Family', 'Lists', 'Money', 'Tools', 'Admin']
     assert hrefs == ['/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
-                     '/expenses', '/media', '/pdfs', '/qr', '/admin/backups', '/admin/api']
+                     '/expenses', '/shorten', '/media', '/pdfs', '/qr', '/admin/backups', '/admin/api']
     # Trash stays in sight below the list, however long that gets
     assert 'href="/trash"' in html.split('class="sidebar-foot">')[1].split('</aside>')[0]

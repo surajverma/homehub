@@ -1,6 +1,6 @@
 """The household's weather, fetched from Open-Meteo for the place set in config.yml.
 
-The Welcome page widget (through /api/weather) and the API (/api/v1/weather) both read it here,
+The Home page widget (through /api/weather) and the API (/api/v1/weather) both read it here,
 so they share one cache: Open-Meteo is asked again only when the cached data is 15 minutes old.
 """
 import threading

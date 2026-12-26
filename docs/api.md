@@ -23,7 +23,7 @@ The examples use `http://homehub.local:5000`. Use the address your devices use t
 
 ### On the page
 
-Switch to the admin user, then open **Admin > API access** on the Welcome page. The page needs an admin password; set one on the server first if you haven't:
+Switch to the admin user, then open **Admin > API access** in the menu. The page needs an admin password; set one on the server first if you haven't:
 
 ```bash
 docker exec -it homehub flask set-admin-password
@@ -221,7 +221,7 @@ curl -H "$HH" http://homehub.local:5000/api/v1/presence
 curl -X PUT -H "$HH" -H "Content-Type: application/json" -d '{"status": "home"}' http://homehub.local:5000/api/v1/presence/Priya
 ```
 
-The name and the status are matched without regard to case. HomeHub stores the same values as the Welcome page (`Home` and `Away`), whatever the UI language, so automations don't depend on it. Needs a token with Act as family members.
+The name and the status are matched without regard to case. HomeHub stores the same values as the Home page (`Home` and `Away`), whatever the UI language, so automations don't depend on it. Needs a token with Act as family members.
 
 ### Personal status
 
@@ -253,7 +253,7 @@ curl -H "$HH" http://homehub.local:5000/api/v1/notice
 curl -H "$HH" http://homehub.local:5000/api/v1/weather
 ```
 
-The same weather as the Welcome page widget, for the place set under `weather` in `config.yml` (it needs `enabled: true` and a `latitude` and `longitude`). The answer (shortened here) has everything the widget can show, so a client can pick what it needs:
+The same weather as the Home page widget, for the place set under `weather` in `config.yml` (it needs `enabled: true` and a `latitude` and `longitude`). The answer (shortened here) has everything the widget can show, so a client can pick what it needs:
 
 ```json
 {
@@ -269,7 +269,7 @@ The same weather as the Welcome page widget, for the place set under `weather` i
 - `hourly` covers the next 24 hours and `daily` the next 7 days, today first. `description` is in the household's language; `weather_code` is the [WMO code](https://open-meteo.com/en/docs) it comes from.
 - Times carry the UTC offset of the place. `fetched_at` is when HomeHub got the data from Open-Meteo, in UTC.
 - Units follow `units` in `config.yml`: `metric` or `imperial` (°F and mph; precipitation stays in mm). `units` says which apply.
-- HomeHub asks Open-Meteo at most every 15 minutes and shares the answer with the Welcome page, so polling the API doesn't add requests to Open-Meteo.
+- HomeHub asks Open-Meteo at most every 15 minutes and shares the answer with the Home page, so polling the API doesn't add requests to Open-Meteo.
 - The answer never includes the latitude, longitude, place name or time zone name, and the endpoint takes no location: it only answers for the home.
 - With `enabled: false` it answers `404`. Without a latitude and longitude it answers `409` (the widget then uses the browser's location, which the server doesn't know). If Open-Meteo can't be reached it answers `502`.
 

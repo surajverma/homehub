@@ -43,13 +43,14 @@ feature_toggles:
   chores: true # to-do list and chores
   recipes: true
   expiry_tracker: true
-  url_shortener: false
-  media_downloader: true
-  pdf_compressor: true
-  qr_generator: true
   expense_tracker: true
-  who_is_home: true # Welcome page: who is home right now
-  personal_status: true # Welcome page: a short status per person
+  who_is_home: true # Home page: who is home right now
+  personal_status: true # Home page: a short status per person
+  # Extra tools, off unless you want them
+  url_shortener: false
+  media_downloader: false
+  pdf_compressor: false
+  qr_generator: false
 
 # ---------------------------------------------------------------------------
 # OPTIONAL: delete any block you do not need
@@ -107,7 +108,7 @@ calendar_feed:
 #   docker exec -it homehub flask api-token create NAME --tool presence=write ...
 # See docs/api.md.
 
-# Weather widget on the Welcome page (Open-Meteo, no account needed). Off unless enabled.
+# Weather widget on the Home page (Open-Meteo, no account needed). Off unless enabled.
 weather:
   enabled: false
   label: "" # place name shown on the widget; empty hides it

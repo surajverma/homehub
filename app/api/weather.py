@@ -1,4 +1,4 @@
-"""API operation for the weather: the same data as the Welcome page widget, never the place it is for."""
+"""API operation for the weather: the same data as the Home page widget, never the place it is for."""
 from datetime import timezone
 
 from flask_babel import gettext as _
@@ -157,7 +157,7 @@ def payload(data: dict, fetched_at, imperial: bool) -> dict:
 @operation('weather_get', tool='weather', level='read', method='GET', path='/weather',
            title='Weather',
            description=('The weather at home, from Open-Meteo for the place set in config.yml (the same data as the '
-                        "Welcome page): current conditions, the next 24 hours and the next 7 days, with descriptions in "
+                        "Home page): current conditions, the next 24 hours and the next 7 days, with descriptions in "
                         'the household language and the units used. HomeHub keeps it for 15 minutes before asking again. '
                         'It never says where the home is and takes no location.'),
            idempotent=True)

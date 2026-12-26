@@ -449,7 +449,7 @@
       "get": {
         "operationId": "notice_get",
         "summary": "Notice board",
-        "description": "The notice on the Welcome page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.",
+        "description": "The notice on the Home page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.",
         "tags": [
           "Notice board"
         ],
@@ -820,7 +820,7 @@
     },
     "/reminders/{reminder_id}": {
       "delete": {
-        "operationId": "reminders_trash",
+        "operationId": "reminders_delete",
         "summary": "Move a reminder to the trash",
         "description": "Move a reminder to the trash, where it can be restored from the Trash page for 7 days. Needs a token with Allow deleting. Only whoever added the reminder may do this.",
         "tags": [
@@ -2925,7 +2925,7 @@
       "get": {
         "operationId": "weather_get",
         "summary": "Weather",
-        "description": "The weather at home, from Open-Meteo for the place set in config.yml (the same data as the Welcome page): current conditions, the next 24 hours and the next 7 days, with descriptions in the household language and the units used. HomeHub keeps it for 15 minutes before asking again. It never says where the home is and takes no location.",
+        "description": "The weather at home, from Open-Meteo for the place set in config.yml (the same data as the Home page): current conditions, the next 24 hours and the next 7 days, with descriptions in the household language and the units used. HomeHub keeps it for 15 minutes before asking again. It never says where the home is and takes no location.",
         "tags": [
           "Weather"
         ],

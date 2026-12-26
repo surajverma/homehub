@@ -47,6 +47,9 @@ UNSUPPORTED_VERSION = -32022
 
 LIST_TTL_MS = 60_000
 
+# Tools that got a new name. A client that saved the old one can keep calling it; the list only has the new one
+RENAMED_TOOLS = {'reminders_trash': 'reminders_delete'}
+
 INSTRUCTIONS = (
     "HomeHub is a self-hosted dashboard for one household: who is home, personal statuses, the notice board, "
     "reminders, the shopping list, chores, notes, recipes, an expiry tracker and expenses. "
@@ -124,7 +127,7 @@ def _call_tool(token, params: dict, version: str) -> dict:
         arguments = {}
     if not isinstance(name, str) or not isinstance(arguments, dict):
         raise RpcError(INVALID_PARAMS, 'tools/call needs a tool name and an arguments object')
-    op = _visible(token).get(name)
+    op = _visible(token).get(RENAMED_TOOLS.get(name, name))
     if op is None:
         raise RpcError(INVALID_PARAMS, f'Unknown tool: {name}')
     try:

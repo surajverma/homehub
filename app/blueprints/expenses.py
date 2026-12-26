@@ -533,7 +533,7 @@ def month_spending(month_start: date, month_end: date) -> tuple[float, dict]:
 
 
 def budgets_over(today: date) -> list:
-    """Budgets already passed this month, for the note on the Welcome page."""
+    """Budgets already passed this month, for the note on the Home page."""
     if not ExpenseBudget.query.filter(ExpenseBudget.member.is_(None)).first():
         return []
     first = today.replace(day=1)
