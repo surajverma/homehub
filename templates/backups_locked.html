@@ -1,0 +1,17 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Backups') }}{% endblock %}
+
+{% block content %}
+<div class="card add-card max-w-3xl space-y-3 text-sm" id="backupsLocked">
+    <h2 class="section-title"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ _('Set an admin password first') }}</h2>
+    <p>{{ _('A backup holds everything in HomeHub, so this page needs an admin password. On the server, run:') }}</p>
+    <pre class="code-block">docker exec -it homehub flask set-admin-password</pre>
+    <p>{{ _('Then switch to the admin user, unlock it, and open Backups in the menu again.') }}</p>
+    <p>{{ _('Until then, you can make and restore backups on the server instead:') }}</p>
+    <pre class="code-block">docker exec -it homehub flask backup
+docker exec -it homehub flask restore /app/data/backups/homehub-backup-YYYYMMDD-HHMMSS.zip</pre>
+    {% set guide_link %}<a href="{{ guide_url }}" target="_blank" rel="noopener noreferrer" class="text-link">README</a>{% endset -%}
+    <p class="field-hint">{{ _('More about backups is in the %(link)s.')|html_params(link=guide_link) }}</p>
+</div>
+{% endblock %}

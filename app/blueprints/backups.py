@@ -18,6 +18,7 @@ from ..security import sanitize_text
 
 # Above this the page warns that the backup will take a while
 LARGE_BACKUP_BYTES = 1024 ** 3
+BACKUP_GUIDE_URL = 'https://github.com/surajverma/homehub#backup-and-restore'
 
 
 def _error_message(code: str) -> str:
@@ -63,10 +64,7 @@ def _require_admin():
     an admin password; picking the admin name is not enough.
     """
     if not admin.admin_password_enabled():
-        message = _('Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s',
-                    command='docker exec -it homehub flask set-admin-password',
-                    url='https://github.com/surajverma/homehub#backup-and-restore')
-        return message, 403, {'Content-Type': 'text/plain; charset=utf-8'}
+        return render_template('backups_locked.html', config=current_app.config['HOMEHUB_CONFIG'], guide_url=BACKUP_GUIDE_URL), 403
     if admin.is_admin(_user()):
         return None
     flash(_('Only admin can manage backups.'), 'error')
