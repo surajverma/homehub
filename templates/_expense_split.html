@@ -21,8 +21,9 @@
 </fieldset>
 {% endmacro %}
 
-{# Categories offered while typing: the ones in the settings #}
+{# A category is typed, so a new one needs no settings; the ones used before are offered (category_choices) #}
+{% macro category_list(categories) %}<datalist id="expenseCategories">{% for name in categories %}<option value="{{ name|plain }}"></option>{% endfor %}</datalist>{% endmacro %}
 {% macro category_field(value, categories) %}
 <label><span class="field-label">{{ _('Category') }}</span><input type="text" name="category" value="{{ value|plain }}" list="expenseCategories" maxlength="64" autocomplete="off" class="w-full"></label>
-<datalist id="expenseCategories">{% for name in categories %}<option value="{{ name|plain }}"></option>{% endfor %}</datalist>
+{{ category_list(categories) }}
 {% endmacro %}

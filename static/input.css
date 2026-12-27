@@ -420,7 +420,7 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .row:hover { background-color: color-mix(in srgb, var(--hover-bg) 60%, transparent); }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; overflow-wrap: anywhere; }
-.row-title.is-done { color: var(--muted-text); font-weight: 400; text-decoration: line-through; }
+.row-title.is-done, .amount.is-done { color: var(--muted-text); font-weight: 400; text-decoration: line-through; }
 /* Details with a dot between them. Each dot sits in the space before its detail, and the space at the start
    of a line is cut off, so a line that wraps never begins with a dot. */
 .row-meta { --dot-space: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; row-gap: 0.1875rem; margin: 0.1875rem 0 0 calc(-1 * var(--dot-space)); clip-path: inset(0 0 0 var(--dot-space)); font-size: 0.78125rem; line-height: 1.125rem; color: var(--muted-text); }
@@ -560,6 +560,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .quick-fields { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .quick-fields > :first-child { flex: 1 1 18rem; min-width: 0; }
 .quick-fields > input[type="number"] { width: 8rem; }
+.quick-fields > input[name="category"] { width: 11rem; }
+.quick-fields > .tag-field { flex: 1 1 14rem; min-width: 0; }
 .home-grid { display: grid; gap: 1rem; align-items: start; }
 .home-grid > *, .calendar-grid > * { min-width: 0; }
 .home-side > * { min-width: 0; }
@@ -783,6 +785,7 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
    Dialogs (static/js/base/ui.js)
    ======================================== */
 .hh-dialog {
+    margin: auto;
     width: min(28rem, calc(100vw - 2rem));
     padding: 0;
     background-color: var(--card-background-color);

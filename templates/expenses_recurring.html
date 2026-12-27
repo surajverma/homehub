@@ -17,7 +17,7 @@
 <label class="only-monthly"><span class="field-label">{{ _('Each month') }}</span><select name="monthly_mode" class="w-full">{% for value, label in month_modes %}<option value="{{ value }}" {{ 'selected' if r and r.monthly_mode == value }}>{{ label }}</option>{% endfor %}</select></label>
 <label><span class="field-label">{{ _('Start Date') }}</span><input type="date" name="start_date" value="{{ (r.start_date or '') if r else today }}" class="w-full"></label>
 <label><span class="field-label">{{ _('Last date (optional)') }}</span><input type="date" name="end_date" value="{{ (r.end_date or '') if r }}" class="w-full"></label>
-{{ category_field((r.category or '') if r else '', settings.categories) }}
+{{ category_field((r.category or '') if r else '', categories) }}
 {% endmacro %}
 
 {% block content %}
@@ -111,7 +111,7 @@
         <div class="grid gap-3">
             <label><span class="field-label">{{ _('Currency symbol') }}</span><input type="text" name="currency" value="{{ settings.currency|plain }}" maxlength="8" class="w-full"></label>
             <label><span class="field-label">{{ _('Fraction factor') }}</span><input type="number" min="1" step="1" name="fraction_factor" value="{{ settings.fraction_factor }}" class="w-full"><span class="field-hint block">{{ _('How many lower currency units make one main unit, like ₹1 contains 100 paise. Common values: 1, 100, 1000.') }}</span></label>
-            <label><span class="field-label">{{ _('Categories (comma separated)') }}</span><textarea name="categories" rows="3" class="w-full" placeholder="{{ _('Groceries, Utilities, Housing') }}">{{ settings.categories|map('plain')|join(', ') }}</textarea></label>
+            <label><span class="field-label">{{ _('Categories (comma separated)') }}</span><textarea name="categories" rows="3" class="w-full" placeholder="{{ _('Groceries, Utilities, Housing') }}">{{ settings.categories|map('plain')|join(', ') }}</textarea><span class="field-hint block">{{ _('Categories typed in an expense are offered too, so this list only needs the ones you always want to see.') }}</span></label>
         </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>
     </form>

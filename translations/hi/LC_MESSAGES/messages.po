@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 18:08+0000\n"
+"POT-Creation-Date: 2026-12-27 04:59+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -3081,7 +3081,7 @@ msgstr "होम पेज पर दिखाएं"
 msgid "Add a chore"
 msgstr "काम जोड़ें"
 
-#: templates/chores.html
+#: templates/chores.html templates/home.html
 msgid "Tags: people, places"
 msgstr "टैग: लोग, जगहें"
 
@@ -3614,6 +3614,10 @@ msgid "Groceries, Utilities, Housing"
 msgstr "किराना, बिजली-पानी, मकान"
 
 #: templates/expenses_recurring.html
+msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
+msgstr "खर्च में लिखी गई श्रेणियाँ भी सुझाई जाती हैं, इसलिए यहाँ सिर्फ़ वही लिखें जो हमेशा दिखनी चाहिए।"
+
+#: templates/expenses_recurring.html
 msgid "Monthly budgets"
 msgstr "मासिक बजट"
 
@@ -3705,6 +3709,10 @@ msgstr "रिमाइंडर का शीर्षक"
 #: templates/home.html
 msgid "What was it for?"
 msgstr "किस चीज़ के लिए था?"
+
+#: templates/home.html templates/shopping.html
+msgid "Tags: stores, categories"
+msgstr "टैग: दुकानें, श्रेणियां"
 
 #: templates/home.html
 msgid "Family Notice Board"
@@ -4061,10 +4069,6 @@ msgstr "%(count)s खरीदने हैं, %(done)s खरीद लिए"
 #, python-format
 msgid "%(count)s to buy"
 msgstr "%(count)s खरीदने हैं"
-
-#: templates/shopping.html
-msgid "Tags: stores, categories"
-msgstr "टैग: दुकानें, श्रेणियां"
 
 #: templates/shopping.html
 msgid "Nothing on the list yet."

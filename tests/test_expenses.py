@@ -1,9 +1,9 @@
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 from app import create_app, db
-from app.blueprints.expenses import _build_month_payload, _load_expense_settings
+from app.blueprints.expenses import _build_month_payload, _load_expense_settings, category_choices
 from app.models import ExpenseEntry, RecurringExpense
 
 
@@ -404,3 +404,87 @@ def test_apply_from_effective_date_clamped_to_end_date(client):
         updated = db.session.get(RecurringExpense, rid)
 
     assert updated.effective_from == date(2026, 5, 20)
+
+
+# --- The last date of a recurring expense, and categories ---
+
+TODAY = date.today()
+
+
+def ended_rule(client, **extra):
+    """A daily rule from 20 to 10 days ago, with its entries."""
+    with client.application.app_context():
+        rule = RecurringExpense(**{'title': 'Milk', 'category': 'Milk', 'unit_price': 45.0, 'default_quantity': 6.0,
+                                   'frequency': 'daily', 'start_date': TODAY - timedelta(days=20),
+                                   'end_date': TODAY - timedelta(days=10), 'creator': 'Alice', **extra})
+        db.session.add(rule)
+        db.session.commit()
+        rid = rule.id
+    client.get('/expenses/recurring')
+    return rid
+
+
+def edit(client, rid, path='', **fields):
+    return client.post(f'/expenses/recurring/edit/{rid}{path}', data={
+        'user': 'Alice', 'title': 'Milk', 'category': 'Milk', 'unit_price': '45', 'default_quantity': '6',
+        'frequency': 'daily', 'start_date': (TODAY - timedelta(days=20)).isoformat(), 'end_date': '',
+        'edit_strategy': 'apply_from', 'effective_from': (TODAY - timedelta(days=10)).isoformat(), **fields})
+
+
+def days(client):
+    """How many days ago each entry was."""
+    client.get('/expenses')
+    with client.application.app_context():
+        return sorted((TODAY - e.date).days for e in ExpenseEntry.query.all())
+
+
+@pytest.mark.parametrize('strategy', ['apply_from', 'split_rule', 'rewrite_all'])
+def test_removing_the_last_date_lets_a_rule_run_on(client, strategy):
+    rid = ended_rule(client)
+    assert days(client) == list(range(10, 21))
+    assert edit(client, rid, '/preview', edit_strategy=strategy).get_json()['added'] == 10
+    edit(client, rid, edit_strategy=strategy)
+    assert days(client) == list(range(21))
+    with client.application.app_context():
+        assert RecurringExpense.query.order_by(RecurringExpense.id.desc()).first().end_date is None
+
+
+def test_a_rule_can_run_on_from_a_day_after_it_ended(client):
+    edit(client, ended_rule(client), effective_from=(TODAY - timedelta(days=3)).isoformat())
+    assert days(client) == [0, 1, 2, 3, *range(10, 21)]
+
+
+def test_an_edit_without_the_last_date_field_keeps_it(client):
+    rid = ended_rule(client)
+    client.post(f'/expenses/recurring/edit/{rid}', data={'user': 'Alice', 'unit_price': '50'})
+    with client.application.app_context():
+        assert db.session.get(RecurringExpense, rid).end_date == TODAY - timedelta(days=10)
+
+
+def test_a_rule_cut_short_by_a_rewrite_leaves_no_gap_when_it_runs_on(client):
+    rid = ended_rule(client, end_date=None)
+    assert days(client) == list(range(21))
+    edit(client, rid, edit_strategy='rewrite_all', end_date=(TODAY - timedelta(days=10)).isoformat())
+    assert days(client) == list(range(10, 21))
+    edit(client, rid, edit_strategy='rewrite_all')
+    assert days(client) == list(range(21))
+
+
+def test_a_typed_category_is_offered_again(client):
+    with client.application.app_context():
+        db.session.execute(db.text("INSERT INTO app_setting(key, value) VALUES('categories', 'Utilities, Groceries')"))
+        db.session.add_all([ExpenseEntry(date=TODAY, title='x', amount=1, category=name) for name in ('Leisure', 'groceries', '', None, 'Pets &amp; vet')]
+                           + [ExpenseEntry(date=TODAY - timedelta(days=500), title='old', amount=1, category='Old')])
+        db.session.commit()
+        assert category_choices(_load_expense_settings()) == ['Utilities', 'Groceries', 'Leisure', 'Pets &amp; vet']
+    for page in ('/expenses?add=1', '/?add=expense', '/expenses/recurring?add=1'):
+        html = client.get(page).text
+        assert '<option value="Leisure">' in html and '<option value="Pets &amp; vet">' in html, page
+    assert 'name="budget_category" value="Leisure"' in client.get('/expenses/recurring?tab=general-settings').text
+
+
+def test_a_skipped_day_is_struck_through(client):
+    with client.application.app_context():
+        db.session.add(ExpenseEntry(date=TODAY, title='Milk', amount=270, unit_price=45, quantity=6, skipped=True))
+        db.session.commit()
+    assert client.get('/expenses').text.count('class="amount is-done"') == 2  # in its day and in the month

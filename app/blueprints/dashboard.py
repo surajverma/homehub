@@ -83,6 +83,15 @@ def _reminder_end_date(r: Reminder):
     return getattr(r, 'end_date', None) or _reminder_start_date(r)
 
 
+def reminder_categories() -> dict:
+    """{key: (label, colour or None)} from reminders > categories in config.yml."""
+    entries = ((current_app.config['HOMEHUB_CONFIG'].get('reminders') or {}).get('categories')) or []
+    if not isinstance(entries, list):
+        return {}
+    return {str(e['key']): (e.get('label') or e['key'], e.get('color') or None)
+            for e in entries if isinstance(e, dict) and e.get('key')}
+
+
 def _reminder_category_keys() -> set:
     cfg = current_app.config.get('HOMEHUB_CONFIG') or {}
     entries = (cfg.get('reminders') or {}).get('categories') or []

@@ -18,8 +18,8 @@ from ..recurrence import UNITS, first_on_or_after, rule_interval_unit
 from ..security import sanitize_html, sanitize_text
 from ..undo import flash_undo, offer_batch_undo, offer_undo, restorer, stamp, valid_ids
 from .dashboard import (_clean_category, _parse_time_param, _validate_range, change_reminder_rule, delete_reminder_rule,
-                        live_reminder_or_404, live_reminders, rule_has_past, save_one_off_reminder, trash_reminder,
-                        trash_reminder_rule, week_bounds)
+                        live_reminder_or_404, live_reminders, reminder_categories, rule_has_past, save_one_off_reminder,
+                        trash_reminder, trash_reminder_rule, week_bounds)
 from .home import HOME_VIEW
 
 VIEWS = ('day', 'week', 'month')
@@ -34,15 +34,6 @@ def calendar_page():
     if request.method == 'POST':
         return _save()
     return _render()
-
-
-def reminder_categories() -> dict:
-    """{key: (label, colour or None)} from reminders > categories in config.yml."""
-    entries = ((current_app.config['HOMEHUB_CONFIG'].get('reminders') or {}).get('categories')) or []
-    if not isinstance(entries, list):
-        return {}
-    return {str(e['key']): (e.get('label') or e['key'], e.get('color') or None)
-            for e in entries if isinstance(e, dict) and e.get('key')}
 
 
 def _view() -> str:

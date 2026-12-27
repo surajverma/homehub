@@ -1,4 +1,5 @@
 """The Home page: what is coming up, quick add, the notice, who is home, and the small calendar."""
+import json
 from datetime import date
 
 import bleach
@@ -10,12 +11,13 @@ from ..agenda import (UP_NEXT_ROWS, by_day, chores_between, day_groups, reminder
                       up_next)
 from ..blueprints import main_bp
 from ..clock import utcnow
-from ..models import Chore, ExpenseEntry, ExpiryItem, HomeStatus, MemberStatus, Note, Notice, db
-from ..pages import back_to, date_arg, feature_on, month_of, month_weeks, parse_date, weekday_names
+from ..models import Chore, ExpenseEntry, ExpiryItem, HomeStatus, MemberStatus, Note, Notice, ShoppingItem, db
+from ..pages import (back_to, date_arg, feature_on, form_tags, month_of, month_weeks, parse_date, tag_summary,
+                     weekday_names)
 from ..security import sanitize_html, sanitize_text
-from .dashboard import _parse_time_param, save_one_off_reminder
+from .dashboard import _parse_time_param, reminder_categories, save_one_off_reminder
 from .expenses import (_all_finite, _amount_problem, _form_number, _generate_recurring_entries_until,
-                       _load_expense_settings, budgets_over)
+                       _load_expense_settings, budgets_over, category_choices)
 from .shopping import add_shopping_item
 
 # What the address keeps after a change: whose things are shown, all of them, and the month
@@ -116,6 +118,7 @@ def index():
         member_statuses=member_statuses_for(family),
         kinds=kinds,
         adding=adding if adding in {key for key, _icon, _label in kinds} | {'notice'} else None,
+        **_quick_add_choices(adding, money),
     )
 
 
@@ -148,9 +151,19 @@ def quick_add_kinds() -> list:
     return [kind[1:] for kind in kinds if kind[0] is None or feature_on(kind[0])]
 
 
+def _quick_add_choices(kind: str | None, money: dict) -> dict:
+    """What the open form offers while typing: the categories or the tags already in use."""
+    tagged = {'chore': Chore, 'shopping': ShoppingItem}.get(kind)
+    return {
+        'expense_categories': category_choices(money) if kind == 'expense' else [],
+        'reminder_categories': reminder_categories() if kind == 'reminder' else {},
+        'known_tags': tag_summary(tagged.query.all()) if tagged else [],
+    }
+
+
 @main_bp.route('/quick-add', methods=['POST'])
 def quick_add():
-    """Add one thing from the Home page. The full forms, with tags, repeats and splits, are on each module's page."""
+    """Add one thing from the Home page. The full forms, with repeats and splits, are on each module's page."""
     kind = request.form.get('kind')
     add = _QUICK_ADD.get(kind)
     if add is None or kind not in {key for key, _icon, _label in quick_add_kinds()}:
@@ -170,14 +183,14 @@ def _add_reminder(text, day, user):
     if not text or not day:
         return None, _('Date and title are required for reminders.')
     time = _parse_time_param(request.form.get('time'))
-    save_one_off_reminder(day, time, None, None, not time, text, '', user, None, None)
+    save_one_off_reminder(day, time, None, None, not time, text, '', user, request.form.get('category'), None)
     return _('Reminder added.'), None
 
 
 def _add_chore(text, day, user):
     if not text:
         return None, _('Write what needs doing first.')
-    db.session.add(Chore(description=text, creator=user, tags='[]', due_date=day))
+    db.session.add(Chore(description=text, creator=user, tags=json.dumps(form_tags()), due_date=day))
     db.session.commit()
     return _('Chore added.'), None
 
@@ -185,7 +198,7 @@ def _add_chore(text, day, user):
 def _add_shopping(text, _day, user):
     if not text:
         return None, _('Type an item first.')
-    add_shopping_item(text, user, [])
+    add_shopping_item(text, user, form_tags())
     return _('Item added.'), None
 
 

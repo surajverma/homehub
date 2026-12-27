@@ -1,4 +1,5 @@
 """The Home page and the calendar: what is coming up, quick add, and changes made from either page."""
+import json
 from datetime import date, timedelta
 
 import pytest
@@ -105,6 +106,18 @@ def test_quick_add_says_what_is_missing(home, data):
     assert len(flashes(home)) == 1
     with home.ctx():
         assert not any(model.query.count() for model in (Reminder, Chore, ExpenseEntry, ExpiryItem))
+
+
+def test_quick_add_takes_tags_and_a_new_category(home):
+    for data in ({'kind': 'chore', 'text': 'Dust', 'tags': '["Upstairs", "<script>x</script>"]'}, {'kind': 'shopping', 'text': 'Milk', 'tags': 'Dairy, Costco'},
+                 {'kind': 'expense', 'text': 'Pastries', 'amount': '100', 'category': 'Treats'}):
+        home.client.post('/quick-add', data={'user': 'Mom', **data})
+    with home.ctx():
+        assert json.loads(Chore.query.one().tags)[0] == 'Upstairs' and '<script' not in Chore.query.one().tags
+        assert json.loads(ShoppingItem.query.one().tags) == ['Dairy', 'Costco']
+        assert ExpenseEntry.query.one().category == 'Treats'
+    assert '"Upstairs"' in home.client.get('/?add=chore').text and '"Costco"' in home.client.get('/?add=shopping').text
+    assert '<option value="Treats">' in home.client.get('/?add=expense').text
 
 
 def test_quick_add_refuses_a_module_that_is_off(home):

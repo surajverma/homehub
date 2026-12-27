@@ -490,6 +490,26 @@ def _load_expense_settings() -> dict:
     return settings
 
 
+def category_choices(settings: dict) -> list:
+    """The categories to offer: the ones in the settings, then any other used in the last year.
+
+    A new category is made by typing it in an expense, so it is offered again without adding it to the settings.
+    """
+    since = date.today() - timedelta(days=365)
+    used = [row[0] for query in (
+        db.session.query(ExpenseEntry.category).filter(ExpenseEntry.date >= since),
+        db.session.query(RecurringExpense.category).filter(db.or_(RecurringExpense.end_date.is_(None),
+                                                                  RecurringExpense.end_date >= since)),
+    ) for row in query.distinct()]
+    configured = list(settings.get('categories') or [])
+    known = {name.casefold() for name in configured}
+    others = {}
+    for name in sorted(value.strip() for value in used if value and value.strip()):
+        if name.casefold() not in known:
+            others.setdefault(name.casefold(), name)
+    return configured + [others[key] for key in sorted(others)]
+
+
 # A budget turns amber from this share of it, and red once it is passed
 BUDGET_WARN_AT = 0.8
 
@@ -791,7 +811,8 @@ def _render_expenses(form: SimpleNamespace | None = None):
         groups=entry_groups(by_date), selecting='select' in request.args,
         categories=category_rows(summary, settings['categories']), people_chart=people_rows(summary),
         day_chart=day_chart(by_date, month, today, payload['budgets']),
-        family=people, split_people=people, form=form, address=address,
+        family=people, split_people=people, form=form,
+        category_choices=category_choices(settings) if form else [], address=address,
         money=lambda value: money(value, settings), short_money=lambda value: short_money(value, settings),
     )
 
@@ -831,7 +852,8 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
     if new_monthly_mode not in {'day_of_month', 'calendar'}:
         new_monthly_mode = getattr(r, 'monthly_mode', 'day_of_month') or 'day_of_month'
     new_start_date = _parse_date(form.get('start_date'), r.start_date)
-    new_end_date = _parse_date(form.get('end_date'), r.end_date)
+    # The last date is optional: emptied, the rule runs on. A form without the field leaves it as it was
+    new_end_date = None if form.get('end_date') == '' else _parse_date(form.get('end_date'), r.end_date)
 
     if not _all_finite(new_unit_price, new_default_quantity):
         raise FormError(_('Invalid amount.'))
@@ -848,7 +870,7 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
     # inside the rule's active window.
     if strategy in {'apply_from', 'split_rule'}:
         lower_bound = new_start_date or r.start_date
-        upper_bound = new_end_date or r.end_date
+        upper_bound = new_end_date
         if lower_bound and effective_from < lower_bound:
             effective_from = lower_bound
         if upper_bound and effective_from > upper_bound:
@@ -896,6 +918,18 @@ def _last_occurrence_before(r: RecurringExpense, d: date, today: date) -> date |
     return last
 
 
+def _rewrite_resume_date(r: RecurringExpense, target: RecurringExpense, today: date) -> date | None:
+    """The date after which a full rewrite of ``r`` into ``target`` goes on adding entries.
+
+    Usually the last one generated. A rule that was cut short has no entries after its last date, so it goes on
+    from there: otherwise the days in between would stay empty once the last date is moved or removed.
+    """
+    ends = [end for end in (r.end_date, target.end_date) if end]
+    if not r.last_generated_date or not ends or r.last_generated_date <= min(ends):
+        return r.last_generated_date
+    return _last_occurrence_before(target, min(ends) + timedelta(days=1), today)
+
+
 def _same_number(a, b) -> bool:
     if a is None or b is None:
         return a is None and b is None
@@ -937,6 +971,12 @@ def _preview_rule_edit(r: RecurringExpense, edit: dict, today: date) -> dict:
                 removed.append(e)
             elif _entry_differs(e, target, with_payer=False):
                 changed.append(e)
+        if values['start_date'] == r.start_date:
+            target.anchor_day = r.anchor_day
+        resume_after = _rewrite_resume_date(r, target, today)
+        existing_dates = {e.date for e in entries}
+        added = [d for d in _rule_occurrences(target, today, today)
+                 if (resume_after is None or d > resume_after) and d not in existing_dates]
     else:
         if strategy == 'split_rule':
             target.start_date, target.anchor_day = _split_schedule(r, values, effective_from, today)
@@ -1080,6 +1120,7 @@ def edit_recurring_expense(rid):
         if values['start_date'] != r.start_date:
             # A new start date sets its own day of the month
             r.anchor_day = None
+        r.last_generated_date = _rewrite_resume_date(r, RecurringExpense(anchor_day=r.anchor_day, **values), today)
         for name in _RULE_FIELDS:
             setattr(r, name, values[name])
         r.effective_from = r.start_date
@@ -1560,6 +1601,7 @@ def recurring_expenses_page():
     today = date.today()
     _generate_recurring_entries_until(today)
     settings = _load_expense_settings()
+    choices = category_choices(settings)
     config = current_app.config['HOMEHUB_CONFIG']
     budgets = {b.category or '': b.amount for b in household_budgets()}
     editing = number_arg('edit')
@@ -1567,8 +1609,9 @@ def recurring_expenses_page():
         'expenses_recurring.html',
         rules=RecurringExpense.query.order_by(RecurringExpense.timestamp.desc()).all(),
         config=config, split_people=_split_people(config), settings=settings, budgets=budgets,
-        # A category taken out of the settings keeps its budget until it is emptied here
-        budget_categories=settings['categories'] + [name for name in budgets if name and name not in settings['categories']],
+        categories=choices,
+        # A category that is no longer offered keeps its budget until it is emptied here
+        budget_categories=choices + [name for name in budgets if name and name not in choices],
         tab='general-settings' if request.args.get('tab') == 'general-settings' else 'recurring-rules',
         editing=editing, adding='add' in request.args, today=today, effective_from=_default_effective_date,
         money=lambda value: money(value, settings),

@@ -16,7 +16,7 @@
         <div class="grid grid-cols-2 gap-2.5">
             <label><span class="field-label">{{ _('Amount') }}</span><input type="number" name="amount" value="{{ form.amount|plain_number }}" min="0" step="any" required inputmode="decimal" class="w-full"></label>
             <label><span class="field-label">{{ _('Date') }}</span><input type="date" name="date" value="{{ form.date }}" required class="w-full"></label>
-            {{ category_field(form.category, settings.categories) }}
+            {{ category_field(form.category, category_choices) }}
             <label><span class="field-label">{{ _('Paid by') }}</span>
                 {% if split_people %}<select name="payer" required class="w-full" {{ 'data-current-user' if not form.id and not form.payer }}>
                     {% for name in split_people + ([form.payer] if form.payer and form.payer not in split_people else []) %}<option value="{{ name }}" {{ 'selected' if name == form.payer }}>{{ name|plain }}</option>{% endfor %}

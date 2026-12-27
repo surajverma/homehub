@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 18:08+0000\n"
+"POT-Creation-Date: 2026-12-27 04:59+0000\n"
 "PO-Revision-Date: 2026-10-11 13:20+0800\n"
 "Last-Translator: ump45nose\n"
 "Language: zh\n"
@@ -3058,7 +3058,7 @@ msgstr ""
 msgid "Add a chore"
 msgstr "添加家务"
 
-#: templates/chores.html
+#: templates/chores.html templates/home.html
 msgid "Tags: people, places"
 msgstr ""
 
@@ -3585,6 +3585,10 @@ msgid "Groceries, Utilities, Housing"
 msgstr "食品杂货, 水电, 住房"
 
 #: templates/expenses_recurring.html
+msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
+msgstr ""
+
+#: templates/expenses_recurring.html
 msgid "Monthly budgets"
 msgstr ""
 
@@ -3674,6 +3678,10 @@ msgstr "提醒标题"
 
 #: templates/home.html
 msgid "What was it for?"
+msgstr ""
+
+#: templates/home.html templates/shopping.html
+msgid "Tags: stores, categories"
 msgstr ""
 
 #: templates/home.html
@@ -4029,10 +4037,6 @@ msgstr "待买 %(count)s，已买 %(done)s"
 #, python-format
 msgid "%(count)s to buy"
 msgstr "待买 %(count)s"
-
-#: templates/shopping.html
-msgid "Tags: stores, categories"
-msgstr ""
 
 #: templates/shopping.html
 msgid "Nothing on the list yet."

@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-26 18:08+0000\n"
+"POT-Creation-Date: 2026-12-27 04:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -3079,7 +3079,7 @@ msgstr ""
 msgid "Add a chore"
 msgstr ""
 
-#: templates/chores.html
+#: templates/chores.html templates/home.html
 msgid "Tags: people, places"
 msgstr ""
 
@@ -3612,6 +3612,10 @@ msgid "Groceries, Utilities, Housing"
 msgstr ""
 
 #: templates/expenses_recurring.html
+msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
+msgstr ""
+
+#: templates/expenses_recurring.html
 msgid "Monthly budgets"
 msgstr ""
 
@@ -3702,6 +3706,10 @@ msgstr ""
 
 #: templates/home.html
 msgid "What was it for?"
+msgstr ""
+
+#: templates/home.html templates/shopping.html
+msgid "Tags: stores, categories"
 msgstr ""
 
 #: templates/home.html
@@ -4058,10 +4066,6 @@ msgstr ""
 #: templates/shopping.html
 #, python-format
 msgid "%(count)s to buy"
-msgstr ""
-
-#: templates/shopping.html
-msgid "Tags: stores, categories"
 msgstr ""
 
 #: templates/shopping.html

@@ -1,5 +1,6 @@
 {% extends layout %}
 {% import "_ui.html" as ui with context %}
+{% from "_expense_split.html" import category_list %}
 {% block title %}{{ config.instance_name }}{% endblock %}
 {# home.js adds the name, and uses the browser's own time of day #}
 {% block heading %}<span id="greeting">{{ config.instance_name }}</span>{% endblock %}
@@ -91,15 +92,21 @@
             {% endif %}
             {% if adding == 'expense' %}
             <input type="number" name="amount" required min="0" step="any" inputmode="decimal" aria-label="{{ _('Amount') }}" placeholder="{{ _('Amount') }}">
-            {% if money.categories %}
-            <select name="category" aria-label="{{ _('Category') }}"><option value="">{{ _('Category') }}</option>{% for c in money.categories %}<option>{{ c }}</option>{% endfor %}</select>
-            {% endif %}
+            <input type="text" name="category" list="expenseCategories" maxlength="64" autocomplete="off" aria-label="{{ _('Category') }}" placeholder="{{ _('Category') }}">
+            {{ category_list(expense_categories) }}
             {% endif %}
             {% if adding in ('reminder', 'chore', 'expiry', 'expense') %}
             <input type="date" name="date" value="{{ today if adding in ('reminder', 'expense') }}" {{ 'required' if adding != 'chore' }} aria-label="{{ {'chore': _('Due date (optional)'), 'expiry': _('Expiry date')}.get(adding, _('Date')) }}" title="{{ {'chore': _('Due date (optional)'), 'expiry': _('Expiry date')}.get(adding, _('Date')) }}">
             {% endif %}
             {% if adding == 'reminder' %}
             <input type="time" name="time" aria-label="{{ _('Time (optional)') }}" title="{{ _('Time (optional)') }}">
+            {% if reminder_categories %}
+            <select name="category" aria-label="{{ _('Category') }}"><option value="">{{ _('Category') }}</option>{% for key, (label, _colour) in reminder_categories.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+            {% endif %}
+            {% endif %}
+            {% if adding in ('chore', 'shopping') %}
+            {{ ui.tag_field('quickTags-' ~ adding, placeholder=_('Tags: people, places') if adding == 'chore' else _('Tags: stores, categories')) }}
+            {{ ui.known_tags(known_tags) }}
             {% endif %}
         </div>
         <div class="form-actions">
@@ -217,5 +224,7 @@
 
 {% block scripts %}
 {% if config.weather and config.weather.enabled %}<script src="{{ asset_url('js/weather.js') }}"></script>{% endif %}
+<script src="{{ asset_url('js/base/suggest.js') }}"></script>
+<script src="{{ asset_url('js/tag-input.js') }}"></script>
 <script src="{{ asset_url('js/pages/home.js') }}"></script>
 {% endblock %}
