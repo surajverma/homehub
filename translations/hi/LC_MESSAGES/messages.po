@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 06:16+0000\n"
+"POT-Creation-Date: 2026-12-27 08:00+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -809,11 +809,6 @@ msgid "config.yml"
 msgstr "config.yml"
 
 #: app/blueprints/backups.py
-#, python-format
-msgid "Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s"
-msgstr "बैकअप के लिए एडमिन पासवर्ड ज़रूरी है। सर्वर पर %(command)s से पासवर्ड सेट करें। तब तक सर्वर पर flask backup और flask restore इस्तेमाल करें। ज़्यादा जानकारी के लिए README देखें: %(url)s"
-
-#: app/blueprints/backups.py
 msgid "Only admin can manage backups."
 msgstr "बैकअप सिर्फ़ एडमिन संभाल सकता है।"
 
@@ -1548,16 +1543,20 @@ msgid "Notice removed."
 msgstr "सूचना हटा दी गई।"
 
 #: app/blueprints/home.py
+msgid "There is a newer notice, so the old one was not put back."
+msgstr "अब एक नई सूचना है, इसलिए पुरानी वापस नहीं लाई गई।"
+
+#: app/blueprints/home.py
 msgid "Pick a family member at the top of the page to set a status."
 msgstr "स्टेटस डालने के लिए पेज के ऊपर परिवार का कोई सदस्य चुनें।"
 
 #: app/blueprints/home.py
-msgid "Status saved."
-msgstr "स्टेटस सेव हो गया।"
-
-#: app/blueprints/home.py
 msgid "Status removed."
 msgstr "स्टेटस हटा दिया गया।"
+
+#: app/blueprints/home.py
+msgid "Status saved."
+msgstr "स्टेटस सेव हो गया।"
 
 #: app/blueprints/media_pdfs.py
 msgid "Invalid or disallowed URL. Only external http(s) URLs are allowed."
@@ -1730,6 +1729,10 @@ msgid "Every year"
 msgid_plural "Every %(num)s years"
 msgstr[0] "हर साल"
 msgstr[1] "हर %(num)s साल में"
+
+#: app/pages.py
+msgid "That is switched off in config.yml."
+msgstr "यह config.yml में बंद है।"
 
 #: app/pages.py templates/home.html
 msgid "Family"
@@ -2183,41 +2186,41 @@ msgstr "यहां लोकेशन की सुविधा उपलब�
 
 #: templates/_expense_charts.html
 msgid "Show as table"
-msgstr ""
+msgstr "टेबल के रूप में देखें"
 
 #: templates/_expense_charts.html
 msgid "Spending by category"
-msgstr ""
+msgstr "श्रेणी के हिसाब से खर्च"
 
 #: templates/_expense_charts.html
 msgid "Paid and share by person"
-msgstr ""
+msgstr "हर व्यक्ति ने कितना दिया और उसका हिस्सा"
 
 #: templates/_expense_charts.html
 msgid "Paid"
-msgstr ""
+msgstr "दिया"
 
 #: templates/_expense_charts.html
 msgid "Share after splits"
-msgstr ""
+msgstr "बंटवारे के बाद हिस्सा"
 
 #: templates/_expense_charts.html
 msgid "Spending by day"
-msgstr ""
+msgstr "दिन के हिसाब से खर्च"
 
 #: templates/_expense_charts.html
 #, python-format
 msgid "Highest day: %(amount)s"
-msgstr ""
+msgstr "सबसे ज़्यादा खर्च वाला दिन: %(amount)s"
 
 #: templates/_expense_charts.html
 msgid "today"
-msgstr ""
+msgstr "आज"
 
 #: templates/_expense_charts.html
 #, python-format
 msgid "Daily budget: %(amount)s"
-msgstr ""
+msgstr "रोज़ का बजट: %(amount)s"
 
 #: templates/_expense_charts.html templates/calendar.html
 #: templates/expenses.html templates/expenses_import.html templates/home.html
@@ -2530,7 +2533,7 @@ msgstr "सर्वर पर आप यही काम इससे कर �
 msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use HomeHub."
 msgstr "टोकन से Home Assistant, फ़ोन शॉर्टकट, स्क्रिप्ट और AI असिस्टेंट HomeHub इस्तेमाल कर सकते हैं।"
 
-#: templates/api_access_locked.html
+#: templates/api_access_locked.html templates/backups_locked.html
 msgid "Set an admin password first"
 msgstr "पहले एडमिन पासवर्ड सेट करें"
 
@@ -2588,7 +2591,8 @@ msgstr "आइटम"
 msgid "Restore a backup"
 msgstr "बैकअप से डेटा वापस लाएं"
 
-#: templates/backup_restore.html templates/backups.html templates/base.html
+#: templates/backup_restore.html templates/backups.html
+#: templates/backups_locked.html templates/base.html
 msgid "Backups"
 msgstr "बैकअप"
 
@@ -2786,6 +2790,23 @@ msgstr "फ़ाइल अपलोड की सीमा से बड़ी 
 #: templates/backups.html templates/base.html templates/login.html
 msgid "Continue"
 msgstr "जारी रखें"
+
+#: templates/backups_locked.html
+msgid "A backup holds everything in HomeHub, so this page needs an admin password. On the server, run:"
+msgstr "बैकअप में HomeHub का सारा डेटा होता है, इसलिए इस पेज के लिए एडमिन पासवर्ड चाहिए। सर्वर पर यह चलाएं:"
+
+#: templates/backups_locked.html
+msgid "Then switch to the admin user, unlock it, and open Backups in the menu again."
+msgstr "फिर एडमिन यूज़र चुनें, उसे अनलॉक करें और मेन्यू से बैकअप दोबारा खोलें।"
+
+#: templates/backups_locked.html
+msgid "Until then, you can make and restore backups on the server instead:"
+msgstr "तब तक आप सर्वर पर ही बैकअप बना और रीस्टोर कर सकते हैं:"
+
+#: templates/backups_locked.html
+#, python-format
+msgid "More about backups is in the %(link)s."
+msgstr "बैकअप के बारे में और जानकारी %(link)s में है।"
 
 #: templates/base.html
 msgid "This browser is too old to show HomeHub properly. Please update your browser."
@@ -3889,8 +3910,12 @@ msgid "Notice for everyone"
 msgstr "सबके लिए सूचना"
 
 #: templates/home.html
-msgid "Shown at the top of Home. Save it empty to remove it."
-msgstr "होम पेज पर सबसे ऊपर दिखती है। हटाने के लिए इसे खाली सेव करें।"
+msgid "Shown at the top of Home."
+msgstr "होम पर सबसे ऊपर दिखती है।"
+
+#: templates/home.html
+msgid "Remove notice"
+msgstr "सूचना हटाएं"
 
 #: templates/home.html
 msgid "What to add"
@@ -3974,12 +3999,17 @@ msgid "Who is Home?"
 msgstr "घर पर कौन है?"
 
 #: templates/home.html
-msgid "My status"
-msgstr "मेरा स्टेटस"
+msgid "Remove my status text"
+msgstr "मेरे स्टेटस का टेक्स्ट हटाएं"
 
 #: templates/home.html
-msgid "Clear my status"
-msgstr "मेरा स्टेटस हटाएं"
+#, python-format
+msgid "Remove %(status)s"
+msgstr "%(status)s हटाएं"
+
+#: templates/home.html
+msgid "My status"
+msgstr "मेरा स्टेटस"
 
 #: templates/home.html
 msgid "What are you up to?"
@@ -4311,6 +4341,18 @@ msgstr "क्या यह छोटा लिंक हटा दें?"
 #: templates/shorten.html
 msgid "Delete short link"
 msgstr "छोटा लिंक हटाएं"
+
+#: templates/switched_off.html
+msgid "Page not found"
+msgstr "पेज नहीं मिला"
+
+#: templates/switched_off.html
+msgid "This feature is switched off in config.yml. What was saved in it is kept."
+msgstr "यह सुविधा config.yml में बंद है। इसमें सेव की गई चीज़ें सुरक्षित हैं।"
+
+#: templates/switched_off.html
+msgid "Go to Home"
+msgstr "होम पर जाएं"
 
 #: templates/trash.html
 msgid "What was deleted in the last 7 days, newest first. After 7 days it is deleted for good."
@@ -5424,4 +5466,13 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "Daily budget: %(amount)s"
 #~ msgstr "रोज़ का बजट: %(amount)s"
+
+#~ msgid "Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s"
+#~ msgstr "बैकअप के लिए एडमिन पासवर्ड ज़रूरी है। सर्वर पर %(command)s से पासवर्ड सेट करें। तब तक सर्वर पर flask backup और flask restore इस्तेमाल करें। ज़्यादा जानकारी के लिए README देखें: %(url)s"
+
+#~ msgid "Shown at the top of Home. Save it empty to remove it."
+#~ msgstr "होम पेज पर सबसे ऊपर दिखती है। हटाने के लिए इसे खाली सेव करें।"
+
+#~ msgid "Clear my status"
+#~ msgstr "मेरा स्टेटस हटाएं"
 

@@ -535,14 +535,12 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 # --- Phase 6: sidebar ------------------------------------------------------------------------
 
-def test_sidebar_groups_its_links(client, tmp_path, monkeypatch):
+def test_sidebar_groups_its_links(client, monkeypatch):
+    all_on = config_module.CONFIG_PATH
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', config_module.EXAMPLE_CONFIG_PATH)
     # The example config leaves the extra tools off, and a group without links is not shown
     assert '<p class="nav-group">Tools</p>' not in client.get('/chores').get_data(as_text=True)
-    with open(config_module.CONFIG_PATH, encoding='utf-8') as f:
-        text = f.read()
-    path = tmp_path / 'config.yml'
-    path.write_text(re.sub(r'(url_shortener|media_downloader|pdf_compressor|qr_generator): false', r'\1: true', text), encoding='utf-8')
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(path))
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', all_on)
     html = client.get('/chores').get_data(as_text=True)
     nav = html.split('id="sidebarNav">')[1].split('</nav>')[0]
     hrefs = [part.split('"')[0] for part in nav.split('<a href="')[1:]]

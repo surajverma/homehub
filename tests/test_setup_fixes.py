@@ -335,7 +335,8 @@ def test_session_cookie_is_samesite_lax(tmp_path, monkeypatch):
 
 # --- URL shortener toggle ----------------------------------------------------------------------
 
-def test_shortener_is_off_for_new_configs_but_links_still_resolve(client):
+def test_shortener_is_off_for_new_configs_but_links_still_resolve(client, monkeypatch):
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', config_module.EXAMPLE_CONFIG_PATH)
     from app.models import ShortURL
     assert 'href="/shorten"' not in client.get('/').get_data(as_text=True)
     with client.application.app_context():

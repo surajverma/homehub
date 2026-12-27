@@ -93,9 +93,10 @@ family_members:
 # FEATURES
 # ---------------------------------------------------------------------------
 
-# true shows a feature, false hides it. Keep every line: for most features a missing
-# line counts as false (calendar, expense_tracker, who_is_home and personal_status are
-# the exceptions and stay on).
+# true switches a feature on. false switches it off: it leaves the menu and its pages and
+# links stop opening, but what was saved in it is kept. Keep every line: for most features
+# a missing line counts as false (calendar, expense_tracker, who_is_home and
+# personal_status are the exceptions and stay on).
 feature_toggles:
   notes: true
   shared_cloud: true # shared file uploads

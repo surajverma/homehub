@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 06:16+0000\n"
+"POT-Creation-Date: 2026-12-27 08:00+0000\n"
 "PO-Revision-Date: 2026-10-12 18:40+0300\n"
 "Last-Translator: qwist1233-cpu\n"
 "Language: tr\n"
@@ -808,11 +808,6 @@ msgid "config.yml"
 msgstr ""
 
 #: app/blueprints/backups.py
-#, python-format
-msgid "Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s"
-msgstr ""
-
-#: app/blueprints/backups.py
 msgid "Only admin can manage backups."
 msgstr ""
 
@@ -1532,16 +1527,20 @@ msgid "Notice removed."
 msgstr ""
 
 #: app/blueprints/home.py
+msgid "There is a newer notice, so the old one was not put back."
+msgstr ""
+
+#: app/blueprints/home.py
 msgid "Pick a family member at the top of the page to set a status."
 msgstr ""
 
 #: app/blueprints/home.py
-msgid "Status saved."
-msgstr "Durum kaydedildi."
-
-#: app/blueprints/home.py
 msgid "Status removed."
 msgstr "Durum kaldırıldı."
+
+#: app/blueprints/home.py
+msgid "Status saved."
+msgstr "Durum kaydedildi."
 
 #: app/blueprints/media_pdfs.py
 msgid "Invalid or disallowed URL. Only external http(s) URLs are allowed."
@@ -1709,6 +1708,10 @@ msgstr[0] ""
 msgid "Every year"
 msgid_plural "Every %(num)s years"
 msgstr[0] ""
+
+#: app/pages.py
+msgid "That is switched off in config.yml."
+msgstr ""
 
 #: app/pages.py templates/home.html
 msgid "Family"
@@ -2509,7 +2512,7 @@ msgstr ""
 msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use HomeHub."
 msgstr ""
 
-#: templates/api_access_locked.html
+#: templates/api_access_locked.html templates/backups_locked.html
 msgid "Set an admin password first"
 msgstr ""
 
@@ -2566,7 +2569,8 @@ msgstr "Öğe"
 msgid "Restore a backup"
 msgstr ""
 
-#: templates/backup_restore.html templates/backups.html templates/base.html
+#: templates/backup_restore.html templates/backups.html
+#: templates/backups_locked.html templates/base.html
 msgid "Backups"
 msgstr ""
 
@@ -2762,6 +2766,23 @@ msgstr ""
 #: templates/backups.html templates/base.html templates/login.html
 msgid "Continue"
 msgstr "Devam"
+
+#: templates/backups_locked.html
+msgid "A backup holds everything in HomeHub, so this page needs an admin password. On the server, run:"
+msgstr ""
+
+#: templates/backups_locked.html
+msgid "Then switch to the admin user, unlock it, and open Backups in the menu again."
+msgstr ""
+
+#: templates/backups_locked.html
+msgid "Until then, you can make and restore backups on the server instead:"
+msgstr ""
+
+#: templates/backups_locked.html
+#, python-format
+msgid "More about backups is in the %(link)s."
+msgstr ""
 
 #: templates/base.html
 msgid "This browser is too old to show HomeHub properly. Please update your browser."
@@ -3851,7 +3872,11 @@ msgid "Notice for everyone"
 msgstr ""
 
 #: templates/home.html
-msgid "Shown at the top of Home. Save it empty to remove it."
+msgid "Shown at the top of Home."
+msgstr ""
+
+#: templates/home.html
+msgid "Remove notice"
 msgstr ""
 
 #: templates/home.html
@@ -3935,12 +3960,17 @@ msgid "Who is Home?"
 msgstr "Kim Evde?"
 
 #: templates/home.html
-msgid "My status"
-msgstr "Durumum"
+msgid "Remove my status text"
+msgstr ""
 
 #: templates/home.html
-msgid "Clear my status"
-msgstr "Durumumu temizle"
+#, python-format
+msgid "Remove %(status)s"
+msgstr ""
+
+#: templates/home.html
+msgid "My status"
+msgstr "Durumum"
 
 #: templates/home.html
 msgid "What are you up to?"
@@ -4271,6 +4301,18 @@ msgstr "Bu kısa bağlantı silinsin mi?"
 #: templates/shorten.html
 msgid "Delete short link"
 msgstr "Kısa bağlantıyı sil"
+
+#: templates/switched_off.html
+msgid "Page not found"
+msgstr ""
+
+#: templates/switched_off.html
+msgid "This feature is switched off in config.yml. What was saved in it is kept."
+msgstr ""
+
+#: templates/switched_off.html
+msgid "Go to Home"
+msgstr ""
 
 #: templates/trash.html
 msgid "What was deleted in the last 7 days, newest first. After 7 days it is deleted for good."
@@ -5355,4 +5397,13 @@ msgstr "Bu dosya silinsin mi? Sunucudan kaldırılır."
 
 #~ msgid "Daily budget: %(amount)s"
 #~ msgstr ""
+
+#~ msgid "Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s"
+#~ msgstr ""
+
+#~ msgid "Shown at the top of Home. Save it empty to remove it."
+#~ msgstr ""
+
+#~ msgid "Clear my status"
+#~ msgstr "Durumumu temizle"
 

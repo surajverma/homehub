@@ -61,6 +61,8 @@ def _chore(chore: Chore, today: date) -> Event:
 
 def reminders_between(start: date, end: date, done: bool = False) -> list:
     """One-off reminders with a day in the window; the ones ticked off with ``done``."""
+    if not feature_on('calendar'):
+        return []
     first_day = func.coalesce(Reminder.start_date, Reminder.date)
     query = live_reminders().filter(first_day <= end, func.coalesce(Reminder.end_date, first_day) >= start)
     query = query.filter(Reminder.completed_at.isnot(None) if done else Reminder.completed_at.is_(None))
@@ -69,6 +71,8 @@ def reminders_between(start: date, end: date, done: bool = False) -> list:
 
 def repeating_reminders_between(start: date, end: date) -> list:
     """Every date of the recurring reminders in the window."""
+    if not feature_on('calendar'):
+        return []
     return [rule_event(rule, day) for rule in RecurringReminder.query for day in occurrences_between(rule, start, end)]
 
 
@@ -93,7 +97,7 @@ def up_next(today: date, person: str | None = None) -> list:
     if with_chores:
         _ensure_current_recurring_chores(today)
     events = reminders_between(since, until)
-    for rule in RecurringReminder.query:
+    for rule in RecurringReminder.query if feature_on('calendar') else ():
         day = first_on_or_after(rule, today)
         if day and day <= until:
             events.append(rule_event(rule, day))

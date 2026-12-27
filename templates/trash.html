@@ -4,7 +4,7 @@
 
 {% block content %}
 {% call ui.page_lead(_('What was deleted in the last 7 days, newest first. After 7 days it is deleted for good.')) %}
-{% if current %}<a href="{{ url_for(current.endpoint) }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to %(page)s', page=current.label) }}</a>{% endif %}
+{% if current and feature_on(current.feature) %}<a href="{{ url_for(current.endpoint) }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to %(page)s', page=current.label) }}</a>{% endif %}
 {% endcall %}
 
 <nav class="chips" aria-label="{{ _('Show deleted items from') }}" id="trashFilters">

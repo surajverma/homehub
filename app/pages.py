@@ -13,7 +13,7 @@ from decimal import Decimal
 from urllib.parse import parse_qsl, urlsplit
 
 from babel.dates import format_date, format_skeleton, get_day_names
-from flask import current_app, make_response, redirect, request, url_for
+from flask import abort, current_app, flash, jsonify, make_response, redirect, render_template, request, url_for
 from flask_babel import gettext as _, ngettext, pgettext
 
 from .i18n import active_language
@@ -297,6 +297,51 @@ def month_of(day: date, step: int = 0) -> date:
 def feature_on(name: str) -> bool:
     toggles = _config().get('feature_toggles') or {}
     return bool(toggles.get(name, name in ('calendar', 'expense_tracker')))
+
+
+# The addresses of every feature. Some answers live outside its own page: a short link that was shared
+# (/s/...) keeps working, and the Trash, Undo and /api/v1 (app/api/tokens.py) have their own rules.
+FEATURE_PATHS = {
+    'calendar': ('/calendar', '/calendar.ics', '/api/reminders', '/api/recurring_rules'),
+    'notes': ('/notes',),
+    'shared_cloud': ('/upload', '/uploads'),
+    'shopping_list': ('/shopping', '/api/shopping'),
+    'chores': ('/chores', '/api/chores'),
+    'recipes': ('/recipes', '/api/recipes'),
+    'expiry_tracker': ('/expiry',),
+    'expense_tracker': ('/expenses', '/api/expenses'),
+    'url_shortener': ('/shorten',),
+    'media_downloader': ('/media',),
+    'pdf_compressor': ('/pdfs',),
+    'qr_generator': ('/qr',),
+    'who_is_home': ('/whoishome',),
+    'personal_status': ('/status',),
+}
+
+
+def feature_of(rule: str) -> str | None:
+    """The feature a route belongs to, from its URL rule ("/chores/toggle/<int:chore_id>"); None for a shared page."""
+    for feature, paths in FEATURE_PATHS.items():
+        if any(rule == path or rule.startswith(path + '/') for path in paths):
+            return feature
+    return None
+
+
+def switched_off_response():
+    """The "not found" answer for a page or action of a feature that is off in config.yml; None for anything else."""
+    feature = feature_of(request.url_rule.rule) if request.url_rule else None
+    if feature is None or feature_on(feature):
+        return None
+    if request.endpoint == 'main.calendar_feed':
+        # Answers without the site password, so it says nothing about HomeHub
+        abort(404)
+    if wants_partial():
+        # It was switched off while the page was open
+        flash(_('That is switched off in config.yml.'), 'error')
+        return redirect_from_htmx(url_for('main.index'))
+    if request.path.startswith('/api/'):
+        return jsonify({'ok': False, 'error': _('That is switched off in config.yml.')}), 404
+    return render_template('switched_off.html', config=_config()), 404
 
 
 def trash_count() -> int:

@@ -1,5 +1,4 @@
 import os
-import shutil
 
 import flask
 import pytest
@@ -74,8 +73,14 @@ Rule._compile_builder = _cached_compile_builder
 
 @pytest.fixture(scope='session')
 def example_config_path(tmp_path_factory):
+    """config-example.yml with the extra tools switched on, because a feature that is off answers "not found"."""
     path = tmp_path_factory.mktemp('config') / 'config.yml'
-    shutil.copyfile(EXAMPLE_CONFIG, path)
+    with open(EXAMPLE_CONFIG, encoding='utf-8') as f:
+        text = f.read()
+    for tool in ('url_shortener', 'media_downloader', 'pdf_compressor', 'qr_generator'):
+        assert f'  {tool}: false' in text
+        text = text.replace(f'  {tool}: false', f'  {tool}: true')
+    path.write_text(text, encoding='utf-8')
     return str(path)
 
 

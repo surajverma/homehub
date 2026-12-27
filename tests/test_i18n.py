@@ -27,7 +27,7 @@ def compiled_catalogs():
 
 def make_client(tmp_path, monkeypatch, language, password='secret'):
     cfg = tmp_path / 'config.yml'
-    lines = ['instance_name: "Test Hub"', f'password: "{password}"']
+    lines = ['instance_name: "Test Hub"', f'password: "{password}"', 'feature_toggles: {expiry_tracker: true}']
     if language is not None:
         lines.append(f'language: {language}')
     cfg.write_text('\n'.join(lines) + '\n', encoding='utf-8')

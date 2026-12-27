@@ -1,0 +1,9 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Page not found') }}{% endblock %}
+
+{% block content %}
+{% call ui.empty('fa-toggle-off', _('This feature is switched off in config.yml. What was saved in it is kept.')) %}
+<a href="/" class="btn btn-secondary mt-3">{{ _('Go to Home') }}</a>
+{% endcall %}
+{% endblock %}

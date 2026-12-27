@@ -4,7 +4,7 @@ from .. import admin
 from .. import api
 from ..config import load_config, upload_limit_bytes
 from ..models import db
-from ..pages import redirect_from_htmx
+from ..pages import redirect_from_htmx, switched_off_response
 from werkzeug.security import check_password_hash
 from flask_babel import gettext as _, ngettext
 from urllib.parse import urlsplit
@@ -63,6 +63,8 @@ def reload_config_and_auth():
     else:
         if endpoint == 'main.login':
             return redirect(url_for('main.index'))
+    # After the site password, so nobody outside learns which features are on
+    return switched_off_response()
 
 
 @main_bp.route('/login', methods=['GET', 'POST'])
