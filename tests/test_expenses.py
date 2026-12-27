@@ -3,8 +3,8 @@ from datetime import date, timedelta
 import pytest
 
 from app import create_app, db
-from app.blueprints.expenses import _build_month_payload, _load_expense_settings, category_choices
-from app.models import ExpenseEntry, RecurringExpense
+from app.blueprints.expenses import _build_month_payload, _load_expense_settings, _store_setting
+from app.models import ExpenseBudget, ExpenseEntry, RecurringExpense, UndoStash
 
 
 def make_app():
@@ -470,17 +470,132 @@ def test_a_rule_cut_short_by_a_rewrite_leaves_no_gap_when_it_runs_on(client):
     assert days(client) == list(range(21))
 
 
-def test_a_typed_category_is_offered_again(client):
+def settings_of(client):
     with client.application.app_context():
-        db.session.execute(db.text("INSERT INTO app_setting(key, value) VALUES('categories', 'Utilities, Groceries')"))
-        db.session.add_all([ExpenseEntry(date=TODAY, title='x', amount=1, category=name) for name in ('Leisure', 'groceries', '', None, 'Pets &amp; vet')]
-                           + [ExpenseEntry(date=TODAY - timedelta(days=500), title='old', amount=1, category='Old')])
+        return _load_expense_settings()
+
+
+def set_settings(client, **values):
+    with client.application.app_context():
+        for key, value in values.items():
+            _store_setting(key, value)
         db.session.commit()
-        assert category_choices(_load_expense_settings()) == ['Utilities', 'Groceries', 'Leisure', 'Pets &amp; vet']
+
+
+def add_entries(client, *categories, **extra):
+    with client.application.app_context():
+        db.session.add_all([ExpenseEntry(**{'date': TODAY, 'title': 'x', 'amount': 1, 'payer': 'Alice', 'category': name, **extra})
+                            for name in categories])
+        db.session.commit()
+
+
+def categories_in_use(client):
+    with client.application.app_context():
+        return sorted(e.category or '' for e in ExpenseEntry.query.all())
+
+
+def test_a_typed_category_is_offered_from_then_on(client):
+    set_settings(client, categories='Utilities, Groceries')
+    entry = {'form_type': 'single', 'user': 'Alice', 'payer': 'Alice', 'title': 'x', 'amount': '5'}
+    client.post('/expenses', data={**entry, 'category': 'Leisure'})
+    client.post('/expenses', data={**entry, 'category': 'groceries'})  # the spelling that is there already
+    client.post('/expenses', data={**entry, 'category': 'LEISURE'})
+    client.post('/expenses', data={'form_type': 'recurring', 'creator': 'Alice', 'title': 'Vet', 'unit_price': '5', 'category': 'Pets & vet'})
+    assert settings_of(client)['added_categories'] == ['Leisure', 'Pets &amp; vet']
+    assert set(categories_in_use(client)) == {'Groceries', 'Leisure'}
     for page in ('/expenses?add=1', '/?add=expense', '/expenses/recurring?add=1'):
         html = client.get(page).text
         assert '<option value="Leisure">' in html and '<option value="Pets &amp; vet">' in html, page
     assert 'name="budget_category" value="Leisure"' in client.get('/expenses/recurring?tab=general-settings').text
+
+
+def test_a_removed_category_stays_removed_when_its_expense_is_edited(client):
+    add_entries(client, 'Treats', created_by='Alice')
+    set_settings(client, added_categories='["Treats", "Fun"]')
+    client.post('/expenses/categories/remove', data={'user': 'Bob', 'name': 'Treats'})
+    assert settings_of(client)['added_categories'] == ['Treats', 'Fun']  # admin only
+    client.post('/expenses/categories/remove', data={'user': 'Administrator', 'name': 'Treats'})
+    assert settings_of(client)['added_categories'] == ['Fun'] and categories_in_use(client) == ['Treats']
+    with client.application.app_context():
+        eid = ExpenseEntry.query.one().id
+    client.post('/expenses', data={'user': 'Alice', 'id': eid, 'title': 'x', 'amount': '7', 'category': 'Treats'})
+    assert settings_of(client)['added_categories'] == ['Fun'] and categories_in_use(client) == ['Treats']
+    html = client.get('/expenses/recurring?tab=general-settings').text
+    assert 'Treats' in html[html.index('id="otherCategories"'):]
+
+
+def test_a_category_from_the_settings_has_no_cross(client):
+    set_settings(client, categories='Groceries', added_categories='["Fun"]')
+    client.post('/expenses/categories/remove', data={'user': 'Administrator', 'name': 'Groceries'})
+    assert settings_of(client)['categories'] == ['Groceries']
+    html = client.get('/expenses/recurring?tab=general-settings').text
+    assert html.count('Stop offering Fun') == 1 and 'Stop offering Groceries' not in html
+
+
+def undo(client):
+    with client.application.app_context():
+        token = UndoStash.query.order_by(UndoStash.id.desc()).first().token
+    assert client.post(f'/undo/{token}').get_json()['ok']
+
+
+def budgets_of(client):
+    with client.application.app_context():
+        return {b.category: b.amount for b in ExpenseBudget.query.all()}
+
+
+def rename(client, old, new, user='Administrator', path=''):
+    return client.post('/expenses/categories/rename' + path, data={'user': user, 'from': old, 'to': new})
+
+
+def test_renaming_a_category_changes_everything_that_uses_it(client):
+    set_settings(client, categories='Grocery, Rent', added_categories='["Fun"]')
+    add_entries(client, 'Grocery', 'Grocery', 'Rent', None)
+    with client.application.app_context():
+        db.session.add_all([RecurringExpense(title='Milk', unit_price=1, creator='Alice', category='Grocery', start_date=TODAY + timedelta(days=9)),
+                            ExpenseBudget(category='Grocery', amount=500)])
+        db.session.commit()
+    assert rename(client, 'Grocery', 'Food', user='Alice', path='/preview').status_code == 403
+    rename(client, 'Grocery', 'Food', user='Alice')
+    assert 'Food' not in categories_in_use(client)
+    preview = rename(client, 'Grocery', 'Food & drink', path='/preview').get_json()
+    assert preview['ok'] and preview['title'] == 'Rename "Grocery" to "Food & drink"?' and preview['summary'].startswith('2 expenses')
+    assert len(preview['details']) == 2 and 'Grocery' in categories_in_use(client)
+    rename(client, 'Grocery', 'Food & drink')
+    name = 'Food &amp; drink'
+    assert categories_in_use(client) == ['', name, name, 'Rent'] and budgets_of(client) == {name: 500}
+    assert settings_of(client)['categories'] == [name, 'Rent'] and settings_of(client)['added_categories'] == ['Fun']
+    with client.application.app_context():
+        assert RecurringExpense.query.one().category == name
+    undo(client)
+    assert categories_in_use(client) == ['', 'Grocery', 'Grocery', 'Rent'] and budgets_of(client) == {'Grocery': 500}
+    assert settings_of(client)['categories'] == ['Grocery', 'Rent']
+    with client.application.app_context():
+        assert RecurringExpense.query.one().category == 'Grocery'
+
+
+def test_renaming_onto_another_category_merges_the_two(client):
+    set_settings(client, categories='Groceries', added_categories='["Grocery", "Fun"]')
+    add_entries(client, 'Grocery', 'Groceries', 'grocery')
+    with client.application.app_context():
+        db.session.add_all([ExpenseBudget(category='Grocery', amount=5), ExpenseBudget(category='Groceries', amount=500)])
+        db.session.commit()
+    preview = rename(client, 'Grocery', 'groceries', path='/preview').get_json()
+    assert preview['title'] == 'Merge "Grocery" into "Groceries"?' and preview['confirm'] == 'Merge'
+    rename(client, 'Grocery', 'groceries')
+    assert categories_in_use(client) == ['Groceries', 'Groceries', 'grocery'] and budgets_of(client) == {'Groceries': 500}
+    assert settings_of(client)['categories'] == ['Groceries'] and settings_of(client)['added_categories'] == ['Fun']
+    undo(client)
+    assert categories_in_use(client) == ['Groceries', 'Grocery', 'grocery'] and budgets_of(client) == {'Grocery': 5, 'Groceries': 500}
+    assert settings_of(client)['added_categories'] == ['Grocery', 'Fun']
+
+
+@pytest.mark.parametrize('old,new', [('Nope', 'x'), ('Fun', ''), ('Fun', 'a, b'), ('Fun', 'x' * 65), ('Fun', 'Fun'), ('', 'x')])
+def test_a_rename_that_makes_no_sense_is_refused(client, old, new):
+    set_settings(client, added_categories='["Fun"]')
+    add_entries(client, 'Fun', None)
+    assert rename(client, old, new, path='/preview').status_code == 400
+    rename(client, old, new)
+    assert categories_in_use(client) == ['', 'Fun'] and settings_of(client)['added_categories'] == ['Fun']
 
 
 def test_a_skipped_day_is_struck_through(client):

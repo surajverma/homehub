@@ -1,6 +1,6 @@
 {% extends layout %}
 {% import "_ui.html" as ui with context %}
-{% from "_expense_split.html" import split_box, category_field %}
+{% from "_expense_split.html" import split_box, category_field, category_list as category_list_field %}
 {% block heading %}{{ _('Recurring expenses') if tab == 'recurring-rules' else _('Expense settings') }}{% endblock %}
 {% block topbar_actions %}{% if tab == 'recurring-rules' %}<a href="{{ url_for('main.recurring_expenses_page', add=1) }}" hx-boost="true" class="btn btn-primary" id="addRule"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add recurring expense') }}</span></a>{% endif %}{% endblock %}
 
@@ -18,6 +18,32 @@
 <label><span class="field-label">{{ _('Start Date') }}</span><input type="date" name="start_date" value="{{ (r.start_date or '') if r else today }}" class="w-full"></label>
 <label><span class="field-label">{{ _('Last date (optional)') }}</span><input type="date" name="end_date" value="{{ (r.end_date or '') if r }}" class="w-full"></label>
 {{ category_field((r.category or '') if r else '', categories) }}
+{% endmacro %}
+
+{% macro category_row(c) %}
+{% set name = c.name|plain %}
+{% if renaming == c.name %}
+<li class="row-form" id="category-form-{{ c.key }}">
+    <form method="POST" action="{{ url_for('main.rename_category') }}" hx-boost="true" class="category-form" data-preview="{{ url_for('main.preview_category_rename') }}">
+        {{ ui.user_field() }}<input type="hidden" name="from" value="{{ c.name }}">
+        <input type="text" name="to" value="{{ name }}" list="expenseCategories" maxlength="64" required autofocus autocomplete="off" aria-label="{{ _('New name for %(name)s', name=name) }}">
+        <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+        <a href="{{ url_for('main.recurring_expenses_page', tab='general-settings') }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+        {{ category_list_field(categories) }}
+    </form>
+</li>
+{% else %}
+<li class="row" id="category-{{ c.key }}">
+    <div class="row-main">
+        <p class="row-title">{{ name }}</p>
+        <div class="row-meta"><span>{{ ngettext('%(num)s expense', '%(num)s expenses', c.entries) }}</span>{% if c.rules %}<span>{{ ngettext('%(num)s recurring', '%(num)s recurring', c.rules) }}</span>{% endif %}{% if c.origin == 'added' %}<span>{{ _('typed in an expense') }}</span>{% endif %}</div>
+    </div>
+    <div class="row-actions">
+        <a href="{{ url_for('main.recurring_expenses_page', tab='general-settings', rename=c.name) }}" hx-boost="true" class="btn btn-ghost btn-icon" title="{{ _('Rename') }}" aria-label="{{ _('Rename %(name)s', name=name) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+        {% if c.origin == 'added' %}<form method="POST" action="{{ url_for('main.remove_category') }}" hx-boost="true">{{ ui.user_field() }}<input type="hidden" name="name" value="{{ c.name }}"><button type="submit" class="btn btn-ghost btn-icon" title="{{ _('Stop offering it') }}" aria-label="{{ _('Stop offering %(name)s', name=name) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>{% endif %}
+    </div>
+</li>
+{% endif %}
 {% endmacro %}
 
 {% block content %}
@@ -111,7 +137,7 @@
         <div class="grid gap-3">
             <label><span class="field-label">{{ _('Currency symbol') }}</span><input type="text" name="currency" value="{{ settings.currency|plain }}" maxlength="8" class="w-full"></label>
             <label><span class="field-label">{{ _('Fraction factor') }}</span><input type="number" min="1" step="1" name="fraction_factor" value="{{ settings.fraction_factor }}" class="w-full"><span class="field-hint block">{{ _('How many lower currency units make one main unit, like ₹1 contains 100 paise. Common values: 1, 100, 1000.') }}</span></label>
-            <label><span class="field-label">{{ _('Categories (comma separated)') }}</span><textarea name="categories" rows="3" class="w-full" placeholder="{{ _('Groceries, Utilities, Housing') }}">{{ settings.categories|map('plain')|join(', ') }}</textarea><span class="field-hint block">{{ _('Categories typed in an expense are offered too, so this list only needs the ones you always want to see.') }}</span></label>
+            <label><span class="field-label">{{ _('Categories (comma separated)') }}</span><textarea name="categories" rows="3" class="w-full" placeholder="{{ _('Groceries, Utilities, Housing') }}">{{ settings.categories|map('plain')|join(', ') }}</textarea><span class="field-hint block">{{ _('These are always offered. Others join the list when somebody types them in an expense.') }}</span></label>
         </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>
     </form>
@@ -125,6 +151,19 @@
         {% if not budget_categories %}<p class="field-hint">{{ _('Add categories to set a budget for each one.') }}</p>{% endif %}
         <div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save budgets') }}</button></div>
     </form>
+    {% if category_list %}
+    <section class="card" id="categories-card">
+        <div class="card-head"><h2 class="section-title">{{ _('Categories') }}</h2></div>
+        <p class="field-hint px-5 mb-1">{{ _('Rename one to change it on every expense, or give it the name of another to merge the two. One that was typed in an expense can be taken off the list; its expenses keep it.') }}</p>
+        <ul class="rows" id="categoryList">{% for c in category_list if c.origin %}{{ category_row(c) }}{% endfor %}</ul>
+        {% if category_list|rejectattr('origin')|list %}
+        <details class="card-body" id="otherCategories" {{ 'open' if category_list|rejectattr('origin')|selectattr('name', 'equalto', renaming)|list }}>
+            <summary class="quiet-summary">{{ _('No longer offered, but still on expenses') }}</summary>
+            <ul class="rows -mx-5" id="otherCategoryList">{% for c in category_list if not c.origin %}{{ category_row(c) }}{% endfor %}</ul>
+        </details>
+        {% endif %}
+    </section>
+    {% endif %}
 </div>
 {% endif %}
 {% endblock %}

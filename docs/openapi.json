@@ -3207,7 +3207,7 @@
                   "category": {
                     "type": "string",
                     "maxLength": 64,
-                    "description": "Optional category: one set on the expenses page or used in the last year."
+                    "description": "Optional category: one that the expenses page offers."
                   },
                   "date": {
                     "type": "string",

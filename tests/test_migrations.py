@@ -3,7 +3,7 @@ import logging
 import sqlite3
 
 import pytest
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import create_engine
 
@@ -338,3 +338,31 @@ def test_startup_adds_the_lookup_indexes_once(tmp_path):
     before = indexes(path)
     assert migrations.run(path) is True
     assert indexes(path) == before
+
+
+def test_the_categories_of_the_last_year_are_listed_once(tmp_path):
+    """The categories people typed before there was a list; what is taken off the list later stays off."""
+    path = str(tmp_path / 'app.db')
+    engine = create_engine('sqlite:///' + path)
+    db.metadata.create_all(engine)
+    engine.dispose()
+    recent, old = (date.today() - timedelta(days=30)).isoformat(), (date.today() - timedelta(days=500)).isoformat()
+    conn = sqlite3.connect(path)
+    conn.execute('CREATE TABLE app_setting (key TEXT PRIMARY KEY, value TEXT)')
+    conn.execute("INSERT INTO app_setting VALUES ('categories', 'Groceries, Rent')")
+    conn.executemany('INSERT INTO expense_entry (date, title, amount, category) VALUES (?, ?, 1, ?)',
+                     [(recent, 'a', 'Leisure'), (recent, 'b', 'groceries'), (recent, 'c', 'leisure'), (recent, 'd', None), (recent, 'e', ' '), (old, 'f', 'Ancient')])
+    conn.executemany('INSERT INTO recurring_expense (title, unit_price, category, end_date) VALUES (?, 1, ?, ?)',
+                     [('g', 'Milk', None), ('h', 'Gone', old)])
+    conn.commit()
+
+    def added():
+        return json.loads(conn.execute("SELECT value FROM app_setting WHERE key='added_categories'").fetchone()[0])
+    assert migrations.run(path) is True
+    assert added() == ['Leisure', 'Milk']
+    conn.execute("UPDATE app_setting SET value='[]' WHERE key='added_categories'")
+    conn.commit()
+    assert migrations.run(path) is True
+    assert added() == []
+    assert conn.execute('SELECT COUNT(*) FROM expense_entry').fetchone()[0] == 6
+    conn.close()

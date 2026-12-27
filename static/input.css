@@ -882,6 +882,26 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
 .month-amount > .is-narrow { display: none; }
 .row-joined { padding-top: 0.125rem; }
 .rows > .row-joined { border-top: 0; }
+/* A recurring expense: one line that opens to its days */
+.rows > li + li.entry-group, .entry-group + li { border-top: 1px solid var(--divider-color); }
+.entry-group summary { cursor: pointer; list-style: none; }
+.entry-group summary::-webkit-details-marker { display: none; }
+.entry-group summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+.entry-group summary > i { width: 0.75rem; font-size: 0.6875rem; color: var(--subtle-text); transition: transform 0.15s ease; }
+.entry-group [open] > summary > i { transform: rotate(90deg); }
+.entry-group summary > .amount, #entryGroups > .row > .amount { font-size: 0.9375rem; }
+.entry-days { padding-bottom: 0.5rem; background-color: color-mix(in srgb, var(--hover-bg) 45%, transparent); }
+.entry-days > .row { min-height: 2.5rem; padding-block: 0.125rem; padding-left: 2.8125rem; border: 0; }
+.entry-days > .row > .amount { font-weight: 500; }
+.entry-more { padding: 0.25rem 1.25rem 0 2.1875rem; }
+.entry-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem 0.75rem; }
+.entry-filter > input[type="search"] { flex: 1 1 11rem; min-width: 0; }
+.entry-filter > select { flex: 0 1 auto; max-width: 11rem; text-overflow: ellipsis; }
+#entryGroups .row-actions { margin-right: 0; }
+.entry-found { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 1.25rem 0.5rem; font-size: 0.8125rem; color: var(--muted-text); }
+.entry-found strong { color: var(--text-color); }
+.category-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.category-form > input[type="text"] { flex: 1 1 10rem; min-width: 0; }
 .entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--divider-color); }
 .budgets { display: grid; gap: 0.875rem; }
 .budget-line { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
@@ -927,6 +947,24 @@ form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-
 .charts > summary::-webkit-details-marker { display: none; }
 .charts > summary > i { margin-left: auto; font-size: 0.75rem; color: var(--subtle-text); transition: transform 0.15s ease; }
 .charts:not([open]) > summary > i { transform: rotate(-90deg); }
+#charts-card { margin-bottom: 1rem; }
+.chart-tabs { display: none; margin: 0 1.25rem 0.875rem; }
+.chart-tabs > label { flex: 1; text-align: center; cursor: pointer; }
+.chart-tabs > label:has(:checked) { background-color: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+.chart-tabs > label:has(:focus-visible) { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+.chart-tabs input { position: absolute; opacity: 0; pointer-events: none; }
+@media (max-width: 767px) {
+    .chart-tabs:has(+ .chart-panels) { display: flex; }
+    .chart-tabs > label { padding-block: 0.625rem; }
+    .chart-tabs:has([value="category"]:checked) + .chart-panels > :not(:nth-child(1)),
+    .chart-tabs:has([value="people"]:checked) + .chart-panels > :not(:nth-child(2)),
+    .chart-tabs:has([value="day"]:checked) + .chart-panels > :not(:nth-child(3)) { display: none; }
+    .entry-filter { padding-inline: 1rem; }
+    .entry-filter > input[type="search"] { flex-basis: 100%; }
+    .entry-filter > select { flex: 1 1 8.5rem; max-width: none; }
+    .entry-days > .row { padding-left: 1.5rem; }
+    .entry-more { padding-left: 0.875rem; }
+}
 .chart-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.25rem, 1fr)); gap: 1.5rem; padding: 0 1.25rem 1.25rem; }
 .chart { min-width: 0; }
 .chart figcaption { margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted-text); }
@@ -949,6 +987,8 @@ form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-
 .day-none { fill: var(--subtle-text); fill-opacity: 0.35; }
 .day-axis { stroke: var(--border-color); }
 .day-budget { stroke: var(--muted-text); stroke-dasharray: 4 3; }
+/* A rim in the card's colour keeps the label readable over a bar */
+.day-budget-label { paint-order: stroke; stroke: var(--card-background-color); stroke-width: 4px; stroke-linejoin: round; }
 .chart-table table { width: 100%; margin-top: 0.25rem; font-size: 0.75rem; }
 .chart-table :is(th, td) { padding: 0.125rem 0; text-align: left; }
 .chart-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }

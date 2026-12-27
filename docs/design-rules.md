@@ -19,6 +19,7 @@ How HomeHub's pages look and update. Read this before you change a page or add o
 - Tags are `ui.tag`, their colour comes from the tag's text, so a tag looks the same everywhere and for everyone. People are `ui.person`, with their own colour.
 - Dates are said the way people say them (`|day_name`: Today, Tomorrow, Tue, Dec 29), times with `|clock_time` or `|short_time`. Late is `is-late`, due today is `is-soon`; never colour alone, the words say it too.
 - Text people typed is shown with `|plain`, inside Jinja's normal escaping. Never `|plain|safe`.
+- Amounts go through `money` (`app/expense_view.py`), which puts in the currency, the commas and the decimals.
 
 ## Colours, sizes and motion
 

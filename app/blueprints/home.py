@@ -2,7 +2,6 @@
 import json
 from datetime import date
 
-import bleach
 from flask import current_app, flash, render_template, request
 from flask_babel import gettext as _
 
@@ -17,7 +16,8 @@ from ..pages import (back_to, date_arg, feature_on, form_tags, month_of, month_w
 from ..security import sanitize_html, sanitize_text
 from .dashboard import _parse_time_param, reminder_categories, save_one_off_reminder
 from .expenses import (_all_finite, _amount_problem, _form_number, _generate_recurring_entries_until,
-                       _load_expense_settings, budgets_over, category_choices)
+                       _load_expense_settings, budgets_over, category_choices,
+                       match_category, remember_category)
 from .shopping import add_shopping_item
 
 # What the address keeps after a change: whose things are shown, all of them, and the month
@@ -226,7 +226,8 @@ def _add_expense(text, day, user):
     problem = _amount_problem(amount)
     if problem:
         return None, problem
-    category = bleach.clean(request.form.get('category') or '').strip()
+    category = match_category(request.form.get('category'))
+    remember_category(category)
     db.session.add(ExpenseEntry(date=day or date.today(), title=text, category=category, amount=amount,
                                 payer=user, created_by=user or None))
     db.session.commit()

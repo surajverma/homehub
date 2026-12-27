@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-27 04:59+0000\n"
+"POT-Creation-Date: 2026-12-27 06:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1309,6 +1309,83 @@ msgid "Failed to save settings."
 msgstr ""
 
 #: app/blueprints/expenses.py
+msgid "That category is no longer there."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "Give the category a name."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "A category name has at most 64 characters and no comma."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "That is already its name."
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(num)s recurring expense changes too."
+msgid_plural "%(num)s recurring expenses change too."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Both have a budget. The one of \"%(new)s\" stays, the one of \"%(old)s\" is removed."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "Its budget moves along."
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Merge \"%(old)s\" into \"%(new)s\"?"
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Rename \"%(old)s\" to \"%(new)s\"?"
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(num)s expense changes to \"%(new)s\", past ones included."
+msgid_plural "%(num)s expenses change to \"%(new)s\", past ones included."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/blueprints/expenses.py
+msgid "Merge"
+msgstr ""
+
+#: app/blueprints/expenses.py templates/api_access.html
+#: templates/expenses_recurring.html
+msgid "Rename"
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(old)s\" is now part of \"%(new)s\"."
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(old)s\" is now called \"%(new)s\"."
+msgstr ""
+
+#: app/blueprints/expenses.py
+msgid "Only a category that was added by typing it can be removed here."
+msgstr ""
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(name)s\" is no longer offered. Its expenses keep it."
+msgstr ""
+
+#: app/blueprints/expenses.py
 #, python-format
 msgid "Invalid budget for %(name)s."
 msgstr ""
@@ -1603,7 +1680,7 @@ msgstr ""
 msgid "Not allowed to delete file."
 msgstr ""
 
-#: app/expense_view.py
+#: app/expense_view.py templates/expenses.html
 msgid "Uncategorised"
 msgstr ""
 
@@ -1867,7 +1944,7 @@ msgstr ""
 
 #: static/js/base/app.js static/js/pages/expenses_recurring.js
 #: templates/_ui.html templates/api_access.html templates/backups.html
-#: templates/recipes.html
+#: templates/expenses.html templates/recipes.html
 msgid "Delete"
 msgstr ""
 
@@ -2180,7 +2257,7 @@ msgid "%(name)s split value"
 msgstr ""
 
 #: templates/_expense_split.html templates/calendar.html
-#: templates/expenses_import.html templates/home.html
+#: templates/expenses.html templates/expenses_import.html templates/home.html
 msgid "Category"
 msgstr ""
 
@@ -2405,10 +2482,6 @@ msgstr ""
 
 #: templates/api_access.html templates/api_activity.html
 msgid "No changes made with this token yet."
-msgstr ""
-
-#: templates/api_access.html
-msgid "Rename"
 msgstr ""
 
 #: templates/api_access.html
@@ -2936,7 +3009,7 @@ msgstr ""
 msgid "Next month"
 msgstr ""
 
-#: templates/calendar.html templates/expenses.html
+#: templates/calendar.html
 #, python-format
 msgid "%(num)s entry"
 msgid_plural "%(num)s entries"
@@ -3137,6 +3210,49 @@ msgid "Unit Price"
 msgstr ""
 
 #: templates/expenses.html
+#, python-format
+msgid "skipped %(num)s day"
+msgid_plural "skipped %(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(qty)s × %(num)s day @ %(price)s"
+msgid_plural "%(qty)s × %(num)s days @ %(price)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+msgid "Delete this expense?"
+msgstr ""
+
+#: templates/expenses.html
+#, python-format
+msgid "Move %(num)s entry to the trash?"
+msgid_plural "Move %(num)s entries to the trash?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+#, python-format
+msgid "%(num)s skipped"
+msgid_plural "%(num)s skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses.html
+msgid "Edit this recurring expense"
+msgstr ""
+
+#: templates/expenses.html
 msgid "skipped"
 msgstr ""
 
@@ -3155,10 +3271,6 @@ msgstr ""
 
 #: templates/expenses.html
 msgid "Skip day"
-msgstr ""
-
-#: templates/expenses.html
-msgid "Delete this expense?"
 msgstr ""
 
 #: templates/expenses.html
@@ -3182,6 +3294,14 @@ msgid "Charts"
 msgstr ""
 
 #: templates/expenses.html
+msgid "People"
+msgstr ""
+
+#: templates/expenses.html
+msgid "By day"
+msgstr ""
+
+#: templates/expenses.html
 msgid "No spending this month."
 msgstr ""
 
@@ -3198,18 +3318,47 @@ msgid "Move the selected expenses to the trash?"
 msgstr ""
 
 #: templates/expenses.html
+msgid "Search this month"
+msgstr ""
+
+#: templates/expenses.html
+msgid "All categories"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Paid by anyone"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Sort by"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Repeating first"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Latest first"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Highest first"
+msgstr ""
+
+#: templates/expenses.html
 #, python-format
-msgid "skipped %(num)s day"
-msgid_plural "skipped %(num)s days"
+msgid "%(num)s expense found"
+msgid_plural "%(num)s expenses found"
 msgstr[0] ""
 msgstr[1] ""
 
 #: templates/expenses.html
-#, python-format
-msgid "%(qty)s × %(num)s day @ %(price)s"
-msgid_plural "%(qty)s × %(num)s days @ %(price)s"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Show all"
+msgstr ""
+
+#: templates/expenses.html
+msgid "Nothing matches."
+msgstr ""
 
 #: templates/expenses.html
 msgid "No entries this month."
@@ -3528,6 +3677,43 @@ msgid "Start Date"
 msgstr ""
 
 #: templates/expenses_recurring.html
+#, python-format
+msgid "New name for %(name)s"
+msgstr ""
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "%(num)s expense"
+msgid_plural "%(num)s expenses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "%(num)s recurring"
+msgid_plural "%(num)s recurring"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/expenses_recurring.html
+msgid "typed in an expense"
+msgstr ""
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "Rename %(name)s"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Stop offering it"
+msgstr ""
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "Stop offering %(name)s"
+msgstr ""
+
+#: templates/expenses_recurring.html
 msgid "Recurring"
 msgstr ""
 
@@ -3612,7 +3798,7 @@ msgid "Groceries, Utilities, Housing"
 msgstr ""
 
 #: templates/expenses_recurring.html
-msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
+msgid "These are always offered. Others join the list when somebody types them in an expense."
 msgstr ""
 
 #: templates/expenses_recurring.html
@@ -3633,6 +3819,18 @@ msgstr ""
 
 #: templates/expenses_recurring.html
 msgid "Save budgets"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Categories"
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "Rename one to change it on every expense, or give it the name of another to merge the two. One that was typed in an expense can be taken off the list; its expenses keep it."
+msgstr ""
+
+#: templates/expenses_recurring.html
+msgid "No longer offered, but still on expenses"
 msgstr ""
 
 #: templates/expiry.html

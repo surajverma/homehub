@@ -4,13 +4,31 @@ from datetime import date, timedelta
 
 from flask_babel import gettext as _
 
+from .pages import plain
+
 # Rows past this fold into "Other", so a long category list stays readable
 MAX_CATEGORY_ROWS = 8
 COLOUR_SLOTS = 8
 
 
+def grouped(value, currency: str, precision: int = 2) -> str:
+    """A number with commas: 7,020 or 1,234.50. Rupees are grouped the Indian way (1,23,456). Whole amounts have no
+    decimals."""
+    value = round(float(value or 0), precision)
+    whole, _dot, decimals = f'{abs(value):.{0 if value == int(value) else precision}f}'.partition('.')
+    size = 2 if currency == '₹' else 3
+    head, tail = whole[:-3], whole[-3:]
+    parts = []
+    while head:
+        head, part = head[:-size], head[-size:]
+        parts.insert(0, part)
+    return ('-' if value < 0 else '') + ','.join([*parts, tail]) + (f'.{decimals}' if decimals else '')
+
+
 def money(value, settings: dict) -> str:
-    return f"{settings.get('currency') or '₹'}{float(value or 0):.{settings.get('fraction_precision', 2)}f}"
+    currency = settings.get('currency') or '₹'
+    text = grouped(value, currency, settings.get('fraction_precision', 2))
+    return f'-{currency}{text[1:]}' if text.startswith('-') else currency + text
 
 
 def short_money(value, settings: dict) -> str:
@@ -24,20 +42,43 @@ def short_money(value, settings: dict) -> str:
     return f'{currency}{value:.0f}'
 
 
-def entry_groups(by_date: dict) -> list:
-    """The month's entries put together by what they are for, each with its runs of equal days.
+# "Nothing chosen" for the category filter; no category is stored as this
+UNCATEGORISED = '-'
+SORTS = ('name', 'date', 'amount')
 
-    [{title, category, payer, recurring, total, runs: [{first, last, entries, amount, skipped}]}], recurring
-    ones first. Settlements are left out: they are money paid back, not spending.
+
+def entry_filter(query: str, category: str | None, payer: str | None):
+    """A test for the entries to list: words in the title or the category, one category, one payer."""
+    words = query.casefold().split()
+
+    def wanted(e: dict) -> bool:
+        if category and (e['category'] or UNCATEGORISED) != category:
+            return False
+        if payer and e['payer'] != payer:
+            return False
+        text = f"{plain(e['title'])} {plain(e['category'])}".casefold()
+        return all(word in text for word in words)
+    return wanted
+
+
+def entry_groups(by_date: dict, wanted=None, sort: str = 'name') -> list:
+    """The month's entries, with the days of a recurring expense put together into runs of equal days.
+
+    [{id, title, category, payer, rule, total, counted, skipped, latest, runs: [{first, last, entries, amount,
+    skipped}]}]. An expense that does not repeat is a group of its own. Settlements are left out: they are money
+    paid back, not spending.
+
+    ``sort``: recurring ones first and then by name, the latest first, or the highest total first.
     """
     groups = {}
     for day in sorted(by_date):
         for e in by_date[day]['entries']:
-            if e['is_settlement']:
+            if e['is_settlement'] or (wanted and not wanted(e)):
                 continue
-            key = ('rule', e['recurring_id']) if e['recurring_id'] is not None else ('own', e['title'], e['category'] or '', e['payer'])
-            group = groups.setdefault(key, {'title': e['title'], 'category': e['category'], 'payer': e['payer'],
-                                            'recurring': e['recurring_id'] is not None, 'total': 0.0, 'runs': []})
+            key = ('rule', e['recurring_id']) if e['recurring_id'] is not None else ('own', e['id'])
+            group = groups.setdefault(key, {'id': f"rule-{e['recurring_id']}" if e['recurring_id'] is not None else f"own-{e['id']}",
+                                            'title': e['title'], 'category': e['category'], 'payer': e['payer'],
+                                            'rule': e['recurring_id'], 'total': 0.0, 'counted': 0, 'skipped': 0, 'runs': []})
             on = date.fromisoformat(day)
             same = (e['quantity'], e['unit_price'], e['skipped'], e['owner'])
             run = group['runs'][-1] if group['runs'] else None
@@ -48,9 +89,15 @@ def entry_groups(by_date: dict) -> list:
             run['last'] = on
             run['entries'].append(e['id'])
             run['amount'] += e['amount']
-            if not e['skipped']:
+            group['latest'] = on
+            if e['skipped']:
+                group['skipped'] += 1
+            else:
                 group['total'] += e['amount']
-    return sorted(groups.values(), key=lambda g: (not g['recurring'], g['title'].casefold()))
+                group['counted'] += 1
+    order = {'date': lambda g: (-g['latest'].toordinal(), g['title'].casefold()),
+             'amount': lambda g: (-g['total'], g['title'].casefold())}
+    return sorted(groups.values(), key=order.get(sort, lambda g: (g['rule'] is None, g['title'].casefold())))
 
 
 def category_colours(names, ordered: list) -> dict:

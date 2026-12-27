@@ -22,7 +22,7 @@
 {# Stored status values stay in English; only the label shown is translated #}
 {% set status_label = {'Home': _('Home'), 'Out': _('Out'), 'Away': _('Away'), 'Traveling': _('Traveling')} %}
 
-{% macro amount(value) %}{{ money.currency }}{{ '%.*f'|format(money.fraction_precision, value) }}{% endmacro %}
+{% macro amount(value) %}{{ value|money(money) }}{% endmacro %}
 
 {# The day of a row is in its group's heading, so the row only adds what that does not say #}
 {% macro when(event, group) %}
@@ -134,7 +134,7 @@
 {% if budget_alerts %}
 <a href="/expenses" class="strip strip-danger" id="budgetAlert">
     <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-    <span class="strip-text"><b>{{ ngettext('A budget is over this month', '%(num)s budgets are over this month', budget_alerts|length) }}</b> {% for b in budget_alerts %}{{ _('%(name)s: %(spent)s of %(budget)s', name=(b.category or _('Overall')), spent=amount(b.spent), budget=amount(b.amount)) }}{{ ' · ' if not loop.last }}{% endfor %}</span>
+    <span class="strip-text"><b>{{ ngettext('A budget is over this month', '%(num)s budgets are over this month', budget_alerts|length) }}</b> {% for b in budget_alerts %}{{ _('%(name)s: %(spent)s of %(budget)s', name=(b.category|plain if b.category else _('Overall')), spent=amount(b.spent), budget=amount(b.amount)) }}{{ ' · ' if not loop.last }}{% endfor %}</span>
 </a>
 {% endif %}
 

@@ -7,10 +7,18 @@
         return isNaN(value) ? null : value;
     }
 
+    // As grouped() in app/expense_view.py: rupees in lakhs, and no decimals on a whole amount
+    function grouped(value, currency, precision){
+        const rounded = Number(value.toFixed(precision));
+        return rounded.toLocaleString(currency === '₹' ? 'en-IN' : 'en-US', {
+            minimumFractionDigits: Number.isInteger(rounded) ? 0 : precision, maximumFractionDigits: precision,
+        });
+    }
+
     function refresh(box){
         const form = box.closest('form');
         const precision = Number(box.dataset.precision);
-        const money = function(value){ return box.dataset.currency + value.toFixed(precision); };
+        const money = function(value){ return box.dataset.currency + grouped(value, box.dataset.currency, precision); };
         const amount = form.elements.amount || form.elements.unit_price;
         const quantity = form.elements.amount ? 1 : number(form.elements.default_quantity) || 1;
         const total = number(amount) === null ? null : number(amount) * quantity;

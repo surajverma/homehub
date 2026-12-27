@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 04:59+0000\n"
+"POT-Creation-Date: 2026-12-27 06:16+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1311,6 +1311,83 @@ msgid "Failed to save settings."
 msgstr "सेटिंग सेव नहीं हो सकीं।"
 
 #: app/blueprints/expenses.py
+msgid "That category is no longer there."
+msgstr "वह श्रेणी अब मौजूद नहीं है।"
+
+#: app/blueprints/expenses.py
+msgid "Give the category a name."
+msgstr "श्रेणी को एक नाम दें।"
+
+#: app/blueprints/expenses.py
+msgid "A category name has at most 64 characters and no comma."
+msgstr "श्रेणी के नाम में ज़्यादा से ज़्यादा 64 अक्षर हो सकते हैं और कॉमा नहीं।"
+
+#: app/blueprints/expenses.py
+msgid "That is already its name."
+msgstr "इसका नाम पहले से यही है।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(num)s recurring expense changes too."
+msgid_plural "%(num)s recurring expenses change too."
+msgstr[0] "%(num)s बार-बार होने वाला खर्च भी बदलेगा।"
+msgstr[1] "%(num)s बार-बार होने वाले खर्च भी बदलेंगे।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Both have a budget. The one of \"%(new)s\" stays, the one of \"%(old)s\" is removed."
+msgstr "दोनों का बजट है। \"%(new)s\" का बजट रहेगा, \"%(old)s\" का हटा दिया जाएगा।"
+
+#: app/blueprints/expenses.py
+msgid "Its budget moves along."
+msgstr "इसका बजट भी साथ जाएगा।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Merge \"%(old)s\" into \"%(new)s\"?"
+msgstr "\"%(old)s\" को \"%(new)s\" में मिला दें?"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Rename \"%(old)s\" to \"%(new)s\"?"
+msgstr "\"%(old)s\" का नाम बदलकर \"%(new)s\" कर दें?"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(num)s expense changes to \"%(new)s\", past ones included."
+msgid_plural "%(num)s expenses change to \"%(new)s\", past ones included."
+msgstr[0] "%(num)s खर्च की श्रेणी \"%(new)s\" हो जाएगी, पुराने खर्च भी शामिल हैं।"
+msgstr[1] "%(num)s खर्चों की श्रेणी \"%(new)s\" हो जाएगी, पुराने खर्च भी शामिल हैं।"
+
+#: app/blueprints/expenses.py
+msgid "Merge"
+msgstr "मिलाएं"
+
+#: app/blueprints/expenses.py templates/api_access.html
+#: templates/expenses_recurring.html
+msgid "Rename"
+msgstr "नाम बदलें"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(old)s\" is now part of \"%(new)s\"."
+msgstr "\"%(old)s\" अब \"%(new)s\" में मिल गई है।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(old)s\" is now called \"%(new)s\"."
+msgstr "\"%(old)s\" का नाम अब \"%(new)s\" है।"
+
+#: app/blueprints/expenses.py
+msgid "Only a category that was added by typing it can be removed here."
+msgstr "यहाँ से सिर्फ़ वही श्रेणी हटाई जा सकती है जो खर्च में लिखकर जोड़ी गई हो।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "\"%(name)s\" is no longer offered. Its expenses keep it."
+msgstr "\"%(name)s\" अब सुझाई नहीं जाएगी। इसके खर्चों में यह बनी रहेगी।"
+
+#: app/blueprints/expenses.py
 #, python-format
 msgid "Invalid budget for %(name)s."
 msgstr "%(name)s का बजट सही नहीं है।"
@@ -1605,7 +1682,7 @@ msgstr "फ़ाइल हटा दी गई।"
 msgid "Not allowed to delete file."
 msgstr "आपको यह फ़ाइल हटाने की अनुमति नहीं है।"
 
-#: app/expense_view.py
+#: app/expense_view.py templates/expenses.html
 msgid "Uncategorised"
 msgstr "बिना श्रेणी"
 
@@ -1869,7 +1946,7 @@ msgstr "पता नहीं"
 
 #: static/js/base/app.js static/js/pages/expenses_recurring.js
 #: templates/_ui.html templates/api_access.html templates/backups.html
-#: templates/recipes.html
+#: templates/expenses.html templates/recipes.html
 msgid "Delete"
 msgstr "हटाएं"
 
@@ -2106,41 +2183,41 @@ msgstr "यहां लोकेशन की सुविधा उपलब�
 
 #: templates/_expense_charts.html
 msgid "Show as table"
-msgstr "टेबल के रूप में देखें"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "Spending by category"
-msgstr "श्रेणी के हिसाब से खर्च"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "Paid and share by person"
-msgstr "हर व्यक्ति ने कितना दिया और उसका हिस्सा"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "Paid"
-msgstr "दिया"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "Share after splits"
-msgstr "बंटवारे के बाद हिस्सा"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "Spending by day"
-msgstr "दिन के हिसाब से खर्च"
+msgstr ""
 
 #: templates/_expense_charts.html
 #, python-format
 msgid "Highest day: %(amount)s"
-msgstr "सबसे ज़्यादा खर्च वाला दिन: %(amount)s"
+msgstr ""
 
 #: templates/_expense_charts.html
 msgid "today"
-msgstr "आज"
+msgstr ""
 
 #: templates/_expense_charts.html
 #, python-format
 msgid "Daily budget: %(amount)s"
-msgstr "रोज़ का बजट: %(amount)s"
+msgstr ""
 
 #: templates/_expense_charts.html templates/calendar.html
 #: templates/expenses.html templates/expenses_import.html templates/home.html
@@ -2182,7 +2259,7 @@ msgid "%(name)s split value"
 msgstr "%(name)s के बंटवारे की वैल्यू"
 
 #: templates/_expense_split.html templates/calendar.html
-#: templates/expenses_import.html templates/home.html
+#: templates/expenses.html templates/expenses_import.html templates/home.html
 msgid "Category"
 msgstr "श्रेणी"
 
@@ -2408,10 +2485,6 @@ msgstr "सीएसवी डाउनलोड करें"
 #: templates/api_access.html templates/api_activity.html
 msgid "No changes made with this token yet."
 msgstr "इस टोकन से अभी तक कोई बदलाव नहीं हुआ।"
-
-#: templates/api_access.html
-msgid "Rename"
-msgstr "नाम बदलें"
 
 #: templates/api_access.html
 #, python-format
@@ -2938,7 +3011,7 @@ msgstr "पिछला महीना"
 msgid "Next month"
 msgstr "अगला महीना"
 
-#: templates/calendar.html templates/expenses.html
+#: templates/calendar.html
 #, python-format
 msgid "%(num)s entry"
 msgid_plural "%(num)s entries"
@@ -3139,6 +3212,49 @@ msgid "Unit Price"
 msgstr "प्रति यूनिट कीमत"
 
 #: templates/expenses.html
+#, python-format
+msgid "skipped %(num)s day"
+msgid_plural "skipped %(num)s days"
+msgstr[0] "%(num)s दिन छोड़ा गया"
+msgstr[1] "%(num)s दिन छोड़े गए"
+
+#: templates/expenses.html
+#, python-format
+msgid "%(qty)s × %(num)s day @ %(price)s"
+msgid_plural "%(qty)s × %(num)s days @ %(price)s"
+msgstr[0] "%(qty)s × %(num)s दिन @ %(price)s"
+msgstr[1] "%(qty)s × %(num)s दिन @ %(price)s"
+
+#: templates/expenses.html
+msgid "Delete this expense?"
+msgstr "क्या यह खर्च हटा दें?"
+
+#: templates/expenses.html
+#, python-format
+msgid "Move %(num)s entry to the trash?"
+msgid_plural "Move %(num)s entries to the trash?"
+msgstr[0] "%(num)s एंट्री ट्रैश में डालें?"
+msgstr[1] "%(num)s एंट्री ट्रैश में डालें?"
+
+#: templates/expenses.html
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] "%(num)s दिन"
+msgstr[1] "%(num)s दिन"
+
+#: templates/expenses.html
+#, python-format
+msgid "%(num)s skipped"
+msgid_plural "%(num)s skipped"
+msgstr[0] "%(num)s छोड़ा गया"
+msgstr[1] "%(num)s छोड़े गए"
+
+#: templates/expenses.html
+msgid "Edit this recurring expense"
+msgstr "यह बार-बार होने वाला खर्च बदलें"
+
+#: templates/expenses.html
 msgid "skipped"
 msgstr "छोड़ा गया"
 
@@ -3158,10 +3274,6 @@ msgstr "बंटवारा:"
 #: templates/expenses.html
 msgid "Skip day"
 msgstr "यह दिन छोड़ें"
-
-#: templates/expenses.html
-msgid "Delete this expense?"
-msgstr "क्या यह खर्च हटा दें?"
 
 #: templates/expenses.html
 msgid "Total This Month"
@@ -3184,6 +3296,14 @@ msgid "Charts"
 msgstr "चार्ट"
 
 #: templates/expenses.html
+msgid "People"
+msgstr "लोग"
+
+#: templates/expenses.html
+msgid "By day"
+msgstr "दिन के हिसाब से"
+
+#: templates/expenses.html
 msgid "No spending this month."
 msgstr "इस महीने कोई खर्च नहीं हुआ।"
 
@@ -3200,18 +3320,47 @@ msgid "Move the selected expenses to the trash?"
 msgstr "क्या चुने हुए खर्च ट्रैश में भेज दें?"
 
 #: templates/expenses.html
-#, python-format
-msgid "skipped %(num)s day"
-msgid_plural "skipped %(num)s days"
-msgstr[0] "%(num)s दिन छोड़ा गया"
-msgstr[1] "%(num)s दिन छोड़े गए"
+msgid "Search this month"
+msgstr "इस महीने में खोजें"
+
+#: templates/expenses.html
+msgid "All categories"
+msgstr "सभी श्रेणियाँ"
+
+#: templates/expenses.html
+msgid "Paid by anyone"
+msgstr "किसी ने भी दिया"
+
+#: templates/expenses.html
+msgid "Sort by"
+msgstr "क्रम"
+
+#: templates/expenses.html
+msgid "Repeating first"
+msgstr "बार-बार वाले पहले"
+
+#: templates/expenses.html
+msgid "Latest first"
+msgstr "नए पहले"
+
+#: templates/expenses.html
+msgid "Highest first"
+msgstr "सबसे ज़्यादा पहले"
 
 #: templates/expenses.html
 #, python-format
-msgid "%(qty)s × %(num)s day @ %(price)s"
-msgid_plural "%(qty)s × %(num)s days @ %(price)s"
-msgstr[0] "%(qty)s × %(num)s दिन @ %(price)s"
-msgstr[1] "%(qty)s × %(num)s दिन @ %(price)s"
+msgid "%(num)s expense found"
+msgid_plural "%(num)s expenses found"
+msgstr[0] "%(num)s खर्च मिला"
+msgstr[1] "%(num)s खर्च मिले"
+
+#: templates/expenses.html
+msgid "Show all"
+msgstr "सभी दिखाएं"
+
+#: templates/expenses.html
+msgid "Nothing matches."
+msgstr "कुछ नहीं मिला।"
 
 #: templates/expenses.html
 msgid "No entries this month."
@@ -3530,6 +3679,43 @@ msgid "Start Date"
 msgstr "शुरू की तारीख"
 
 #: templates/expenses_recurring.html
+#, python-format
+msgid "New name for %(name)s"
+msgstr "%(name)s का नया नाम"
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "%(num)s expense"
+msgid_plural "%(num)s expenses"
+msgstr[0] "%(num)s खर्च"
+msgstr[1] "%(num)s खर्च"
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "%(num)s recurring"
+msgid_plural "%(num)s recurring"
+msgstr[0] "%(num)s बार-बार वाला"
+msgstr[1] "%(num)s बार-बार वाले"
+
+#: templates/expenses_recurring.html
+msgid "typed in an expense"
+msgstr "खर्च में लिखकर जोड़ी गई"
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "Rename %(name)s"
+msgstr "%(name)s का नाम बदलें"
+
+#: templates/expenses_recurring.html
+msgid "Stop offering it"
+msgstr "अब न सुझाएं"
+
+#: templates/expenses_recurring.html
+#, python-format
+msgid "Stop offering %(name)s"
+msgstr "%(name)s अब न सुझाएं"
+
+#: templates/expenses_recurring.html
 msgid "Recurring"
 msgstr "दोहराने वाला"
 
@@ -3614,8 +3800,8 @@ msgid "Groceries, Utilities, Housing"
 msgstr "किराना, बिजली-पानी, मकान"
 
 #: templates/expenses_recurring.html
-msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
-msgstr "खर्च में लिखी गई श्रेणियाँ भी सुझाई जाती हैं, इसलिए यहाँ सिर्फ़ वही लिखें जो हमेशा दिखनी चाहिए।"
+msgid "These are always offered. Others join the list when somebody types them in an expense."
+msgstr "ये हमेशा सुझाई जाती हैं। बाकी तब जुड़ती हैं जब कोई उन्हें खर्च में लिखता है।"
 
 #: templates/expenses_recurring.html
 msgid "Monthly budgets"
@@ -3636,6 +3822,18 @@ msgstr "हर श्रेणी का बजट तय करने के �
 #: templates/expenses_recurring.html
 msgid "Save budgets"
 msgstr "बजट सेव करें"
+
+#: templates/expenses_recurring.html
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+#: templates/expenses_recurring.html
+msgid "Rename one to change it on every expense, or give it the name of another to merge the two. One that was typed in an expense can be taken off the list; its expenses keep it."
+msgstr "नाम बदलने पर वह हर खर्च में बदल जाता है। किसी दूसरी श्रेणी का नाम देने पर दोनों एक हो जाती हैं। खर्च में लिखकर जोड़ी गई श्रेणी सूची से हटाई जा सकती है; उसके खर्चों में वह बनी रहेगी।"
+
+#: templates/expenses_recurring.html
+msgid "No longer offered, but still on expenses"
+msgstr "अब नहीं सुझाई जातीं, पर खर्चों में हैं"
 
 #: templates/expiry.html
 msgid "Food, medicines and documents, soonest first."
@@ -5196,4 +5394,34 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "Deleted at %(time)s"
 #~ msgstr "%(time)s पर हटाया गया"
+
+#~ msgid "Categories typed in an expense are offered too, so this list only needs the ones you always want to see."
+#~ msgstr "खर्च में लिखी गई श्रेणियाँ भी सुझाई जाती हैं, इसलिए यहाँ सिर्फ़ वही लिखें जो हमेशा दिखनी चाहिए।"
+
+#~ msgid "Show as table"
+#~ msgstr "टेबल के रूप में देखें"
+
+#~ msgid "Spending by category"
+#~ msgstr "श्रेणी के हिसाब से खर्च"
+
+#~ msgid "Paid and share by person"
+#~ msgstr "हर व्यक्ति ने कितना दिया और उसका हिस्सा"
+
+#~ msgid "Paid"
+#~ msgstr "दिया"
+
+#~ msgid "Share after splits"
+#~ msgstr "बंटवारे के बाद हिस्सा"
+
+#~ msgid "Spending by day"
+#~ msgstr "दिन के हिसाब से खर्च"
+
+#~ msgid "Highest day: %(amount)s"
+#~ msgstr "सबसे ज़्यादा खर्च वाला दिन: %(amount)s"
+
+#~ msgid "today"
+#~ msgstr "आज"
+
+#~ msgid "Daily budget: %(amount)s"
+#~ msgstr "रोज़ का बजट: %(amount)s"
 

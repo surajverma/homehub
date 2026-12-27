@@ -67,9 +67,9 @@ def test_page_shows_the_month_and_the_open_day(home):
     add(home, title='Milk &amp; eggs', category='Food', split_with='["Mom", "Dad"]')
     html = october(home, '&sel=2026-10-01')
     panel = html[html.index('id="dayPanel"'):]
-    assert 'Milk &amp; eggs' in panel and '&amp;amp;' not in html and 'Mom ₹5.00, Dad ₹5.00' in panel
+    assert 'Milk &amp; eggs' in panel and '&amp;amp;' not in html and 'Mom ₹5, Dad ₹5' in panel
     # What each person paid is there for them alone
-    assert '<div data-for-user="Mom" hidden><span class="meta">You paid</span><strong>₹10.00</strong>' in html
+    assert '<div data-for-user="Mom" hidden><span class="meta">You paid</span><strong>₹10</strong>' in html
     assert 'Dad owes Mom' in html
     # Another month without a day chosen
     assert 'Pick a day' in home.client.get('/expenses?y=2020&m=2').text
@@ -137,3 +137,63 @@ def test_what_people_type_stays_text(home):
                  '/expenses/recurring', '/expenses/recurring?edit=1', '/expenses/recurring?add=1', '/expenses/recurring?tab=general-settings'):
         resp = home.client.get(path)
         assert resp.status_code == 200 and '<img src=x' not in resp.text, path
+
+
+# --- Amounts, and the list of the month's entries ---
+
+@pytest.mark.parametrize('value,currency,text', [
+    (7020, '₹', '₹7,020'), (0, '₹', '₹0'), (12.5, '₹', '₹12.50'), (1234567.891, '₹', '₹12,34,567.89'), (100000, '₹', '₹1,00,000'),
+    (1234567, '$', '$1,234,567'), (-1500.5, '$', '-$1,500.50'), (99.999, '₹', '₹100'), (-0.001, '₹', '₹0'), (None, '€', '€0')])
+def test_money(value, currency, text):
+    assert expense_view.money(value, {'currency': currency, 'fraction_precision': 2}) == text
+
+
+def entries(html):
+    return html[html.index('id="entryGroups"'):html.index('class="entry-tools"')]
+
+
+def test_a_recurring_expense_is_one_line_that_opens(home):
+    with home.ctx():
+        rule = RecurringExpense(title='Paper', unit_price=1000, frequency='daily', creator='Mom', end_date=OCT, start_date=OCT)
+        db.session.add(rule)
+        db.session.flush()
+        db.session.add_all([ExpenseEntry(date=OCT + timedelta(days=i), title='Paper', unit_price=1000, quantity=1, amount=1000, payer='Mom',
+                                         category='News', recurring_id=rule.id, skipped=i == 2) for i in range(5)])
+        db.session.commit()
+        rid = rule.id
+    html = entries(october(home))
+    head, days = html[:html.index('class="entry-days"')], html[html.index('class="entry-days"'):]
+    assert 'open' not in head[head.index('<details'):head.index('<summary')] and '₹4,000' in head and '4 days, 1 skipped' in head and 'News' in head
+    assert days.count('class="row"') == 3 and f'edit={rid}' in days
+    # Two days together go to the trash together; a single one has its own buttons
+    assert days.count('/expenses/bulk-delete') == 2 and days.count('/expenses/skip/') == 1
+
+
+def test_equal_expenses_on_following_days_stay_apart(home):
+    for i in range(3):
+        add(home, day=OCT + timedelta(days=i), title='Coffee')
+    html = entries(october(home))
+    assert html.count('class="row "') == 3 and html.count('title="Edit"') == 3
+
+
+def test_entries_can_be_searched_filtered_and_sorted(home):
+    add(home, title='Milk &amp; eggs', category='Food', amount=5)
+    add(home, title='Bus', category='Travel', amount=300, payer='Dad', day=OCT + timedelta(days=3))
+    add(home, title='Apples', category='Food', amount=20, payer='Dad', day=OCT + timedelta(days=1))
+    add(home, title='Gift', amount=50)
+
+    def titles(more):
+        html = entries(october(home, more))
+        return sorted((t for t in ('Milk', 'Bus', 'Apples', 'Gift') if f'row-title">{t}' in html), key=lambda t: html.index(f'row-title">{t}'))
+    assert titles('') == ['Apples', 'Bus', 'Gift', 'Milk']
+    assert titles('&sort=amount') == ['Bus', 'Gift', 'Apples', 'Milk'] and titles('&sort=date') == ['Bus', 'Apples', 'Gift', 'Milk']
+    assert titles('&q=MILK+%26') == ['Milk'] and titles('&q=food') == ['Apples', 'Milk'] and titles('&q=food+app') == ['Apples']
+    assert titles('&cat=Food&who=Dad') == ['Apples'] and titles('&cat=-') == ['Gift'] and titles('&cat=Nope') == []
+    html = october(home, '&cat=Food')
+    assert '2 expenses found' in html and '<strong>₹25</strong>' in html and 'cat=Food' in html[html.index('id="calendar-grid"'):]
+    assert '<strong>₹375</strong>' in html  # the month's own total does not change
+    # A change keeps the filter
+    eid = add(home, title='Old', category='Food')
+    resp = home.client.post(f'/expenses/delete/{eid}', data={'user': 'Mom'}, headers={'Referer': 'http://localhost/expenses?y=2026&m=10&cat=Food&evil=1'})
+    assert 'cat=Food' in resp.location and 'evil' not in resp.location
+    assert '<script>' not in entries(october(home, '&q=%3Cscript%3E&cat=%3Cscript%3E&who=%22%3E%3Cscript%3E'))

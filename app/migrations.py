@@ -10,7 +10,7 @@ import logging
 import os
 import secrets
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 log = logging.getLogger(__name__)
 
@@ -193,6 +193,31 @@ def ensure_index(cur, name: str, table: str, columns: str) -> None:
     """Add an index if the table and its columns are there (`flask restore` can meet a very old database)."""
     if all(has_column(cur, table, part.split()[0]) for part in columns.split(', ')):
         cur.execute(f'CREATE INDEX IF NOT EXISTS {name} ON {table} ({columns})')
+
+
+def seed_added_categories(cur, today: date | None = None) -> None:
+    """Start the list of categories people typed (app_setting added_categories) with the ones of the last year.
+
+    Only once: afterwards the list belongs to the household, and what was removed from it stays removed.
+    """
+    if cur.execute("SELECT 1 FROM app_setting WHERE key='added_categories'").fetchone():
+        return
+    row = cur.execute("SELECT value FROM app_setting WHERE key='categories'").fetchone()
+    known = {name.strip().casefold() for name in ((row and row[0]) or '').split(',')}
+    since = ((today or date.today()) - timedelta(days=365)).isoformat()
+    used = []
+    for table, column, still_used in (('expense_entry', 'date', 'date >= ?'),
+                                      ('recurring_expense', 'end_date', 'end_date IS NULL OR end_date >= ?')):
+        # `flask restore` can meet a very old database without these
+        if has_column(cur, table, 'category') and has_column(cur, table, column):
+            used += [row[0] for row in cur.execute(f'SELECT DISTINCT category FROM {table} WHERE {still_used}', (since,)).fetchall()]
+    added = []
+    for name in sorted(filter(None, used)):
+        name = name.strip()
+        if name and len(name) <= 64 and name.casefold() not in known:
+            known.add(name.casefold())
+            added.append(name)
+    cur.execute("INSERT INTO app_setting(key, value) VALUES('added_categories', ?)", (json.dumps(added),))
 
 
 def _stored_time(value):
@@ -492,6 +517,7 @@ def run(db_path: str, pdf_dir: str | None = None) -> bool:
                     "UPDATE recurring_reminder SET unit='month' WHERE unit IS NULL OR unit=''")
         ok &= _step(conn, 'give recurring expenses a uid', cur.execute,
                     "UPDATE recurring_expense SET uid=lower(hex(randomblob(16))) WHERE uid IS NULL OR uid=''")
+        ok &= _step(conn, 'list the expense categories in use', seed_added_categories, cur)
         ok &= _step(conn, 'note which record each trash entry holds', fill_trash_record_ids, cur)
         held = {}
         try:

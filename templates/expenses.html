@@ -40,6 +40,64 @@
 </form>
 {% endmacro %}
 
+{# A category with the colour it has in the charts of this month #}
+{% macro category_name(name) %}<span class="category" style="--kind: {{ colours.get(name, 'var(--chart-other)') }}"><i class="category-dot"></i>{{ name|plain }}</span>{% endmacro %}
+
+{# "Dec 1 – Dec 8 · 6 × 8 days @ ₹45" for entries of equal days, or one entry #}
+{% macro run_line(group, run) %}
+{%- set count = run.entries|length %}
+<a href="{{ address(sel=run.first) }}" hx-boost="true">{{ run.first|short_date }}{% if run.last > run.first %} – {{ run.last|short_date }}{% endif %}</a>
+{%- if run.skipped %}<span>{{ ngettext('skipped %(num)s day', 'skipped %(num)s days', count) }}</span>
+{%- elif group.rule is not none and run.quantity is not none and run.unit_price is not none %}<span>{{ ngettext('%(qty)s × %(num)s day @ %(price)s', '%(qty)s × %(num)s days @ %(price)s', count, qty=run.quantity|plain_number, price=money(run.unit_price)) }}</span>{% endif %}
+{% endmacro %}
+
+{# One entry is changed on its own; days together only go to the trash together #}
+{% macro run_actions(group, run) %}
+{% set title = group.title|plain %}
+{% set count = run.entries|length %}
+<div class="row-actions">
+    {% if count == 1 %}
+    {% if run.skipped %}<form method="POST" action="{{ url_for('main.toggle_skip_expense_entry', entry_id=run.entries[0]) }}" hx-boost="true" data-owner="{{ run.owner }}">{{ ui.user_field() }}<button type="submit" class="btn btn-ghost btn-sm">{{ _('Restore') }}</button></form>
+    {% else %}{{ ui.edit_link(address(edit=run.entries[0], sel=run.first), run.owner, _('Edit %(item)s', item=title)) }}{% endif %}
+    {{ ui.delete_form(url_for('main.delete_expense_entry', entry_id=run.entries[0]), run.owner, _('Delete this expense?'), _('Delete %(item)s', item=title)) }}
+    {% else %}
+    <form method="POST" action="{{ url_for('main.bulk_delete_expenses') }}" hx-boost="true" data-owner="{{ run.owner }}" data-confirm="{{ ngettext('Move %(num)s entry to the trash?', 'Move %(num)s entries to the trash?', count) }}">
+        {{ ui.user_field() }}<input type="hidden" name="ids" value="{{ run.entries|join(',') }}">
+        <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=title) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+    </form>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# One recurring expense: closed it is one line with its total, open it shows its days #}
+{% macro rule_group(group) %}
+<li class="entry-group" id="{{ group.id }}">
+    <details id="days-{{ group.id }}">
+        <summary class="row">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <div class="row-main">
+                <p class="row-title">{{ group.title|plain }}</p>
+                <div class="row-meta">{% if group.category %}{{ category_name(group.category) }}{% endif %}
+                    {%- if group.counted %}<span>{{ ngettext('%(num)s day', '%(num)s days', group.counted) }}{% if group.skipped %}, {{ ngettext('%(num)s skipped', '%(num)s skipped', group.skipped) }}{% endif %}</span>
+                    {%- else %}<span>{{ ngettext('skipped %(num)s day', 'skipped %(num)s days', group.skipped) }}</span>{% endif %}
+                    {%- if group.payer %}{{ ui.person(group.payer) }}{% endif %}</div>
+            </div>
+            <p class="amount">{{ money(group.total) }}</p>
+        </summary>
+        <ul class="entry-days" id="list-{{ group.id }}">
+            {% for run in group.runs %}
+            <li class="row" id="run-{{ run.entries[0] }}">
+                <div class="row-main"><div class="row-meta">{{ run_line(group, run) }}</div></div>
+                {{ run_actions(group, run) }}
+                <p class="amount {{ 'is-done' if run.skipped }}">{{ money(run.amount) }}</p>
+            </li>
+            {% endfor %}
+            <li class="entry-more" data-owner="{{ group.runs[-1].owner }}"><a href="{{ url_for('main.recurring_expenses_page', edit=group.rule) }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-repeat" aria-hidden="true"></i>{{ _('Edit this recurring expense') }}</a></li>
+        </ul>
+    </details>
+</li>
+{% endmacro %}
+
 {% macro entry_row(e) %}
 {% set title = e.title|plain %}
 <li class="row row-top" id="entry-{{ e.id }}">
@@ -48,7 +106,7 @@
         <div class="row-meta">
             {%- if e.skipped %}<span>{{ _('skipped') }}</span>{% endif %}
             {%- if e.is_settlement %}<span>{{ _('settlement') }}</span>{% endif %}
-            {%- if e.category %}<span>{{ e.category|plain }}</span>{% endif %}
+            {%- if e.category %}{{ category_name(e.category) }}{% endif %}
             {%- if e.recurring_id is not none %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ _('Repeats') }}</span>{% endif %}
             {%- if e.payer %}{{ ui.person(e.payer) }}{% endif %}
             {%- if e.created_by and e.created_by != e.payer %}<span>{{ _('Added by %(name)s', name=e.created_by|plain) }}</span>{% endif %}</div>
@@ -80,6 +138,18 @@
     </nav>
 </div>
 
+{# Closed until somebody opens them; from then on as this browser left them #}
+<details class="card charts" id="charts-card" data-remember="expenses:charts-open">
+    <summary class="card-head"><h2 class="section-title">{{ _('Charts') }}</h2><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+    {# A phone has room for one chart at a time. Also there in an empty month, so the choice lasts #}
+    <div class="segmented chart-tabs" id="chartTabs" hx-morph-skip role="group" aria-label="{{ _('Charts') }}">
+        {% for key, label in [('category', _('Category')), ('people', _('People')), ('day', _('By day'))] %}<label><input type="radio" name="chart" value="{{ key }}" {{ 'checked' if loop.first }}>{{ label }}</label>{% endfor %}
+    </div>
+    {% if categories %}
+    <div class="chart-panels" id="charts-body">{{ charts.by_category(categories, money) }}{{ charts.by_person(people_chart, money) }}{{ charts.by_day(day_chart, money) }}</div>
+    {% else %}<p class="card-body meta">{{ _('No spending this month.') }}</p>{% endif %}
+</details>
+
 <div class="calendar-grid">
     <div class="calendar-main">
         <section class="card" aria-label="{{ month|month_name }}" id="expenseMonth">
@@ -96,18 +166,11 @@
                 {% set total = 0 if other else by_date.get(date.isoformat(), {}).get('total', 0) %}
                 <a href="{{ address(sel=date, y=date.year, m=date.month) }}" hx-boost="true" class="month-day {{ 'is-other' if other }} {{ 'is-selected' if date == day }}" {% if date == today %}aria-current="date"{% endif %} aria-label="{{ date|full_date }}{% if total %}, {{ money(total) }}{% endif %}">
                     <span class="month-number">{{ date.day }}</span>
-                    {% if total %}<span class="month-amount" title="{{ money(total) }}"><span class="is-wide">{{ short_money(total) if total >= 99950 else settings.currency ~ '%.0f'|format(total) }}</span><span class="is-narrow">{{ short_money(total) }}</span></span>{% endif %}
+                    {% if total %}<span class="month-amount" title="{{ money(total) }}"><span class="is-wide">{{ short_money(total) if total >= 99950 else money(total|round) }}</span><span class="is-narrow">{{ short_money(total) }}</span></span>{% endif %}
                 </a>
                 {% endfor %}{% endfor %}
             </div>
         </section>
-
-        <details class="card charts" id="charts-card" data-remember="expenses:charts" open>
-            <summary class="card-head"><h2 class="section-title">{{ _('Charts') }}</h2><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
-            {% if categories %}
-            <div class="chart-panels" id="charts-body">{{ charts.by_category(categories, money) }}{{ charts.by_person(people_chart, money) }}{{ charts.by_day(day_chart, money) }}</div>
-            {% else %}<p class="card-body meta">{{ _('No spending this month.') }}</p>{% endif %}
-        </details>
 
         <section class="card" id="monthEntries">
             <div class="card-head">
@@ -124,27 +187,34 @@
                 <a href="{{ address() }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Cancel') }}</a>
             </form>
             {% endif %}
+            {% if listed > 1 or filtering %}
+            {# Sent by expenses.js as soon as something is chosen or typed; Enter works without it #}
+            <form method="GET" action="/expenses" hx-boost="true" role="search" class="entry-filter" id="entryFilter">
+                <input type="hidden" name="y" value="{{ month.year }}"><input type="hidden" name="m" value="{{ month.month }}">{% if day %}<input type="hidden" name="sel" value="{{ day }}">{% endif %}{% if selecting %}<input type="hidden" name="select" value="1">{% endif %}
+                <input type="search" name="q" value="{{ filters.q or '' }}" maxlength="100" aria-label="{{ _('Search this month') }}" placeholder="{{ _('Search this month') }}">
+                <select name="cat" aria-label="{{ _('Category') }}"><option value="">{{ _('All categories') }}</option>{% for name in filter_categories %}<option value="{{ name }}" {{ 'selected' if name == filters.cat }}>{{ _('Uncategorised') if name == '-' else name|plain }}</option>{% endfor %}</select>
+                <select name="who" aria-label="{{ _('Paid by') }}"><option value="">{{ _('Paid by anyone') }}</option>{% for name in filter_payers %}<option value="{{ name }}" {{ 'selected' if name == filters.who }}>{{ name|plain }}</option>{% endfor %}</select>
+                <select name="sort" aria-label="{{ _('Sort by') }}">{% for key, label in [('', _('Repeating first')), ('date', _('Latest first')), ('amount', _('Highest first'))] %}<option value="{{ key }}" {{ 'selected' if key == (filters.sort or '') }}>{{ label }}</option>{% endfor %}</select>
+            </form>
+            {% if filtering %}<p class="entry-found" role="status"><span>{{ ngettext('%(num)s expense found', '%(num)s expenses found', groups|length) }} · <strong>{{ money(groups|sum(attribute='total')) }}</strong></span><a href="{{ address(q=none, cat=none, who=none) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all') }}</a></p>{% endif %}
+            {% endif %}
             <ul class="rows" id="entryGroups">
                 {% for group in groups %}
-                {% for run in group.runs %}
-                <li class="row {{ 'row-joined' if not loop.first }}" id="run-{{ run.entries[0] }}">
+                {% if group.rule is not none and not selecting %}{{ rule_group(group) }}
+                {% else %}{% for run in group.runs %}
+                <li class="row {{ 'row-joined' if not loop.first }}" id="{{ 'pick' if selecting else 'run' }}-{{ run.entries[0] }}">
                     {% if selecting %}<input type="checkbox" name="ids" value="{{ run.entries|join(',') }}" form="bulkDelete" class="row-select" data-owner="{{ run.owner }}" aria-label="{{ _('Select %(item)s', item=group.title|plain) }}">{% endif %}
                     <div class="row-main">
-                        {% if loop.first %}<p class="row-title">{{ group.title|plain }}{% if group.runs|length > 1 %} <span class="meta">{{ money(group.total) }}</span>{% endif %}</p>{% endif %}
-                        <div class="row-meta">
-                            <a href="{{ address(sel=run.first) }}" hx-boost="true">{{ run.first|short_date }}{% if run.last > run.first %} – {{ run.last|short_date }}{% endif %}</a>
-                            {%- set count = run.entries|length %}
-                            {%- if run.skipped %}<span>{{ ngettext('skipped %(num)s day', 'skipped %(num)s days', count) }}</span>
-                            {%- elif group.recurring and run.quantity is not none and run.unit_price is not none %}<span>{{ ngettext('%(qty)s × %(num)s day @ %(price)s', '%(qty)s × %(num)s days @ %(price)s', count, qty=run.quantity|plain_number, price=money(run.unit_price)) }}</span>
-                            {%- elif count > 1 %}<span>{{ ngettext('%(num)s entry', '%(num)s entries', count) }}</span>{% endif %}
-                            {%- if loop.first %}{% if group.recurring %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ _('Repeats') }}</span>{% endif %}{{ ui.person(group.payer) }}{% endif %}</div>
+                        <p class="row-title">{{ group.title|plain }}</p>
+                        <div class="row-meta">{% if group.category %}{{ category_name(group.category) }}{% endif %}{{ run_line(group, run) }}{% if group.payer %}{{ ui.person(group.payer) }}{% endif %}</div>
                     </div>
+                    {% if not selecting %}{{ run_actions(group, run) }}{% endif %}
                     <p class="amount {{ 'is-done' if run.skipped }}">{{ money(run.amount) }}</p>
                 </li>
-                {% endfor %}
+                {% endfor %}{% endif %}
                 {% endfor %}
             </ul>
-            {% if not groups %}<p class="card-body meta">{{ _('No entries this month.') }}</p>{% endif %}
+            {% if not groups %}<p class="card-body meta">{{ _('Nothing matches.') if filtering else _('No entries this month.') }}</p>{% endif %}
             <div class="entry-tools">
                 <a href="{{ url_for('main.export_expenses_csv', month='%04d-%02d'|format(month.year, month.month)) }}" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>
                 <a href="/expenses/import" class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-import" aria-hidden="true"></i>{{ _('Import CSV') }}</a>

@@ -28,6 +28,18 @@
         }
     });
 
+    // The filter above the entries is sent as soon as something is chosen, and shortly after typing stops
+    let typing = 0;
+    document.addEventListener('change', function(ev){
+        if (ev.target.matches('#entryFilter select')) ev.target.form.requestSubmit();
+    });
+    document.addEventListener('input', function(ev){
+        if (!ev.target.matches('#entryFilter input[type="search"]')) return;
+        const form = ev.target.form;
+        clearTimeout(typing);
+        typing = setTimeout(function(){ if (form.isConnected) form.requestSubmit(); }, 350);
+    });
+
     // Select several
     function boxes(){ return Array.from(document.querySelectorAll('.row-select:not([hidden])')); }
     function countSelected(){

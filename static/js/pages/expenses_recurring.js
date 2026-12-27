@@ -13,6 +13,7 @@
     });
 
     function question(form, preview){
+        if (preview.title) return { title: preview.title, confirmText: preview.confirm };
         if (!form.elements.edit_strategy) return { title: t('Delete this recurring expense?'), confirmText: t('Delete'), danger: true };
         const everything = preview.strategy === 'rewrite_all';
         return {

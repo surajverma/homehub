@@ -189,5 +189,7 @@ def test_charts_card_folds_from_its_header():
     html = make_client().get('/expenses').get_data(as_text=True)
     card = html[html.index('<details class="card charts" id="charts-card" data-remember='):]
     assert '<summary' in card
+    assert ' open' not in card[:card.index('>')]  # closed until somebody opens it
     # The summary line and the calendar sit outside the part that folds away
-    assert 'id="summary-line"' not in card and 'id="calendar-grid"' not in card
+    card = card[:card.index('id="expenseMonth"')]
+    assert card.rindex('</details>') and 'id="summary-line"' not in card and 'id="calendar-grid"' not in card

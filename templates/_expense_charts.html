@@ -56,7 +56,7 @@
         {% if chart.daily_budget %}
         {% set y = base - chart.budget_height * plot %}
         <line class="day-budget" x1="0" y1="{{ y }}" x2="{{ width }}" y2="{{ y }}"/>
-        <text x="{{ width }}" y="{{ y - 3 }}" text-anchor="end">{{ _('Daily budget: %(amount)s', amount=money(chart.daily_budget)) }}</text>
+        <text class="day-budget-label" x="{{ width }}" y="{{ y - 3 }}" text-anchor="end">{{ _('Daily budget: %(amount)s', amount=money(chart.daily_budget)) }}</text>
         {% endif %}
         <line class="day-axis" x1="0" y1="{{ base }}" x2="{{ width }}" y2="{{ base }}"/>
         {% for n in chart.ticks %}<text x="{{ (n - 0.5) * slot }}" y="{{ base + 13 }}" text-anchor="middle">{{ n }}</text>{% endfor %}

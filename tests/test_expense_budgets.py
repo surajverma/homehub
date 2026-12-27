@@ -129,7 +129,7 @@ def test_welcome_note_only_when_over(client):
     add(client, date=today, title='Big shop', category='Food', amount=150, payer='Alice')
     html = client.get('/').get_data(as_text=True)
     assert 'id="budgetAlert"' in html
-    assert 'Overall: ₹150.00 of ₹100.00' in html
+    assert 'Overall: ₹150 of ₹100' in html
     with client.application.app_context():
         assert [b['category'] for b in budgets_over(today)] == [None]
 
@@ -155,7 +155,7 @@ def test_expenses_page_has_budget_and_chart_cards(client):
     save_budgets(client, overall=5000)
     html = client.get('/expenses').get_data(as_text=True)
     assert 'id="budgets-card"' in html and 'id="charts-card"' in html
-    assert html.index('id="summary-line"') < html.index('id="calendar-grid"') < html.index('id="charts-card"')
+    assert html.index('id="summary-line"') < html.index('id="charts-card"') < html.index('id="calendar-grid"')
     assert 'href="/expenses/recurring"' in html
 
 
