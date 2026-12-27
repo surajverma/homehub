@@ -153,6 +153,81 @@ def test_statuses_are_for_family_members(home):
         assert HomeStatus.query.count() == MemberStatus.query.count() == 0
 
 
+def undo(home):
+    """Press Undo on the newest change."""
+    with home.ctx():
+        token = UndoStash.query.order_by(UndoStash.id.desc()).first().token
+    return home.client.post(f'/undo/{token}')
+
+
+@pytest.mark.parametrize('form', [{'action': 'remove'}, {'content': ''}, {'content': 'half typed', 'action': 'remove', 'source': 'edit'}])
+def test_removing_the_notice_can_be_undone(home, form):
+    home.client.post('/notice', data={'content': 'Plumber on Monday', 'user': 'Administrator'})
+    home.client.post('/notice', data={'user': 'Mom', **form})
+    assert 'Plumber on Monday' in home.client.get('/').text
+    home.client.post('/notice', data={'user': 'Administrator', **form})
+    assert 'id="notice"' not in home.client.get('/').text
+    assert undo(home).get_json()['ok']
+    assert 'Plumber on Monday' in home.client.get('/').text
+
+
+def test_undo_does_not_replace_a_newer_notice(home):
+    home.client.post('/notice', data={'content': 'Old', 'user': 'Administrator'})
+    home.client.post('/notice', data={'action': 'remove', 'user': 'Administrator'})
+    home.client.post('/notice', data={'content': 'New', 'user': 'Administrator'})
+    assert not undo(home).get_json()['ok']
+    with home.ctx():
+        assert Notice.query.one().content == 'New'
+
+
+def test_removing_a_notice_that_is_not_there_says_nothing(home):
+    home.client.post('/notice', data={'action': 'remove', 'user': 'Administrator'})
+    assert flashes(home) == []
+    with home.ctx():
+        assert Notice.query.count() == UndoStash.query.count() == 0
+
+
+def test_status_and_its_text_are_removed_one_by_one_with_undo(home):
+    home.client.post('/whoishome', data={'name': 'Mom', 'status': 'Traveling'})
+    home.client.post('/status/update', data={'name': 'Mom', 'text': 'Kashmir & back'})
+    home.client.post('/status/delete', data={'name': 'Mom'})
+    with home.ctx():
+        assert MemberStatus.query.count() == 0 and HomeStatus.query.one().status == 'Traveling'
+    assert undo(home).get_json()['ok']
+    home.client.post('/whoishome', data={'name': 'Mom', 'action': 'clear'})
+    with home.ctx():
+        assert HomeStatus.query.count() == 0 and MemberStatus.query.one().text == 'Kashmir &amp; back'
+    assert undo(home).get_json()['ok']
+    with home.ctx():
+        assert HomeStatus.query.one().status == 'Traveling'
+
+
+def test_undo_puts_a_status_back_over_a_newer_one_without_a_second_row(home):
+    home.client.post('/whoishome', data={'name': 'Mom', 'status': 'Out'})
+    home.client.post('/whoishome', data={'name': 'Mom', 'action': 'clear'})
+    home.client.post('/whoishome', data={'name': 'Mom', 'status': 'Home'})
+    assert undo(home).get_json()['ok']
+    with home.ctx():
+        assert [(s.name, s.status) for s in HomeStatus.query] == [('Mom', 'Out')]
+
+
+def test_the_status_box_starts_empty(home):
+    home.client.post('/status/update', data={'name': 'Mom', 'text': 'In a meeting'})
+    html = home.client.get('/').text
+    box = html[html.index('id="myStatusForm"'):html.index('</form>', html.index('id="myStatusForm"'))]
+    assert 'In a meeting' in html and 'In a meeting' not in box and 'disabled' in box
+
+
+def test_the_open_add_form_stays_open_until_it_is_saved(home):
+    [cid, rid] = [add(home, Chore(description='Dust', creator='Dad', tags='[]'))[0], add(home, reminder())[0]]
+    adding = {'Referer': 'http://localhost/?mine=Mom&add=chore'}
+    for url, data in ((f'/chores/toggle/{cid}', {'done': '1'}), (f'/calendar/done/{rid}', {'user': 'Mom'}),
+                      ('/whoishome', {'name': 'Mom', 'status': 'Out'}), ('/status/update', {'name': 'Mom', 'text': 'Hi'})):
+        assert home.client.post(url, data=data, headers=adding).location == '/?mine=Mom&add=chore'
+    saved = home.client.post('/quick-add', data={'kind': 'chore', 'text': 'Mop', 'user': 'Mom'}, headers=adding)
+    assert saved.location == '/?mine=Mom'
+
+
 # --- Ticking off, on Home and in the calendar ---
 
 def test_ticking_a_chore_on_home_stays_there_and_can_be_undone(home):

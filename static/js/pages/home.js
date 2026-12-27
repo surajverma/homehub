@@ -24,11 +24,16 @@
         box.querySelectorAll('button[name="status"]').forEach(function(button){
             button.setAttribute('aria-pressed', row && row.dataset.status === button.value ? 'true' : 'false');
         });
-        const clear = box.querySelector('button[name="action"]');
-        if (clear) clear.hidden = !(row && row.dataset.status);
-        const text = document.getElementById('myStatusText');
-        if (text && document.activeElement !== text) text.value = row ? row.dataset.text : '';
+        allowSave();
     }
+    // There is something to save once more than spaces is typed
+    function allowSave(){
+        const form = document.getElementById('myStatusForm');
+        if (form) form.querySelector('button').disabled = !form.elements.text.value.trim();
+    }
+    document.addEventListener('input', function(ev){ if (ev.target.id === 'myStatusText') allowSave(); });
+    // htmx switches the button off while it saves, and on again right after this event
+    document.addEventListener('htmx:finally:request', function(){ queueMicrotask(allowSave); });
 
     greet();
     HomeHub.onPage(function(){ updated = Date.now(); showMyStatus(); });

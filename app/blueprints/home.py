@@ -14,14 +14,17 @@ from ..models import Chore, ExpenseEntry, ExpiryItem, HomeStatus, MemberStatus, 
 from ..pages import (back_to, date_arg, feature_on, form_tags, month_of, month_weeks, parse_date, tag_summary,
                      weekday_names)
 from ..security import sanitize_html, sanitize_text
+from ..undo import RestoreConflict, offer_undo, restorer, row_to_dict, row_values
 from .dashboard import _parse_time_param, reminder_categories, save_one_off_reminder
 from .expenses import (_all_finite, _amount_problem, _form_number, _generate_recurring_entries_until,
                        _load_expense_settings, budgets_over, category_choices,
                        match_category, remember_category)
 from .shopping import add_shopping_item
 
-# What the address keeps after a change: whose things are shown, all of them, and the month
-HOME_VIEW = ('mine', 'all', 'month')
+# What the address keeps after a change: whose things are shown, all of them, the month, and the "Add" form
+# that is open. Saving that form closes it.
+HOME_LISTS = ('mine', 'all', 'month')
+HOME_VIEW = (*HOME_LISTS, 'add')
 
 
 def who_statuses_for(family) -> dict:
@@ -94,7 +97,7 @@ def index():
 
     kinds = quick_add_kinds()
     adding = request.args.get('add')
-    notice = Notice.query.order_by(Notice.updated_at.desc()).first()
+    notice = _notice()
     return render_template(
         'home.html',
         config=config,
@@ -141,14 +144,14 @@ def _budget_alerts(today: date) -> tuple:
 def quick_add_kinds() -> list:
     """What "Add" on the Home page offers: (kind, icon, label), without the features that are off."""
     kinds = [
-        (None, 'reminder', 'fa-bell', _('Reminder')),
+        ('calendar', 'reminder', 'fa-bell', _('Reminder')),
         ('chores', 'chore', 'fa-list-check', _('Chore')),
         ('shopping_list', 'shopping', 'fa-cart-shopping', _('Shopping')),
         ('expense_tracker', 'expense', 'fa-wallet', _('Expense')),
         ('expiry_tracker', 'expiry', 'fa-hourglass-half', _('Expiry')),
         ('notes', 'note', 'fa-note-sticky', _('Note')),
     ]
-    return [kind[1:] for kind in kinds if kind[0] is None or feature_on(kind[0])]
+    return [kind[1:] for kind in kinds if feature_on(kind[0])]
 
 
 def _quick_add_choices(kind: str | None, money: dict) -> dict:
@@ -168,15 +171,15 @@ def quick_add():
     add = _QUICK_ADD.get(kind)
     if add is None or kind not in {key for key, _icon, _label in quick_add_kinds()}:
         flash(_('That cannot be added here.'), 'error')
-        return back_to('main.index', *HOME_VIEW)
+        return back_to('main.index', *HOME_LISTS)
     message, problem = add(sanitize_text(request.form.get('text')), parse_date(request.form.get('date')),
                            sanitize_text(request.form.get('user')))
     if problem:
         db.session.rollback()
         flash(problem, 'error')
-        return back_to('main.index', *HOME_VIEW, 'add')
+        return back_to('main.index', *HOME_VIEW)
     flash(message, 'success')
-    return back_to('main.index', *HOME_VIEW)
+    return back_to('main.index', *HOME_LISTS)
 
 
 def _add_reminder(text, day, user):
@@ -242,19 +245,44 @@ _QUICK_ADD = {'reminder': _add_reminder, 'chore': _add_chore, 'shopping': _add_s
 
 @main_bp.route('/notice', methods=['POST'])
 def update_notice():
-    content = sanitize_html(request.form.get('content', ''))
+    """Change the notice, or remove it (``action=remove``, or saved empty). Removing can be undone."""
     user = sanitize_text(request.form.get('user', ''))
     if not is_admin(user):
         flash(_('Only admin can update the notice.'), 'error')
-        return back_to('main.index', *HOME_VIEW)
-    n = Notice.query.order_by(Notice.updated_at.desc()).first()
+        return back_to('main.index', *HOME_LISTS)
+    content = '' if request.form.get('action') == 'remove' else sanitize_html(request.form.get('content', ''))
+    n = _notice()
+    if n is None:
+        n = Notice(content='')
+        db.session.add(n)
+    before, had_text = row_to_dict(n), bool((n.content or '').strip())
+    n.content, n.updated_by, n.updated_at = content, user, utcnow()
+    if content.strip():
+        db.session.commit()
+        flash(_('Notice updated.'), 'success')
+    elif had_text:
+        offer_undo('notice', before, _('Notice removed.'))
+    else:
+        db.session.rollback()
+    # The strip's cross leaves an open "Add" form alone; the notice's own form closes
+    keep = HOME_LISTS if request.form.get('source') == 'edit' else HOME_VIEW
+    return back_to('main.index', *keep)
+
+
+def _notice() -> Notice | None:
+    return Notice.query.order_by(Notice.updated_at.desc()).first()
+
+
+@restorer('notice')
+def _restore_notice(payload: dict) -> None:
+    n = _notice()
     if n is None:
         n = Notice()
         db.session.add(n)
-    n.content, n.updated_by, n.updated_at = content, user, utcnow()
-    db.session.commit()
-    flash(_('Notice updated.') if content.strip() else _('Notice removed.'), 'success')
-    return back_to('main.index', *HOME_VIEW)
+    elif (n.content or '').strip():
+        raise RestoreConflict(_('There is a newer notice, so the old one was not put back.'))
+    before = row_values(Notice, payload)
+    n.content, n.updated_by, n.updated_at = before['content'], before['updated_by'], before['updated_at']
 
 
 # Who is home and personal status
@@ -268,16 +296,36 @@ def _family_member() -> str | None:
     return None
 
 
+def _remove_status(model, name: str) -> None:
+    """Remove ``name``'s Home or Away, or their status text, with an Undo."""
+    row = model.query.filter_by(name=name).first()
+    if row is None:
+        return
+    before = {'table': model.__tablename__, 'row': row_to_dict(row)}
+    db.session.delete(row)
+    offer_undo('status', before, _('Status removed.'))
+
+
+@restorer('status')
+def _restore_status(payload: dict) -> None:
+    model = {m.__tablename__: m for m in (HomeStatus, MemberStatus)}[payload['table']]
+    before = row_values(model, payload['row'])
+    row = model.query.filter_by(name=before['name']).first()
+    if row is None:
+        row = model()
+        db.session.add(row)
+    for column, value in before.items():
+        if column != 'id':
+            setattr(row, column, value)
+
+
 @main_bp.route('/whoishome', methods=['POST'])
 def who_is_home_action():
     name = _family_member()
     if name is None:
         return back_to('main.index', *HOME_VIEW)
     if request.form.get('action') == 'clear':
-        hs = HomeStatus.query.filter_by(name=name).first()
-        if hs:
-            db.session.delete(hs)
-            db.session.commit()
+        _remove_status(HomeStatus, name)
     else:
         set_home_status(name, sanitize_text(request.form.get('status', '')) or 'Away')
     return back_to('main.index', *HOME_VIEW)
@@ -293,14 +341,14 @@ def member_status_update():
     if text:
         save_member_status(name, text)
         flash(_('Status saved.'), 'success')
-    elif clear_member_status(name):
-        flash(_('Status removed.'), 'success')
+    else:
+        _remove_status(MemberStatus, name)
     return back_to('main.index', *HOME_VIEW)
 
 
 @main_bp.route('/status/delete', methods=['POST'])
 def member_status_delete():
     name = _family_member()
-    if name is not None and clear_member_status(name):
-        flash(_('Status removed.'), 'success')
+    if name is not None:
+        _remove_status(MemberStatus, name)
     return back_to('main.index', *HOME_VIEW)

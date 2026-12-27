@@ -14,7 +14,7 @@
 </details>
 <script id="weatherConfigData" type="application/json">{{ config.weather|tojson }}</script>
 {% endif %}
-<a href="{{ url_for('main.index', add='reminder') }}" hx-boost="true" class="btn btn-primary" id="addButton"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add') }}</span></a>
+<a href="{{ url_for('main.index', add=kinds[0][0] if kinds else 'notice') }}" hx-boost="true" class="btn btn-primary {{ 'admin-only' if not kinds }}" id="addButton"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add') }}</span></a>
 {% endblock %}
 
 {% set kind_icon = {'reminder': 'fa-bell', 'chore': 'fa-list-check', 'expiry': 'fa-hourglass-half', 'money': 'fa-wallet'} %}
@@ -59,15 +59,25 @@
 </li>
 {% endmacro %}
 
+{# The cross beside your own status; app.js shows it to that person only #}
+{% macro remove_status(action, name, label) %}
+<form method="POST" action="{{ action }}" hx-boost="true" class="status-remove" data-for-user="{{ name }}" hidden>
+    <input type="hidden" name="name" value="{{ name }}">
+    <button type="submit" name="action" value="clear" title="{{ label }}" aria-label="{{ label }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+</form>
+{% endmacro %}
+
 {% macro notice_form() %}
-<form method="POST" action="/notice" hx-boost="true" class="card add-card admin-only" id="noticeForm">
+<form method="POST" action="/notice" hx-boost="true" class="card add-card admin-only" id="noticeForm" hx-morph-skip>
     {{ ui.user_field() }}
+    <input type="hidden" name="source" value="edit">
     <label class="field-label" for="noticeText">{{ _('Notice for everyone') }}</label>
     <textarea name="content" id="noticeText" rows="3" class="w-full" autofocus>{{ (notice.content if notice else '')|plain }}</textarea>
-    <p class="field-hint">{{ _('Shown at the top of Home. Save it empty to remove it.') }}</p>
+    <p class="field-hint">{{ _('Shown at the top of Home.') }}</p>
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
         <a href="{{ url_for('main.index') }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+        {% if notice %}<button type="submit" name="action" value="remove" class="btn btn-ghost btn-danger-text ml-auto">{{ _('Remove notice') }}</button>{% endif %}
     </div>
 </form>
 {% endmacro %}
@@ -80,7 +90,7 @@
         {% endfor %}
         <a href="{{ url_for('main.index', add='notice') }}" hx-boost="true" class="admin-only"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {{ _('Notice') }}</a>
     </nav>
-    <form method="POST" action="/quick-add" hx-boost="true" id="quickAdd-{{ adding }}">
+    <form method="POST" action="/quick-add" hx-boost="true" id="quickAdd-{{ adding }}" hx-morph-skip>
         {{ ui.user_field() }}
         <input type="hidden" name="kind" value="{{ adding }}">
         {% set text_label = {'reminder': _('Reminder title'), 'chore': _('Chore'), 'shopping': _('Item'), 'expense': _('What was it for?'), 'expiry': _('Item'), 'note': _('Note')}[adding] %}
@@ -129,6 +139,10 @@
     <p class="strip-text whitespace-pre-line">{{ notice.content|plain }}</p>
     <span class="meta">{{ ui.added(notice.updated_by, notice.updated_at) }}</span>
     <a href="{{ url_for('main.index', add='notice') }}" hx-boost="true" class="btn btn-ghost btn-icon admin-only" title="{{ _('Edit notice') }}" aria-label="{{ _('Edit notice') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+    <form method="POST" action="/notice" hx-boost="true" class="admin-only">
+        {{ ui.user_field() }}
+        <button type="submit" name="action" value="remove" class="btn btn-ghost btn-icon" title="{{ _('Remove notice') }}" aria-label="{{ _('Remove notice') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </form>
 </section>
 {% endif %}
 {% if budget_alerts %}
@@ -138,13 +152,17 @@
 </a>
 {% endif %}
 
-<div class="home-grid">
+{% set show_who = feature_on('who_is_home') %}
+{% set show_status = feature_on('personal_status') %}
+{% set show_side = show_who or show_status or feature_on('calendar') %}
+<div class="{{ 'home-grid' if show_side }}">
     <section class="card" id="upNext" aria-labelledby="upNextTitle">
         <div class="card-head">
             <h2 class="section-title" id="upNextTitle"><i class="fa-solid fa-bolt" aria-hidden="true"></i>{{ _('Up next') }}</h2>
             <form method="GET" action="/" hx-boost="true" class="segmented">
-                <a href="/" hx-boost="true" {% if not mine %}aria-current="true"{% endif %}>{{ _('All') }}</a>
+                <a href="{{ url_for('main.index', add=adding) }}" hx-boost="true" {% if not mine %}aria-current="true"{% endif %}>{{ _('All') }}</a>
                 <input type="hidden" name="mine" value="{{ mine }}" data-current-user>
+                {% if adding %}<input type="hidden" name="add" value="{{ adding }}">{% endif %}
                 <button type="submit" {% if mine %}aria-current="true"{% endif %}>{{ _('Mine') }}</button>
             </form>
         </div>
@@ -161,21 +179,21 @@
         <div class="empty"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><p>{{ _('Nothing for the next 7 days.') }}</p></div>
         {% endfor %}
         {% if total > shown %}
-        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, all=1) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=total) }}</a></div>
+        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, all=1, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=total) }}</a></div>
         {% elif show_all and total > 6 %}
-        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show less') }}</a></div>
+        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show less') }}</a></div>
         {% endif %}
     </section>
 
-    {% set show_who = feature_on('who_is_home') %}
-    {% set show_status = config.feature_toggles.get('personal_status', true) %}
+    {% if show_side %}
     <div class="home-side">
+        {% if feature_on('calendar') %}
         <section class="card" id="homeCalendar" aria-labelledby="homeMonth">
             <div class="card-head">
                 <h2 class="section-title" id="homeMonth"><a href="{{ url_for('main.calendar_page', month=month) }}" class="hover:underline">{{ month|month_name }}</a></h2>
-                {% if month != today.replace(day=1) %}<a href="/" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Today') }}</a>{% endif %}
-                <a href="{{ url_for('main.index', mine=mine or none, month=previous_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Previous month') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-                <a href="{{ url_for('main.index', mine=mine or none, month=next_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Next month') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+                {% if month != today.replace(day=1) %}<a href="{{ url_for('main.index', mine=mine or none, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Today') }}</a>{% endif %}
+                <a href="{{ url_for('main.index', mine=mine or none, month=previous_month, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Previous month') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+                <a href="{{ url_for('main.index', mine=mine or none, month=next_month, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-icon" aria-label="{{ _('Next month') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
             </div>
             <div class="mini-month">
                 {% for name in weekdays %}<span class="mini-weekday" aria-hidden="true">{{ name }}</span>{% endfor %}
@@ -184,6 +202,7 @@
                 {% endfor %}{% endfor %}
             </div>
         </section>
+        {% endif %}
 
         {% if show_who or show_status %}
         <section class="card" id="whoIsHome" aria-labelledby="whoTitle">
@@ -192,10 +211,10 @@
                 {% for name in family %}
                 {% set status = who_statuses.get(name) if show_who %}
                 {% if show_who or member_statuses.get(name) %}
-                <li data-member="{{ name }}" data-status="{{ status or '' }}" data-text="{{ member_statuses.get(name, '')|plain }}">
+                <li data-member="{{ name }}" data-status="{{ status or '' }}" id="person-{{ loop.index }}">
                     <span class="avatar" style="--person: {{ person_colour(name) }}" aria-hidden="true">{{ name[:1]|upper }}</span>
-                    <div class="row-main"><p class="row-title">{{ name }}</p>{% if show_status and member_statuses.get(name) %}<p class="meta">{{ member_statuses[name]|plain }}</p>{% endif %}</div>
-                    {% if status %}<span class="status status-{{ status|lower if status in status_label else 'other' }}">{{ status_label.get(status, status|plain) }}</span>{% endif %}
+                    <div class="row-main"><p class="row-title">{{ name }}</p>{% if show_status and member_statuses.get(name) %}<div class="meta status-text"><span>{{ member_statuses[name]|plain }}</span>{{ remove_status('/status/delete', name, _('Remove my status text')) }}</div>{% endif %}</div>
+                    {% if status %}<div class="status status-{{ status|lower if status in status_label else 'other' }}">{{ status_label.get(status, status|plain) }}{{ remove_status('/whoishome', name, _('Remove %(status)s', status=status_label.get(status, status|plain))) }}</div>{% endif %}
                 </li>
                 {% endif %}
                 {% endfor %}
@@ -205,20 +224,20 @@
                 <form method="POST" action="/whoishome" hx-boost="true" class="segmented" aria-label="{{ _('My status') }}">
                     <input type="hidden" name="name" data-current-user>
                     {% for value, label in status_label.items() %}<button type="submit" name="status" value="{{ value }}">{{ label }}</button>{% endfor %}
-                    <button type="submit" name="action" value="clear" title="{{ _('Clear my status') }}" aria-label="{{ _('Clear my status') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </form>
                 {% endif %}
                 {% if show_status %}
-                <form method="POST" action="/status/update" hx-boost="true" class="flex gap-2">
+                <form method="POST" action="/status/update" hx-boost="true" class="flex gap-2" id="myStatusForm" data-reset hx-morph-skip>
                     <input type="hidden" name="name" data-current-user>
                     <input type="text" name="text" id="myStatusText" maxlength="200" class="flex-1 min-w-0" autocomplete="off" aria-label="{{ _('What are you up to?') }}" placeholder="{{ _('What are you up to?') }}">
-                    <button type="submit" class="btn btn-secondary">{{ _('Save') }}</button>
+                    <button type="submit" class="btn btn-secondary" disabled>{{ _('Save') }}</button>
                 </form>
                 {% endif %}
             </div>
         </section>
         {% endif %}
     </div>
+    {% endif %}
 </div>
 {% endblock %}
 

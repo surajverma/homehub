@@ -531,7 +531,7 @@ def chore_dict(i: Chore) -> dict:
 def _back_from_tick():
     """Chores can be ticked off on Home and in the calendar too."""
     if came_from('main.index'):
-        return back_to('main.index', 'mine', 'all', 'month')
+        return back_to('main.index', 'mine', 'all', 'month', 'add')
     if came_from('main.calendar_page'):
         return back_to('main.calendar_page', 'date', 'month', 'view', 'cat', 'q', 'select')
     return back_to('main.chores', *_VIEW)

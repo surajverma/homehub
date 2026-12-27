@@ -597,6 +597,15 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .people > li { display: flex; align-items: center; gap: 0.6875rem; padding: 0.4375rem 0; }
 .people > li + li { border-top: 1px solid var(--divider-color); }
 .status { display: inline-flex; align-items: center; gap: 0.3125rem; flex-shrink: 0; padding: 0.125rem 0.5625rem; border-radius: 9999px; font-size: 0.71875rem; font-weight: 600; --status: #475569; color: var(--status); background-color: color-mix(in srgb, var(--status) 11%, transparent); }
+/* The cross that removes your own status: small, with room around it to tap */
+.status-text { overflow-wrap: break-word; }
+.status-remove { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
+.status-text > .status-remove { margin-left: 0.25rem; }
+.status-remove[hidden] { display: none; }
+.status-remove > button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.125rem; height: 1.125rem; border-radius: 9999px; color: inherit; font-size: 0.6875rem; }
+.status-remove > button::after { content: ""; position: absolute; inset: -0.6875rem; }
+.status-remove > button:hover { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+.status > .status-remove { margin: 0 -0.25rem 0 0.0625rem; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background-color: currentColor; }
 .status-home { --status: #15803d; }
 .status-out { --status: #b45309; }
@@ -606,7 +615,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 [data-theme="dark"] .status-out { --status: #fbbf24; }
 [data-theme="dark"] .status-traveling { --status: #c4b5fd; }
 .my-status { display: grid; gap: 0.5rem; margin-top: 0.375rem; padding: 0.75rem 1.25rem 1rem; border-top: 1px solid var(--divider-color); }
-.my-status .segmented { display: flex; }
+.my-status > * { min-width: 0; }
+.my-status .segmented { display: flex; flex-wrap: wrap; }
 .my-status .segmented > button { flex: 1 1 auto; min-width: 0; padding-inline: 0.1875rem; }
 
 /* The weather pill and the panel under it */
@@ -710,6 +720,7 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 
 /* Round "done" toggle used for shopping items and chores */
 .check-btn {
+    position: relative;
     width: 1.375rem;
     height: 1.375rem;
     flex-shrink: 0;
@@ -723,6 +734,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
     font-size: 0.7rem;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
+/* A finger needs more room than the box shows: 40 px in all */
+.check-btn::after { content: ""; position: absolute; inset: -0.6875rem; }
 .check-btn:hover { border-color: var(--primary-color); }
 .check-btn.is-checked { background-color: var(--primary-color); border-color: var(--primary-color); }
 .check-btn:not(.is-checked) i { opacity: 0; }
