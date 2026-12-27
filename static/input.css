@@ -646,6 +646,11 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .month-day.is-other .month-event { opacity: 0.6; }
 .month-day.is-in-view { background-color: color-mix(in srgb, var(--primary-soft) 45%, transparent); }
 .month-day.is-selected { background-color: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary-color); }
+/* The outer days of the last week follow the card's corners */
+@media (min-width: 768px) {
+    .month-day:nth-last-child(7) { border-bottom-left-radius: calc(var(--radius) - 1px); }
+    .month-day:last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
+}
 .month-day.is-drop { background-color: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary-color); }
 .month-number { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 1.625rem; height: 1.625rem; border-radius: 9999px; font-variant-numeric: tabular-nums; }
 .month-day[aria-current] .month-number { background-color: var(--primary-color); color: #fff; font-weight: 700; }
