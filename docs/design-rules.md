@@ -23,7 +23,7 @@ How HomeHub's pages look and update. Read this before you change a page or add o
 
 ## Colours, sizes and motion
 
-- Colours come from the variables in `static/input.css` (`--primary-color`, `--text-color`, `--kind-chore`...), because people set their own theme in `config.yml`. Use `--primary-text` for coloured text: it is adjusted to stay readable on the card.
+- Colours come from the variables in `static/input.css` (`--primary-color`, `--text-color`, `--kind-chore`...), because people set their own theme. Use `--primary-text` for coloured text: it is adjusted to stay readable on the card.
 - Check light and dark, and at 1440×900, 1280×600 and 390×844. Phones get their own layout, not a shrunken one: one column, and buttons at least 40 px high.
 - Motion is short and only shows where something went. It is off for people who ask their device for reduced motion.
 - Every button has words or an `aria-label`, everything works with the keyboard, and the focus is always visible.

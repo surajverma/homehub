@@ -6,7 +6,7 @@ HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja template
 
 ## Layout
 
-- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `pages.py` (what every page shares), `admin.py` and `i18n.py`.
+- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `pages.py` (what every page shares), `admin.py`, `settings.py` (with `config.py`: the household's settings) and `i18n.py`.
 - `templates/` holds the Jinja pages and `static/js/` the page scripts.
 - `translations/` holds one `messages.po` per language and the `messages.pot` template.
 - `docs/` holds the design rules (`design-rules.md`), the API guide (`api.md`), the generated `openapi.json` and the calendar feed guide.
@@ -14,8 +14,8 @@ HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja template
 
 ## Running it
 
-- `config.yml` is gitignored. Without it, `python run.py` runs on the defaults from `config-example.yml`, and the tests always use their own temporary copy of `config-example.yml`. Copy `config-example.yml` to `config.yml` when you want to customise a local instance.
-- With Docker: copy `config-example.yml` to `config.yml` **before** the first `docker compose up -d`. Compose mounts that path, and if the file is missing Docker creates a folder named `config.yml` in its place. If that happened, stop the container, delete the folder, copy the file and start again.
+- `config.yml` is optional and gitignored. Without it, a new `python run.py` starts with the setup screen. The tests run on `tests/household.yml`, never on your own file.
+- With Docker, a `config.yml` has to be there **before** `docker compose up -d`. If it is missing, Docker creates a folder of that name, which HomeHub treats as no file. After adding or removing the file, run `docker compose down` and `up -d`: a `restart` fails, because a container cannot swap a file for a folder.
 - To try local code changes in Docker, build the image from the checkout with a `compose.override.yml` next to `compose.yml` (it is gitignored, and Compose reads it automatically):
 
   ```yaml
@@ -48,7 +48,9 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 - Migrations must be additive and safe to run again. Do not rename, drop or change the type of a column. A column the code no longer needs stays in the table; leave a comment on its model field saying it is unused or what it is still kept for (see `Reminder.deleted_at`).
 - One exception: a table may be rebuilt to change what SQLite cannot `ALTER`, such as `AUTOINCREMENT`. Do it only through `use_autoincrement`-style code in `app/migrations.py`: one transaction per table; every column, value, default, index and foreign key kept; skipped when already done; and a test in `tests/test_migrations.py` that upgrades an old database, runs it twice, and makes the rebuild fail part way.
 - Deleting something a person made (a reminder, an item, a note, an expense...) goes through the shared trash (`app/undo.py`, `app/trash.py`), so it can be undone and restored for 7 days. The API and MCP never delete for good. A new module with deletable records joins the trash, and its table uses `AUTOINCREMENT` (`__table_args__ = TRASHABLE` in `app/models.py`), so an id is never handed out twice.
-- A new `config.yml` key needs a default in code and an entry in `config-example.yml`. An existing `config.yml` without the key must keep working.
+- A new setting needs a default in `app/config.py`, a field on the settings page (`app/blueprints/settings.py`) and a line in `docs/config.md`. An existing `config.yml` without the key must keep working.
+- Settings go through `app/settings.py`, one by one: `config.yml`, then what the settings page saved, then the default. The file always wins, and the page shows its settings as read-only.
+- The setup screen appears only when there is no `config.yml`, no saved settings and no data. An install that loses its `config.yml` must never see it, and stays locked if the site password was in that file (`settings.is_locked`). `NO_FILE_SETTINGS` in `app/config.py` is what old installs without a file run on; do not change it.
 
 ## Text and translations
 
@@ -64,7 +66,7 @@ These follow the rules in issue #81:
 
 - Comment on #81 with your language before starting, so two people do not translate the same one.
 - The PR changes only `translations/<code>/LC_MESSAGES/messages.po`, adds that language's row to the Supported languages table in the README, and, only for a script that is not Latin, Cyrillic or Greek, adds one line to `LANGUAGE_FONTS` in `app/i18n.py` and the matching `@fontsource-variable/...` package to `package.json`.
-- Do not edit `config-example.yml` or the config sample in the README.
+- Do not edit `config-example.yml` or `docs/config.md`.
 - Write "Part of #81" in the description, not "Closes #81".
 - Keep placeholders such as `%(name)s` and `{count}` exactly as they are, and add no links or HTML. `tests/test_i18n.py` checks both. One exception: a plural form may leave out the number (`%(num)s`, `%(num)d` or `{count}`) when the wording already says it, as in "one day left". Every other placeholder must stay.
 - Partial translations are welcome. Right-to-left languages are not supported yet.
