@@ -307,7 +307,8 @@ select.user-chip-select {
 @media (max-width: 639px) {
     /* Phones: just the circle, which opens the same list */
     .user-chip { border: 0; background: none; }
-    .user-chip-caret { display: none; }
+    /* Font Awesome sets display on its icons outside the layers, so hiding one goes through its own variable */
+    .user-chip-caret { --fa-display: none; }
     select.user-chip-select { width: 2.375rem; padding: 0; color: transparent; }
     select.user-chip-select option { color: var(--text-color); }
 }
@@ -676,7 +677,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 @media (max-width: 1023px) { .weather-range { display: none; } }
 @media (max-width: 767px) {
     .weather-pill { gap: 0.375rem; padding: 0 0.625rem; }
-    .weather-pill > :is(.weather-desc, .fa-chevron-down) { display: none; }
+    .weather-pill > .weather-desc { display: none; }
+    .weather-pill > .fa-chevron-down { --fa-display: none; }
     .weather-panel { position: fixed; inset: 4rem 1rem auto; width: auto; }
 }
 

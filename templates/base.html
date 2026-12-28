@@ -142,7 +142,7 @@
                 <button id="closeSidebar" type="button" class="sidebar-icon-btn md:hidden" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <nav class="sidebar-nav" id="sidebarNav">
-                {% call nav_link(url_for('main.search'), 'fa-magnifying-glass', _('Search'), **{'data-search': true, 'aria-keyshortcuts': 'Control+K Meta+K'}) %}<kbd class="nav-count nav-key" aria-hidden="true">Ctrl K</kbd>{% endcall %}
+                {% call nav_link(url_for('main.search'), 'fa-magnifying-glass', _('Search'), **{'data-search': true, 'aria-keyshortcuts': 'Control+K Meta+K'}) %}<kbd class="nav-count nav-key" aria-hidden="true">Ctrl + K</kbd>{% endcall %}
                 {% for group, links in nav_groups() %}
                 <p class="nav-group">{{ group }}</p>
                 {% for href, icon, label in links %}{{ nav_link(href, icon, label) }}{% endfor %}

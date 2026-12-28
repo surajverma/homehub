@@ -6,7 +6,7 @@
     if (!field) return;
     const results = document.getElementById('searchBoxResults');
 
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('.nav-key').forEach(function(key){ key.textContent = '⌘K'; });
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('.nav-key').forEach(function(key){ key.textContent = '⌘ + K'; });
 
     function open(){
         if (box && !box.open){
