@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:10+0000\n"
+"POT-Creation-Date: 2026-12-28 17:12+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1641,8 +1641,28 @@ msgid "Only the admin can change the settings."
 msgstr "सेटिंग्स केवल एडमिन बदल सकता है।"
 
 #: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s still gets back %(amount)s in Expenses. That stays open, so you may want to settle up first."
+msgstr "%(name)s को खर्चों में अभी %(amount)s वापस मिलने हैं। यह हिसाब खुला रहेगा, इसलिए पहले इसे चुकता कर लेना अच्छा रहेगा।"
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s still owes %(amount)s in Expenses. That stays open, so you may want to settle up first."
+msgstr "%(name)s को खर्चों में अभी %(amount)s देने हैं। यह हिसाब खुला रहेगा, इसलिए पहले इसे चुकता कर लेना अच्छा रहेगा।"
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s can no longer be chosen. Everything they added stays."
+msgstr "%(name)s को अब चुना नहीं जा सकेगा। उनकी जोड़ी हुई हर चीज़ बनी रहेगी।"
+
+#: app/blueprints/settings.py
 msgid "the admin"
 msgstr "एडमिन"
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "Nothing was saved, because %(names)s would be removed. To remove someone, use the cross beside their name."
+msgstr "कुछ सहेजा नहीं गया, क्योंकि %(names)s हट जाते। किसी को हटाने के लिए नाम के पास वाला क्रॉस दबाएँ।"
 
 #: app/blueprints/settings.py
 msgid "The upload limit is a number of megabytes, or 0 for no limit."
@@ -4645,6 +4665,10 @@ msgstr "मूल व्यंजन-विधि देखें"
 #: templates/recipes.html
 msgid "Delete this recipe?"
 msgstr "क्या यह व्यंजन हटा दें?"
+
+#: templates/settings.html
+msgid "Remove from the family?"
+msgstr "परिवार से हटाएँ?"
 
 #: templates/settings.html
 msgid "The name changes everywhere HomeHub recorded it: who added something, who paid, splits, budgets, statuses and the trash. Text that people typed stays as it is, tags included. HomeHub makes a backup first."

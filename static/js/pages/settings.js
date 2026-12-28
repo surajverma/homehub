@@ -27,6 +27,18 @@
         showColour(field);
     });
 
+    // Someone who is saved already goes when the list is saved: that asks first (data-confirm in app.js), and says
+    // whom it is about, because the server removes nobody it is not told about
+    function askBeforeSaving(row){
+        const form = row.closest('form');
+        const removed = document.createElement('input');
+        removed.type = 'hidden';
+        removed.name = 'removed';
+        removed.value = row.querySelector('input[type="text"]').value;
+        form.appendChild(removed);
+        form.dataset.confirm = [form.dataset.confirm, row.dataset.removal].filter(Boolean).join('\n');
+    }
+
     document.addEventListener('click', function(ev){
         const add = ev.target.closest('[data-add-row]');
         if (add){
@@ -41,6 +53,7 @@
         if (remove){
             const row = remove.closest('.edit-row');
             const near = row.nextElementSibling || row.previousElementSibling;
+            if (row.dataset.removal) askBeforeSaving(row);
             row.remove();
             if (near) near.querySelector('input[type="text"]').focus();
         }

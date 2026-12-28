@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:10+0000\n"
+"POT-Creation-Date: 2026-12-28 17:12+0000\n"
 "PO-Revision-Date: 2026-10-11 13:20+0800\n"
 "Last-Translator: ump45nose\n"
 "Language: zh\n"
@@ -1626,7 +1626,27 @@ msgid "Only the admin can change the settings."
 msgstr ""
 
 #: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s still gets back %(amount)s in Expenses. That stays open, so you may want to settle up first."
+msgstr ""
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s still owes %(amount)s in Expenses. That stays open, so you may want to settle up first."
+msgstr ""
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "%(name)s can no longer be chosen. Everything they added stays."
+msgstr ""
+
+#: app/blueprints/settings.py
 msgid "the admin"
+msgstr ""
+
+#: app/blueprints/settings.py
+#, python-format
+msgid "Nothing was saved, because %(names)s would be removed. To remove someone, use the cross beside their name."
 msgstr ""
 
 #: app/blueprints/settings.py
@@ -4604,6 +4624,10 @@ msgstr "查看原始菜谱"
 #: templates/recipes.html
 msgid "Delete this recipe?"
 msgstr "删除此菜谱？"
+
+#: templates/settings.html
+msgid "Remove from the family?"
+msgstr ""
 
 #: templates/settings.html
 msgid "The name changes everywhere HomeHub recorded it: who added something, who paid, splits, budgets, statuses and the trash. Text that people typed stays as it is, tags included. HomeHub makes a backup first."

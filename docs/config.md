@@ -37,6 +37,8 @@ On **Settings**, press the pencil beside a family member or the admin. The new n
 - Browsers that were used under the old name carry on under the new one. Home Assistant, Hermes and other clients of the [API](api.md) that send the old name in `by` have to be changed by hand.
 - A name that is set in `config.yml` cannot be renamed here. Move your settings first (above). Changing a name in the file only changes the list, not what is saved.
 
+Removing someone (the cross) asks first when you save, and says if they still owe money or get some back. Everything they added stays, under their name.
+
 ## The whole file
 
 Quotes are optional, also around hex colours such as `#2563eb`. Delete anything you do not need, but keep every line of `feature_toggles`: most features count as off when their line is missing.

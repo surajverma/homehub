@@ -11,7 +11,7 @@
     {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
     {% if renaming and renaming.section == id %}{{ rename_form() }}{% else %}
     {% if problem_section == id %}<p class="is-late mt-2 text-sm" role="alert">{{ problem }}</p>{% endif %}
-    <form method="POST" action="{{ url_for('main.save_settings', section=id) }}" hx-boost="true" class="mt-3">
+    <form method="POST" action="{{ url_for('main.save_settings', section=id) }}" hx-boost="true" class="mt-3"{% if id == 'family' %} data-confirm-title="{{ _('Remove from the family?') }}" data-confirm-action="{{ _('Remove') }}"{% endif %}>
         <input type="hidden" name="user" value="{{ user }}">
         {{ caller() }}
         {% if open %}<div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>{% endif %}
@@ -89,8 +89,9 @@ docker compose up -d</pre>
 
 {% call section('family', 'fa-people-roof', _('Family members'), ['family_members'], _('Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added.') if 'family_members' not in in_file else _('To rename people here, move your settings to HomeHub first (at the top of the page).')) %}
 {% set locked = 'family_members' in in_file %}
+{% for name in values.removed or [] %}<input type="hidden" name="removed" value="{{ name }}">{% endfor %}
 <ul class="edit-rows" id="memberRows">
-    {% for member in values.members %}{{ fields.row('member', 'member_name', _('Name'), member.name, member.color, limit=name_max, locked=locked, rename_url=rename_url(member.name, 'family') if not locked and member.name in config.family_members else none) }}{% endfor %}
+    {% for member in values.members %}{{ fields.row('member', 'member_name', _('Name'), member.name, member.color, limit=name_max, locked=locked, rename_url=rename_url(member.name, 'family') if not locked and member.name in config.family_members else none, removal=removal_questions.get(member.name) if not locked else none) }}{% endfor %}
 </ul>
 {% if not locked %}
 <template id="memberRow">{{ fields.row('member', 'member_name', _('Name'), colour='', limit=name_max) }}</template>

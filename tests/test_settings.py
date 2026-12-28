@@ -4,13 +4,14 @@ import os
 import re
 import sqlite3
 import time
+from datetime import date
 
 import pytest
 import yaml
 
 from app import admin, backup, create_app, db, settings
 from app import config as config_module
-from app.models import Note
+from app.models import ExpenseEntry, Note
 
 ADMIN_PASSWORD = 'admin-pass-1'
 SITE_PASSWORD = 'site-pass-1'
@@ -499,7 +500,7 @@ def test_secrets_are_not_on_the_page(install):
 def test_every_form_saves(ready):
     client = ready.as_admin()
     save = lambda section, **values: ready.save(section, client, **values)
-    assert save('family', member_name=['Priya', 'Zoë', ''], member_color=['teal', '', '']).location == \
+    assert save('family', member_name=['Priya', 'Zoë', ''], member_color=['teal', '', ''], removed='Dad').location == \
         '/admin/settings?user=Administrator#family'
     save('features', feature=['notes', 'recipes'])
     save('reminders', time_format='24h', calendar_start_day='monday',
@@ -569,6 +570,30 @@ def test_typed_text_cannot_become_html(ready):
         page = client.get(path).text
         assert '<img src=x' not in page and '<script>alert(1)' not in page
     assert ready.config()['instance_name'].endswith('& Co') and '&amp;amp;' not in client.get('/').text
+
+
+def test_removing_someone_says_what_is_unsettled(ready):
+    client = ready.as_admin()
+    with ready.app.app_context():
+        db.session.add(ExpenseEntry(date=date(2026, 1, 2), title='x', amount=100, payer='Priya', split_with='["Priya", "Dad"]'))
+        db.session.commit()
+    questions = re.findall(r'data-removal="([^"]*)"', ready.page(client))
+    assert 'Priya still gets back ₹50' in questions[0] and 'Dad still owes ₹50' in questions[1]
+    ready.save('features', client, feature=['notes'])
+    assert '₹' not in ''.join(re.findall(r'data-removal="([^"]*)"', ready.page(client)))
+
+
+def test_nobody_is_removed_without_being_named(ready):
+    """A page that was open since before Zoe was added sends a list without them."""
+    client = ready.as_admin()
+    ready.save('family', client, member_name=['Priya', 'Dad', 'Zoe'])
+    page = ready.save('family', client, member_name=['Priya', 'Mom'], member_color=['', ''], removed='Dad').text
+    assert 'because Zoe would be removed' in page
+    assert re.findall(r'name="member_name" value="(\w+)"', page) == ['Priya', 'Mom', 'Zoe']
+    assert '<input type="hidden" name="removed" value="Dad">' in page
+    assert ready.config()['family_members'] == ['Priya', 'Dad', 'Zoe']
+    ready.save('family', client, member_name=['Priya', 'Mom', 'Zoe'], removed='Dad')
+    assert ready.config()['family_members'] == ['Priya', 'Mom', 'Zoe']
 
 
 def test_what_is_loaded_again_after_saving(ready):

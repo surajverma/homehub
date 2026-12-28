@@ -11,6 +11,7 @@ from flask_babel import get_locale, gettext as _
 from .. import admin, settings, settings_form as form
 from ..blueprints import main_bp
 from ..blueprints.calendar_feed import configured_token
+from ..blueprints.expenses import open_balances
 from ..config import DEFAULT_MAX_UPLOAD_MB, SECTIONS
 from ..i18n import available_languages
 from ..pages import feature_on, leave_to, redirect_from_htmx, wants_partial
@@ -90,10 +91,11 @@ def _typed(section: str) -> dict:
     """What was typed in a form that could not be saved, so nobody has to type it again."""
     typed = request.form
     if section == 'household':
-        return {name: typed.get(name, '') for name in ('instance_name', 'language', 'admin_name', 'admin_color')}
+        return {name: typed.get(name, '') for name in ('instance_name', 'language', 'admin_color')}
     if section == 'family':
-        return {'members': [{'name': n, 'color': c} for n, c in
-                            zip(typed.getlist('member_name'), typed.getlist('member_color'))][:form.MAX_ROWS]}
+        rows = [{'name': n, 'color': c} for n, c in zip(typed.getlist('member_name'), typed.getlist('member_color'))]
+        return {'members': (rows + [{'name': name, 'color': ''} for name in _unconfirmed_removals()])[:form.MAX_ROWS],
+                'removed': typed.getlist('removed')}
     if section == 'reminders':
         return {'time_format': typed.get('time_format', ''), 'calendar_start_day': typed.get('calendar_start_day', ''),
                 'categories': [{'key': k, 'label': n, 'color': c} for k, n, c in zip(
@@ -106,6 +108,28 @@ def _typed(section: str) -> dict:
     if section == 'uploads':
         return {'max_upload_mb': typed.get('max_upload_mb', '')}
     return {}
+
+
+def _removal_questions() -> dict:
+    """{family member: what to know before removing them}."""
+    balances = open_balances() if feature_on('expense_tracker') else {}
+    questions = {}
+    for name in current_app.config['HOMEHUB_CONFIG']['family_members']:
+        value, amount = balances.get(sanitize_text(name), (0, ''))
+        if value > 0:
+            questions[name] = _('%(name)s still gets back %(amount)s in Expenses. That stays open, so you may want to settle up first.', name=name, amount=amount)
+        elif value < 0:
+            questions[name] = _('%(name)s still owes %(amount)s in Expenses. That stays open, so you may want to settle up first.', name=name, amount=amount)
+        else:
+            questions[name] = _('%(name)s can no longer be chosen. Everything they added stays.', name=name)
+    return questions
+
+
+def _unconfirmed_removals() -> list:
+    """Family members who are missing from the list that was sent, though nobody confirmed that they should go: a page
+    that was open since before they were added, for example."""
+    sent = {*request.form.getlist('member_name'), *request.form.getlist('removed')}
+    return [name for name in current_app.config['HOMEHUB_CONFIG']['family_members'] if name not in sent]
 
 
 def _person_to_rename(typed: str | None = None) -> dict | None:
@@ -128,7 +152,7 @@ def _render(problem: str | None = None, section: str | None = None, feed_link: s
     languages = available_languages()
     languages.setdefault(values['language'], values['language'])
     response = _no_store(render_template(
-        'settings.html', config=config, user=_user(), values=values, in_file=set(config['from_file']),
+        'settings.html', config=config, user=_user(), values=values, removal_questions=_removal_questions(), in_file=set(config['from_file']),
         problem=problem, problem_section=section, feed_link=feed_link, languages=languages,
         weekdays=list(zip(form.WEEKDAYS, _weekday_names())),
         features=form.features(), theme_colours=form.theme_colours(),
@@ -176,8 +200,13 @@ def _household() -> dict:
 
 def _family() -> dict:
     config = current_app.config['HOMEHUB_CONFIG']
-    return {} if _in_file('family_members') else {
-        'family_members': form.members(config['admin_name'], config['family_members'])}
+    if _in_file('family_members'):
+        return {}
+    members = form.members(config['admin_name'], config['family_members'])
+    missing = _unconfirmed_removals()
+    if missing:
+        raise form.FormError(_('Nothing was saved, because %(names)s would be removed. To remove someone, use the cross beside their name.', names=', '.join(missing)))
+    return {'family_members': members}
 
 
 def _reminders() -> dict:

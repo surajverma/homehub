@@ -589,7 +589,8 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
     .setup > .card { padding: 1rem; }
     .settings-card { padding-inline: 1rem; }
     .settings > .chips > .chip { min-height: 2.5rem; }
-    .edit-row > .colour-input { flex-basis: 8rem; }
+    .edit-row { gap: 0.25rem; }
+    .edit-row > .colour-input { flex-basis: 7rem; }
 }
 
 /* Search: one big field, then a card for each kind of thing */

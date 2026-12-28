@@ -450,6 +450,13 @@ def _compute_balances(precision: int = 2) -> dict:
     }
 
 
+def open_balances() -> dict:
+    """{name: (what they are owed, or owe when it is negative; the same as text)} for everyone who is not settled up."""
+    settings = _load_expense_settings()
+    net = _compute_balances(settings['fraction_precision'])['net']
+    return {name: (value, money(abs(value), settings)) for name, value in net.items()}
+
+
 def _missing_recurring_days(month_start: date, month_end: date, today: date) -> dict:
     """Scheduled recurring days in the month whose entry was deleted, so they can be added back."""
     missing: dict[str, list] = {}

@@ -1,9 +1,10 @@
 {# Fields shared by the setup screen and the settings page #}
 
 {# One person or category of a list whose rows can be added and removed (settings.js). A person who is saved
-   already has a ``rename_url``: their name is on records, so it is changed there and not typed over #}
-{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none) %}
-<li class="edit-row">
+   already has a ``rename_url``: their name is on records, so it is changed there and not typed over. ``removal`` is
+   what to know before they are removed; Save then asks first #}
+{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none, removal=none) %}
+<li class="edit-row"{% if removal %} data-removal="{{ removal }}"{% endif %}>
     {% if key is not none %}<input type="hidden" name="{{ kind }}_key" value="{{ key }}">{% endif %}
     <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}{{ ' readonly' if rename_url }}>
     {% if rename_url %}{{ rename_link(rename_url, value) }}{% endif %}
