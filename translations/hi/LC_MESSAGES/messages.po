@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:12+0000\n"
+"POT-Creation-Date: 2026-12-28 17:16+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -4964,6 +4964,10 @@ msgid "This takes a minute. You can change everything later in the settings."
 msgstr "इसमें एक मिनट लगता है। आप बाद में सब कुछ सेटिंग्स में बदल सकते हैं।"
 
 #: templates/setup.html
+msgid "What config.yml already sets is not asked here."
+msgstr "जो config.yml में पहले से सेट है, वह यहाँ नहीं पूछा जाता।"
+
+#: templates/setup.html
 msgid "Your household"
 msgstr "आपका घर"
 
@@ -4980,8 +4984,9 @@ msgid "An admin password was already set on the server. Enter it to go on."
 msgstr "सर्वर पर एडमिन पासवर्ड पहले से सेट है। आगे बढ़ने के लिए उसे लिखें।"
 
 #: templates/setup.html
-msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
-msgstr "एडमिन, Administrator नाम का एक अलग यूज़र है, सेटिंग्स, बजट और बैकअप के लिए। यह पासवर्ड उसे खोलता है।"
+#, python-format
+msgid "The admin is a separate user called %(name)s, for settings, budgets and backups. This password opens it."
+msgstr "एडमिन, %(name)s नाम का एक अलग यूज़र है, सेटिंग्स, बजट और बैकअप के लिए। यह पासवर्ड उसे खोलता है।"
 
 #: templates/setup.html
 msgid "optional"
@@ -6253,4 +6258,7 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
 #~ msgstr "यहाँ नया नाम लिखने से पहले से सेव चीज़ों में किसी का नाम नहीं बदलता। किसी को हटाने पर उनकी जोड़ी हुई हर चीज़ बनी रहती है।"
+
+#~ msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
+#~ msgstr "एडमिन, Administrator नाम का एक अलग यूज़र है, सेटिंग्स, बजट और बैकअप के लिए। यह पासवर्ड उसे खोलता है।"
 

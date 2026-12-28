@@ -1,4 +1,4 @@
-# Every setting in config.yml
+# Settings and config.yml
 
 `config.yml` is optional. Without it, HomeHub shows a setup screen at the first start and keeps its settings in its own database, where the admin changes them under **Settings**. Use the file if you prefer your settings in a file, or want to be sure nobody changes them in the app.
 
@@ -39,128 +39,20 @@ On **Settings**, press the pencil beside a family member or the admin. The new n
 
 Removing someone (the cross) asks first when you save, and says if they still owe money or get some back. Everything they added stays, under their name.
 
-## The whole file
+## Writing the file
 
-Quotes are optional, also around hex colours such as `#2563eb`. Delete anything you do not need, but keep every line of `feature_toggles`: most features count as off when their line is missing.
+Copy [`config-example.yml`](../config-example.yml) to `config.yml`. It has every setting, with an explanation, and all of them are switched off by a `#` in front. Take that `#` away from the ones you want to set here, and leave the rest: HomeHub asks for them, or the admin chooses them under **Settings**.
+
+Some settings are lines under another one, indented by two spaces. Those only count when the line above them has no `#` either. To set the weather units, both of these need to be uncommented:
 
 ```yaml
-# ---------------------------------------------------------------------------
-# BASICS
-# ---------------------------------------------------------------------------
-
-instance_name: "My Home Hub" # shown in the sidebar and the browser tab
-
-# UI language for the whole household: a code from "Supported languages" in the README.
-# Anything else falls back to English.
-language: en
-
-# The admin manages settings, budgets and backups. To protect it with a password, run:
-#   docker exec -it homehub flask set-admin-password
-admin_name: "Administrator"
-
-# Everyone in the household, as they appear in the user picker, splits and chores.
-# To give someone their own chart colour, see "Colours" under OPTIONAL.
-family_members:
-  - Mom
-  - Dad
-  - Dipanshu
-  - Vivek
-  - India
-
-# ---------------------------------------------------------------------------
-# FEATURES
-# ---------------------------------------------------------------------------
-
-# true switches a feature on. false switches it off: it leaves the menu and its pages and
-# links stop opening, but what was saved in it is kept. Keep every line: for most features
-# a missing line counts as false (calendar, expense_tracker, who_is_home and
-# personal_status are the exceptions and stay on).
-feature_toggles:
-  notes: true
-  shared_cloud: true # shared file uploads
-  shopping_list: true
-  calendar: true
-  chores: true # to-do list and chores
-  recipes: true
-  expiry_tracker: true
-  expense_tracker: true
-  who_is_home: true # Home page: who is home right now
-  personal_status: true # Home page: a short status per person
-  # Extra tools, off unless you want them
-  url_shortener: false
-  media_downloader: false
-  pdf_compressor: false
-  qr_generator: false
-
-# ---------------------------------------------------------------------------
-# OPTIONAL: delete any block you do not need
-# ---------------------------------------------------------------------------
-
-# Site password, asked once per browser. Without it (or left empty) anyone on your
-# network can open HomeHub.
-password: ""
-
-# Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
-max_upload_mb: 1024
-
-# Colours for people in the expense charts: a colour name (teal, red) or hex.
-# Without one, each person gets a colour from the default palette by their place in
-# family_members, and the admin comes after the family. To pick one, write that person
-# in family_members as a name with a colour:
-#   family_members:
-#     - Mom
-#     - name: Dad
-#       color: "#7c3aed"
-# admin_color: "#0d9488"
-
-# Reminders and calendar. Without this block: 12-hour times, weeks starting on Sunday,
-# and reminders without categories.
-reminders:
-  time_format: 12h # 12h or 24h
-  calendar_start_day: sunday # a weekday name (sunday to saturday) or 0-6, where 0 is Sunday
-  # Categories to pick from when adding a reminder. key: short id (lowercase, no spaces),
-  # label: the name shown, color: a colour name or hex.
-  categories:
-    - key: health
-      label: Health
-      color: "#dc2626"
-    - key: bills
-      label: Bills
-      color: "#0d9488"
-    - key: school
-      label: School
-      color: "#7c3aed"
-    - key: family
-      label: Family
-      color: "#2563eb"
-
-# Calendar subscription feed: HomeHub reminders, with alerts, in the calendar app on your
-# phone or computer. Read-only. Off while the token is empty. Make a token (16+ characters):
-#   python -c "import secrets; print(secrets.token_urlsafe(32))"
-# and subscribe to http://<your-homehub>/calendar.ics?token=<token>. Anyone with the link
-# can read your reminders; change the token to revoke it (no restart needed).
-calendar_feed:
-  token: ""
-  alerts: true # false = events without phone alerts
-
-# JSON API and MCP endpoint for Home Assistant, scripts and AI agents (/api/v1/). There is no
-# setting here: it is off until you create a token under Admin tools > API access, or with
-#   docker exec -it homehub flask api-token create NAME --tool presence=write ...
-# See docs/api.md.
-
-# Weather widget on the Home page (Open-Meteo, no account needed). Off unless enabled.
 weather:
-  enabled: false
-  label: "" # place name shown on the widget; empty hides it
-  latitude: "" # empty: use the browser's location
-  longitude: "" # empty: use the browser's location
-  timezone: "" # e.g. "Asia/Kolkata" or "America/New_York"; empty: detected automatically
-  units: metric # metric or imperial
-  view: compact # compact, or detailed (adds today's sunrise, sunset, UV, rain chance, high and low)
-
-# Colours of the app. Without this block HomeHub uses its default blue look.
-theme:
-  primary_color: "#1d4ed8"
+  units: imperial
 ```
 
-The other lines `theme` can have are under [Theming](../README.md#theming) in the README.
+- A new HomeHub still shows its setup screen, and leaves out what the file already sets. Only with `family_members` in the file does it open straight away. With `password` in the file, it asks for that before the setup screen.
+- Quotes are optional, also around hex colours such as `#2563eb`.
+- For a HomeHub that has never saved features on the Settings page, a line of `feature_toggles` that is missing counts as off, except for `calendar`, `expense_tracker`, `who_is_home` and `personal_status`.
+- If HomeHub looks unchanged after an edit, `docker logs homehub` says when the file could not be read.
+
+More about the colours: [Theming](../README.md#theming) in the README.

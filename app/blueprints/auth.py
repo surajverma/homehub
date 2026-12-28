@@ -79,13 +79,6 @@ def reload_config_and_auth():
     _remember_config_file(cfg)
     if settings.is_locked(cfg):
         return _locked_response()
-    if endpoint != 'main.setup' and settings.is_new(cfg):
-        if api.is_api_request():
-            return api.unauthorized_response()
-        if endpoint == 'main.calendar_feed':
-            abort(404)
-        target = url_for('main.setup')
-        return redirect_from_htmx(target) if request.headers.get('HX-Request') == 'true' else redirect(target)
     if cfg.get('password_hash'):
         if not session.get('authed') and not endpoint.startswith('static') and endpoint not in _OPEN_ENDPOINTS:
             # /api/v1 (app/api): a valid token gets through, anything else gets the API's own 401.
@@ -101,6 +94,14 @@ def reload_config_and_auth():
     else:
         if endpoint == 'main.login':
             return redirect(url_for('main.index'))
+    # After the site password too: one in config.yml also keeps strangers from the setup screen
+    if endpoint not in ('main.setup', 'main.login') and settings.is_new(cfg):
+        if api.is_api_request():
+            return api.unauthorized_response()
+        if endpoint == 'main.calendar_feed':
+            abort(404)
+        target = url_for('main.setup')
+        return redirect_from_htmx(target) if request.headers.get('HX-Request') == 'true' else redirect(target)
     # After the site password, so nobody outside learns which features are on
     # The API says itself that it does not know an earlier name
     return switched_off_response() or (None if api.is_api_request() else stale_page_response())

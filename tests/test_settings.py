@@ -9,7 +9,7 @@ from datetime import date
 import pytest
 import yaml
 
-from app import admin, backup, create_app, db, settings
+from app import admin, backup, create_app, db, settings, settings_form
 from app import config as config_module
 from app.models import ExpenseEntry, Note
 
@@ -26,6 +26,10 @@ FILE = {'instance_name': 'From the file', 'admin_name': 'Boss', 'admin_color': '
         'calendar_feed': {'token': 'a-long-secret-feed-token', 'alerts': False},
         'weather': {'enabled': True, 'latitude': 22.57, 'longitude': 88.36, 'units': 'imperial'},
         'theme': {'primary_color': '#0d9488', 'sidebar_background_color': '#111111', 'sidebar_link_color': 'rgba(1,2,3,0.5)'}}
+
+
+# With the family in the file there is nothing left for the setup screen to ask
+OURS = {'instance_name': 'Ours', 'family_members': ['Mom']}
 
 
 class Install:
@@ -120,10 +124,10 @@ def test_an_install_with_a_file_runs_as_before(install):
 
 
 def test_a_change_of_the_file_counts_at_once(install):
-    install.write(instance_name='One')
+    install.write(**{**OURS, 'instance_name': 'One'})
     install.start()
     assert 'One' in install.client.get('/').text
-    install.write(instance_name='Two')
+    install.write(**{**OURS, 'instance_name': 'Two'})
     assert '<span class="brand-name">Two</span>' in install.client.get('/').text
 
 
@@ -135,21 +139,34 @@ def test_a_broken_file_keeps_the_last_settings_and_the_password(install):
         assert install.client.get('/').location == '/login'
 
 
-def test_the_example_file_opens_homehub(install):
+def example(uncommented=False):
     with open(os.path.join(config_module.BASE_DIR, 'config-example.yml'), encoding='utf-8') as f:
-        install.path.write_text(f.read(), encoding='utf-8')
+        text = f.read()
+    # One # less turns a setting on, and leaves the explanation, which has two, a comment
+    return re.sub(r'^#', '', text, flags=re.MULTILINE) if uncommented else text
+
+
+def test_the_example_file_changes_nothing_as_it_is():
+    assert yaml.safe_load(example()) is None
+
+
+def test_the_example_file_has_every_setting():
+    everything = yaml.safe_load(example(uncommented=True))
+    assert set(everything) == {'instance_name', 'language', 'admin_name', 'admin_color', 'family_members', 'password',
+                               'max_upload_mb', 'feature_toggles', 'reminders', 'calendar_feed', 'weather', 'theme'}
+    with create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': 'sqlite://', 'SECRET_KEY': 'test'}).test_request_context():
+        assert list(everything['theme']) and set(everything['theme']) == {line for line, _name in settings_form.theme_colours()}
+        assert set(everything['feature_toggles']) == {name for name, *_rest in settings_form.features()}
+    assert set(everything['weather']) == {'enabled', 'label', 'latitude', 'longitude', 'timezone', 'units', 'view'}
+    assert set(everything['reminders']) == {'time_format', 'calendar_start_day', 'categories'}
+    assert set(everything['calendar_feed']) == {'token', 'alerts'}
+
+
+def test_the_example_file_can_be_used_whole(install):
+    install.path.write_text(example(uncommented=True), encoding='utf-8')
     page = install.start().client.get('/')
     assert page.status_code == 200 and 'href="/recipes"' in page.text and 'href="/media"' not in page.text
-
-
-def test_the_documented_file_can_be_read():
-    with open(os.path.join(config_module.BASE_DIR, 'docs', 'config.md'), encoding='utf-8') as f:
-        sample = f.read().split('```yaml\n')[1].split('```')[0]
-    documented = yaml.safe_load(sample)
-    with open(os.path.join(os.path.dirname(__file__), 'household.yml'), encoding='utf-8') as f:
-        household = yaml.safe_load(f)
-    assert set(documented) == set(household)
-    assert set(documented['feature_toggles']) == set(household['feature_toggles'])
+    assert install.config()['family_members'] == ['Mom', 'Dad']
 
 
 # --- Setup ---
@@ -159,7 +176,8 @@ def test_a_new_install_starts_with_the_setup_screen(install, folder):
     if folder:
         install.path.mkdir()  # what Docker leaves when compose.yml mentions a file that is not there
     install.start()
-    for path in ('/', '/shopping', '/login', '/admin/settings', '/trash'):
+    assert install.client.get('/login').location == '/'
+    for path in ('/', '/shopping', '/admin/settings', '/trash'):
         assert install.client.get(path).location == '/setup', path
     assert install.client.get('/healthz').get_json() == {'ok': True}
     assert install.client.get('/static/js/base/page.js').status_code == 200
@@ -267,12 +285,65 @@ def test_setup_asks_for_an_admin_password_that_was_set_on_the_server(install):
         assert admin.try_unlock('from-the-server', 'test')
 
 
-def test_a_file_means_no_setup_even_without_values(install):
-    install.path.write_text('', encoding='utf-8')
+@pytest.mark.parametrize('text', ['', 'example'])
+def test_a_file_that_sets_nothing_leaves_setup_as_it_is(install, text):
+    install.path.write_text(example() if text else '', encoding='utf-8')
+    install.start()
+    assert install.client.get('/').location == '/setup'
+    page = install.client.get('/setup').text
+    assert 'What config.yml already sets' not in page and 'name="instance_name"' in page and ' disabled' not in page
+    assert install.client.post('/setup', data=SETUP).location == '/'
+    assert install.client.get('/').status_code == 200
+    # Taking the file away again changes nothing
+    install.path.unlink()
+    config = install.start().config()
+    assert config['family_members'] == ['Priya', 'Dad'] and config['instance_name'] == 'The Smiths'
+    assert install.client.get('/').status_code == 200
+
+
+def test_a_file_that_lists_the_family_means_no_setup(install):
+    install.write(**OURS)
     install.start()
     assert install.client.get('/').status_code == 200
     assert install.client.get('/setup').location == '/'
     assert install.client.post('/setup', data=SETUP).location == '/' and install.saved() == {}
+
+
+def test_setup_does_not_ask_for_what_the_file_sets(install):
+    install.write(instance_name='From the file', language='hi', admin_name='Boss', password=SITE_PASSWORD,
+                  feature_toggles={'media_downloader': True, 'notes': False})
+    client = install.start().client
+    # The site password in the file is asked first, also for the setup screen itself
+    for path in ('/', '/setup', '/notes'):
+        assert client.get(path).location == '/login', path
+    assert client.post('/setup', data=SETUP).location == '/login' and install.saved() == {}
+    client.post('/login', data={'password': SITE_PASSWORD})
+    assert client.get('/').location == '/setup'
+    page = client.get('/setup').text
+    assert 'lang="hi"' in page and 'Boss' in page
+    for field in ('instance_name', 'language', 'site_password'):
+        assert f'name="{field}"' not in page
+    boxes = {name: rest for name, rest in re.findall(r'name="feature" value="(\w+)"([^>]*)>', page)}
+    assert boxes['media_downloader'] == ' checked disabled' and boxes['notes'] == ' disabled' and boxes['chores'] == ' checked'
+    resp = client.post('/setup', data={**SETUP, 'member_name': ['Priya', 'boss']})
+    assert resp.status_code == 400 and install.saved() == {}
+    # Whatever is sent for a setting of the file is not saved
+    assert client.post('/setup', data={**SETUP, 'site_password': 'other-pass', 'site_password_repeat': 'other-pass'}).location == '/'
+    assert client.get('/').status_code == 200
+    saved = install.saved()
+    assert set(saved) == {'family_members', 'feature_toggles', 'complete'}
+    assert 'notes' not in saved['feature_toggles'] and saved['feature_toggles']['calendar'] is True
+    assert install.app.test_client().get('/').location == '/login'
+    # From now on it is an install like any other: without its file it stays locked
+    install.path.unlink()
+    assert install.start().client.get('/').status_code == 503
+
+
+def test_a_file_that_is_taken_away_before_setup_is_not_missed(install):
+    install.write(instance_name='Ours', password=SITE_PASSWORD)
+    install.start().client.get('/')
+    install.path.unlink()
+    assert install.start().client.get('/').location == '/setup'
 
 
 def test_an_install_with_data_never_sees_setup(install):
@@ -327,26 +398,26 @@ def test_homehub_stays_locked_when_the_file_with_the_password_is_gone(install, r
 
 
 def test_a_password_added_to_the_file_later_counts_too(install):
-    install.write(instance_name='Ours')
+    install.write(**OURS)
     install.start()
     install.client.get('/')
-    install.write(instance_name='Ours', password=SITE_PASSWORD)
+    install.write(**OURS, password=SITE_PASSWORD)
     install.client.get('/')
     install.path.unlink()
     assert install.client.get('/').status_code == 503
 
 
 def test_a_password_taken_out_of_the_file_does_not_lock(install):
-    install.write(password=SITE_PASSWORD)
+    install.write(**OURS, password=SITE_PASSWORD)
     install.start()
-    install.write(password='')
+    install.write(**OURS, password='')
     assert install.client.get('/').status_code == 200
     install.path.unlink()
     assert install.client.get('/').status_code == 200
 
 
 def test_a_lost_file_without_a_password_never_shows_setup(install):
-    install.write(instance_name='Ours')
+    install.write(**OURS)
     install.start()
     install.path.unlink()
     install.start()
@@ -356,7 +427,7 @@ def test_a_lost_file_without_a_password_never_shows_setup(install):
 
 
 def test_a_password_saved_in_the_app_outlives_the_file(install):
-    install.write(instance_name='Ours')
+    install.write(**OURS)
     install.start()
     install.save('site-password', site_password=SITE_PASSWORD, site_password_repeat=SITE_PASSWORD)
     install.path.unlink()
@@ -401,7 +472,7 @@ def test_the_move_can_be_done_again_after_the_file_changed(install):
 
 
 def test_moving_keeps_what_was_saved_on_the_page(install):
-    install.write(instance_name='File', weather={'units': 'imperial'})
+    install.write(instance_name='File', family_members=['Mom'], weather={'units': 'imperial'})
     install.start()
     install.save('weather', enabled='1', label='Kolkata', units='metric', view='detailed')
     install.save('move')
@@ -431,7 +502,7 @@ POSTS = ['household', 'family', 'features', 'reminders', 'weather', 'uploads', '
 
 
 def test_the_page_needs_the_admin_password(install):
-    install.write(instance_name='Ours')
+    install.write(**OURS)
     install.start()
     resp = install.client.get('/admin/settings?user=Administrator')
     assert resp.status_code == 403 and 'set-admin-password' in resp.text

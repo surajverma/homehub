@@ -238,13 +238,11 @@ _SECTIONS = {
 def _save(new: dict) -> None:
     """Store the settings in ``new`` that config.yml does not decide; one that is empty goes back to its default."""
     def edit(values):
-        for name, value in new.items():
+        for name, value in settings.not_in_file(new, current_app.config['HOMEHUB_CONFIG']).items():
             if name in SECTIONS:
                 block = values.get(name) if isinstance(values.get(name), dict) else {}
-                block.update({line: v for line, v in value.items() if not _in_file(f'{name}.{line}')})
-                values[name] = {line: v for line, v in block.items() if v != ''}
-            elif not _in_file(name):
-                values[name] = value
+                value = {line: v for line, v in {**block, **value}.items() if v != ''}
+            values[name] = value
         for name in [name for name, value in values.items() if value == '']:
             values.pop(name)
         forget_reused(values)

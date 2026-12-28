@@ -45,7 +45,7 @@
 {% endcall %}
 
 <div class="settings">
-{% if config.has_file %}
+{% if in_file %}
 <section class="card settings-card is-highlighted" id="file">
     {% if copied %}
     <h2 class="section-title"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ _('Your settings are saved in HomeHub') }}</h2>

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:12+0000\n"
+"POT-Creation-Date: 2026-12-28 17:16+0000\n"
 "PO-Revision-Date: 2026-10-11 13:20+0800\n"
 "Last-Translator: ump45nose\n"
 "Language: zh\n"
@@ -4923,6 +4923,10 @@ msgid "This takes a minute. You can change everything later in the settings."
 msgstr ""
 
 #: templates/setup.html
+msgid "What config.yml already sets is not asked here."
+msgstr ""
+
+#: templates/setup.html
 msgid "Your household"
 msgstr ""
 
@@ -4939,7 +4943,8 @@ msgid "An admin password was already set on the server. Enter it to go on."
 msgstr ""
 
 #: templates/setup.html
-msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
+#, python-format
+msgid "The admin is a separate user called %(name)s, for settings, budgets and backups. This password opens it."
 msgstr ""
 
 #: templates/setup.html
@@ -6182,5 +6187,8 @@ msgstr "删除此文件？它将从服务器上移除。"
 #~ msgstr ""
 
 #~ msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
+#~ msgstr ""
+
+#~ msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
 #~ msgstr ""
 

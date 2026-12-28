@@ -1,35 +1,131 @@
-# HomeHub settings in a file (optional)
-#
-# You do not need this file: without it, HomeHub asks for everything on its first page and keeps
-# the settings itself. Copy it to config.yml before the first start if you would rather have them
-# in a file, for example to keep them in version control.
-#
-# What is in config.yml always wins over the Settings page, where it is shown as read-only.
-# Leave a setting out, and you can change it on that page. docs/config.md lists every setting.
+## HomeHub settings in a file (optional)
+##
+## You do not need this file. Without it, HomeHub asks for the basics on its first page, and the admin
+## changes the rest under Settings. Use it if you prefer your settings in a file.
+##
+## To use it, copy it to config.yml (before the first start, if you run HomeHub in Docker). Every setting
+## below is switched off by the # in front of it. To set one, take away that one #:
+##
+##   #language: en     HomeHub's own default, or what was chosen in Settings
+##   language: hi      set here
+##
+## What is set here always wins, and Settings shows it as read-only. Everything else can be changed there.
+## Lines that start with ## are explanation; leave those as they are.
 
-instance_name: "My Home Hub"
+## ---------------------------------------------------------------------------
+## BASICS
+## ---------------------------------------------------------------------------
 
-# Everyone in the household. The admin is a separate user, called Administrator.
-family_members:
-  - Mom
-  - Dad
+## Shown in the menu and the browser tab.
+#instance_name: "My Home Hub"
 
-# Asked once per browser. Empty: anyone on your network can open HomeHub.
-password: ""
+## The language for the whole household: a code from "Supported languages" in the README.
+## Anything else falls back to English.
+#language: en
 
-# A feature that is false, or missing from this list, is off. What was saved in it is kept.
-feature_toggles:
-  calendar: true
-  notes: true
-  shared_cloud: true
-  shopping_list: true
-  chores: true
-  recipes: true
-  expiry_tracker: true
-  expense_tracker: true
-  who_is_home: true
-  personal_status: true
-  url_shortener: false
-  media_downloader: false
-  pdf_compressor: false
-  qr_generator: false
+## The admin manages settings, budgets and backups. Put a password on it when HomeHub first asks for one, or with:
+##   docker exec -it homehub flask set-admin-password
+#admin_name: "Administrator"
+
+## The admin's colour in the expense charts: a colour name (teal, red) or a code such as "#0d9488".
+#admin_color: "#0d9488"
+
+## Everyone in the household. The admin is a separate user and does not go in this list.
+## With the family listed here, a new HomeHub opens straight away, without its setup page.
+## The lines below family_members only count when family_members itself has no # either.
+## A person can be just a name, or a name with a colour for the expense charts.
+#family_members:
+#  - Mom
+#  - name: Dad
+#    color: "#7c3aed"
+
+## Asked once in every browser. Without it (or left empty), anyone on your network can open HomeHub.
+#password: ""
+
+## The largest upload (Shared Cloud, PDF) in MB. 0 removes the limit.
+#max_upload_mb: 1024
+
+## ---------------------------------------------------------------------------
+## FEATURES
+## ---------------------------------------------------------------------------
+
+## true switches a feature on, false switches it off: it leaves the menu and its pages stop opening, but what was
+## saved in it is kept. A line only counts when feature_toggles itself has no # either.
+#feature_toggles:
+#  calendar: true
+#  notes: true
+#  shared_cloud: true # files for everyone
+#  shopping_list: true
+#  chores: true
+#  recipes: true
+#  expiry_tracker: true
+#  expense_tracker: true
+#  who_is_home: true # on the Home page
+#  personal_status: true # on the Home page: a short message per person
+## Extra tools
+#  url_shortener: false
+#  media_downloader: false # download videos and audio
+#  pdf_compressor: false
+#  qr_generator: false
+
+## ---------------------------------------------------------------------------
+## CALENDAR AND REMINDERS
+## ---------------------------------------------------------------------------
+
+## A line only counts when reminders itself has no # either.
+#reminders:
+#  time_format: 12h # 12h or 24h
+#  calendar_start_day: sunday # a weekday name, or 0 to 6, where 0 is Sunday
+## What a reminder can be about. key: a short id without spaces, label: the name you see, color: a name or a code.
+## These lines need both reminders and categories without a #.
+#  categories:
+#    - key: health
+#      label: Health
+#      color: "#dc2626"
+#    - key: bills
+#      label: Bills
+#      color: "#0d9488"
+
+## Your reminders, with alerts, in the calendar app of your phone or computer. Off while the token is empty.
+## A token is a secret of 16 or more characters. To make one:
+##   python -c "import secrets; print(secrets.token_urlsafe(32))"
+## Then subscribe to http://<your-homehub>/calendar.ics?token=<token>. Anyone with that link can read your
+## reminders; change the token to stop it. A line only counts when calendar_feed itself has no # either.
+#calendar_feed:
+#  token: ""
+#  alerts: true # false: events without alerts on the phone
+
+## ---------------------------------------------------------------------------
+## WEATHER, on the Home page (Open-Meteo, no account needed)
+## ---------------------------------------------------------------------------
+
+## A line only counts when weather itself has no # either.
+#weather:
+#  enabled: false
+#  label: "" # the name of the place, as you want to see it
+#  latitude: "" # empty: the location of the browser
+#  longitude: ""
+#  timezone: "" # such as "Asia/Kolkata"; empty: found automatically
+#  units: metric # metric or imperial
+#  view: compact # compact, or detailed: adds sunrise, sunset, UV, chance of rain, high and low
+
+## ---------------------------------------------------------------------------
+## COLOURS of the light theme (dark mode has its own). The sidebar lines are an example of a dark blue menu.
+## ---------------------------------------------------------------------------
+
+## A line only counts when theme itself has no # either.
+#theme:
+#  primary_color: "#1d4ed8" # buttons and links
+#  secondary_color: "#a0aec0"
+#  background_color: "#f8fafc"
+#  card_background_color: "#ffffff"
+#  text_color: "#0f172a"
+#  sidebar_background_color: "#1e3a8a" # the menu; its text turns white unless you set the lines below
+#  sidebar_text_color: "#ffffff" # headings
+#  sidebar_link_color: "rgba(255,255,255,0.95)"
+#  sidebar_link_border_color: "rgba(255,255,255,0.18)"
+#  sidebar_active_color: "#3b82f6" # the page you are on
+#  sidebar_active_text_color: "#ffffff"
+
+## There is no setting for the API (/api/v1, for Home Assistant, scripts and AI agents). It is off until the admin
+## makes a token under API access; see docs/api.md.

@@ -4,8 +4,8 @@ config.yml is optional. A setting that is in it always wins, and the settings pa
 Everything saved in the app is one JSON document in ``app_setting``, shaped like config.yml, except that the
 site password is only ever stored as a hash. app/config.py puts the two together.
 
-This module also knows two things about installs without a config.yml: whether they are brand new, so the setup
-screen is shown, and whether a config.yml with a site password was there before, so HomeHub stays locked
+This module also knows two things: whether an install is brand new, so the setup screen is shown (unless
+config.yml already lists the family), and, without a config.yml, whether a config.yml with a site password was there before, so HomeHub stays locked
 instead of opening to everyone.
 """
 import json
@@ -91,6 +91,17 @@ def change(edit, together=None) -> None:
     refresh()
 
 
+def not_in_file(values: dict, config: dict) -> dict:
+    """The part of ``values`` that config.yml does not decide, so only that is saved."""
+    kept = {}
+    for name, value in values.items():
+        if name in config_module.SECTIONS:
+            kept[name] = {line: v for line, v in value.items() if f'{name}.{line}' not in config['from_file']}
+        elif name not in config['from_file']:
+            kept[name] = value
+    return kept
+
+
 # --- config.yml: what was in it, and moving away from it ---
 
 def _file_note() -> dict:
@@ -99,7 +110,8 @@ def _file_note() -> dict:
 
 def remember_file(config: dict) -> None:
     """Note that there is a config.yml, and whether it holds a site password, for the day it is gone."""
-    if not config.get('has_file'):
+    # Before setup there is nothing to protect, and a file that is taken away again must not get in its way
+    if not config.get('has_file') or is_new(config):
         return
     note = {'password': 'password' in config['from_file'] or 'password_hash' in config['from_file']}
     if _file_note() != note:
@@ -156,22 +168,24 @@ def is_copied() -> bool:
 # --- A brand-new install ---
 
 def is_new(config: dict) -> bool:
-    """True when there is nothing yet: no config.yml, now or before, no saved settings and no data."""
-    if config.get('has_file'):
+    """True when there is nothing yet: no saved settings, no data, and no config.yml, now or before. A config.yml
+    without family members does not count: setup asks for what is not in it."""
+    if 'family_members' in config['from_file']:
         return False
     state = current_app.extensions.setdefault('homehub_settings', {})
     if state.get('in_use'):
         return False
-    new = _nothing_saved()
+    new = _nothing_saved(config['has_file'])
     if not new:
         # An install never becomes new again, so this is looked up once
         state['in_use'] = True
     return new
 
 
-def _nothing_saved() -> bool:
+def _nothing_saved(has_file: bool) -> bool:
     keys = set(db.session.execute(db.text('SELECT key FROM app_setting')).scalars())
-    if keys.difference(_NOT_DATA):
+    # The note about a config.yml says something only once that file is gone
+    if keys.difference(_NOT_DATA, (FILE_KEY,) if has_file else ()):
         return False
     return not any(db.session.execute(db.select(db.literal(1)).select_from(table).limit(1)).scalar()
                    for table in db.metadata.sorted_tables)
@@ -180,9 +194,10 @@ def _nothing_saved() -> bool:
 def finish_setup(values: dict, admin_password: str | None, site_password: str | None) -> bool:
     """Save what the setup screen asked for. False when someone else was first: setup works only once."""
     with _lock:
-        if config_module.has_config_file() or not _nothing_saved():
+        config = load()
+        if 'family_members' in config['from_file'] or not _nothing_saved(config['has_file']):
             return False
-        values = {**values, config_module.COMPLETE_KEY: True}
+        values = {**not_in_file(values, config), config_module.COMPLETE_KEY: True}
         if site_password:
             values['password_hash'] = generate_password_hash(site_password, method='pbkdf2:sha256')
         if admin_password:

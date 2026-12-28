@@ -535,10 +535,12 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 # --- Phase 6: sidebar ------------------------------------------------------------------------
 
-def test_sidebar_groups_its_links(client, monkeypatch):
+def test_sidebar_groups_its_links(client, tmp_path, monkeypatch):
     all_on = config_module.CONFIG_PATH
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', config_module.BASE_DIR + '/config-example.yml')
-    # The example config leaves the extra tools off, and a group without links is not shown
+    without_tools = tmp_path / 'config.yml'
+    without_tools.write_text('family_members: [Mom]\nfeature_toggles: {chores: true}\n', encoding='utf-8')
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(without_tools))
+    # A group without links is not shown
     assert '<p class="nav-group">Tools</p>' not in client.get('/chores').get_data(as_text=True)
     monkeypatch.setattr(config_module, 'CONFIG_PATH', all_on)
     html = client.get('/chores').get_data(as_text=True)

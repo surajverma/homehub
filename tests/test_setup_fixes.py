@@ -31,6 +31,9 @@ def client():
 
 def use_config(tmp_path, monkeypatch, text):
     path = tmp_path / 'config.yml'
+    if 'family_members' not in text:
+        # A file that lists the family, or the setup screen would come first
+        text += 'family_members: [Mom]\n'
     path.write_text(text, encoding='utf-8')
     monkeypatch.setattr(config_module, 'CONFIG_PATH', str(path))
     monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
@@ -305,8 +308,8 @@ def test_session_cookie_is_samesite_lax(tmp_path, monkeypatch):
 
 # --- URL shortener toggle ----------------------------------------------------------------------
 
-def test_shortener_is_off_for_new_configs_but_links_still_resolve(client, monkeypatch):
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', os.path.join(config_module.BASE_DIR, 'config-example.yml'))
+def test_shortener_is_off_when_it_is_not_in_the_file_but_links_still_resolve(client, tmp_path, monkeypatch):
+    use_config(tmp_path, monkeypatch, 'feature_toggles:\n  notes: true\n')
     from app.models import ShortURL
     assert 'href="/shorten"' not in client.get('/').get_data(as_text=True)
     with client.application.app_context():

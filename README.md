@@ -99,13 +99,13 @@ Settings can also be in a file, `config.yml`, next to `compose.yml`. It is optio
 
 - **`config.yml` always wins.** A setting in the file is read-only on the page. A setting that is missing from the file, or empty, can be changed on the page.
 - **Already using a `config.yml`?** Keep it, or press **Move my settings** on the page to copy everything into HomeHub. The page then shows the three commands that take the file away.
-- **Starting with a file?** Copy [`config-example.yml`](config-example.yml) to `config.yml` *before* the first `docker compose up -d`, and take the `#` off the `config.yml` line in `compose.yml`. HomeHub then opens without the setup screen.
+- **Starting with a file?** Copy [`config-example.yml`](config-example.yml) to `config.yml` *before* the first `docker compose up -d`, and take the `#` off the `config.yml` line in `compose.yml`. Every setting is in it, switched off by a `#`; uncomment the ones you want to set there. The setup screen asks for the rest, unless the file lists your family members.
 
-Every setting, and how to move between the two: [docs/config.md](docs/config.md).
+How the file and the page work together, moving between the two and renaming people: [docs/config.md](docs/config.md).
 
 ## Admin password (optional)
 
-The setup screen of a new install asks for an admin password. If you started with a `config.yml`, anyone can pick the admin user from the user switcher until you set one on the server:
+The setup screen of a new install asks for an admin password. If you skipped it, with a `config.yml` that lists the family, anyone can pick the admin user from the user switcher until you set one on the server:
 
 ```bash
 docker exec -it homehub flask set-admin-password
@@ -377,7 +377,7 @@ pip install -r requirements-dev.txt  # the app's packages plus pytest
 ```
 
 ### 3. Configuration
-- Nothing to do: the first page you open sets HomeHub up. To work with a file instead, copy `config-example.yml` to `config.yml`.
+- Nothing to do: the first page you open sets HomeHub up. To work with a file instead, copy `config-example.yml` to `config.yml` and uncomment what you want to set.
 
 ### 4. CSS Build (Tailwind + Custom Styles)
 ```bash
