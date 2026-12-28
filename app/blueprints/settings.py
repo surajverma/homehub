@@ -1,0 +1,317 @@
+"""The settings page for the admin: everything config.yml can hold, for households that would rather not edit a file.
+
+A setting that is in config.yml is shown and cannot be changed here, because the file always wins (app/settings.py).
+Like Backups, the page needs an admin password; the site password is never shown, not even as its hash.
+"""
+import secrets
+
+from flask import abort, current_app, flash, make_response, redirect, render_template, request, session, url_for
+from flask_babel import get_locale, gettext as _
+
+from .. import admin, settings, settings_form as form
+from ..blueprints import main_bp
+from ..blueprints.calendar_feed import configured_token
+from ..config import DEFAULT_MAX_UPLOAD_MB, SECTIONS
+from ..i18n import available_languages
+from ..pages import feature_on, leave_to, redirect_from_htmx, wants_partial
+from ..security import sanitize_text
+
+GUIDE_URL = 'https://github.com/surajverma/homehub#settings'
+MAX_UPLOAD_MB = 1024 * 1024
+
+
+def _user() -> str:
+    return sanitize_text(request.values.get('user', ''))
+
+
+def _no_store(response):
+    response = make_response(response)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+def _require_admin():
+    """None for the unlocked admin, else the response to send instead (same rules as the Backups page)."""
+    if not admin.admin_password_enabled():
+        return render_template('settings_locked.html', config=current_app.config['HOMEHUB_CONFIG'], guide_url=GUIDE_URL), 403
+    if admin.is_admin(_user()):
+        return None
+    flash(_('Only the admin can change the settings.'), 'error')
+    return leave_to('main.index')
+
+
+# --- What the page shows ---
+
+def _rows(entries, fields) -> list:
+    """Family members or categories as rows of a form, whether they are written as a name or with details."""
+    rows = []
+    for entry in entries if isinstance(entries, list) else []:
+        entry = entry if isinstance(entry, dict) else {fields[0]: entry}
+        row = {field: '' if entry.get(field) is None else str(entry[field]) for field in fields}
+        if row[fields[0]]:
+            rows.append(row)
+    return rows
+
+
+def _week_start(value) -> str:
+    value = str(value).strip().lower()
+    if value in form.WEEKDAYS:
+        return value
+    return form.WEEKDAYS[int(value)] if value in ('0', '1', '2', '3', '4', '5', '6') else 'sunday'
+
+
+def _values() -> dict:
+    """The settings as the forms show them: as they were written, with the defaults where nothing was."""
+    config = current_app.config['HOMEHUB_CONFIG']
+    raw = settings.raw()
+    reminders = config['reminders']
+    feed = config.get('calendar_feed') if isinstance(config.get('calendar_feed'), dict) else {}
+    return {
+        'instance_name': config['instance_name'],
+        'language': str(config['language']).strip().replace('-', '_'),
+        'admin_name': config['admin_name'],
+        'admin_color': raw.get('admin_color') or '',
+        'members': _rows(raw.get('family_members'), ('name', 'color')),
+        'features': {name for name, *_rest in form.features() if feature_on(name)},
+        'time_format': '24h' if reminders.get('time_format') == '24h' else '12h',
+        'calendar_start_day': _week_start(reminders.get('calendar_start_day')),
+        'categories': _rows(reminders.get('categories'), ('key', 'label', 'color')),
+        'feed_on': configured_token(config) is not None,
+        'alerts': feed.get('alerts', True) is not False,
+        'weather': config['weather'],
+        'max_upload_mb': config.get('max_upload_mb', DEFAULT_MAX_UPLOAD_MB),
+        'theme': raw.get('theme') or {},
+        'site_password': bool(config.get('password_hash')),
+    }
+
+
+def _typed(section: str) -> dict:
+    """What was typed in a form that could not be saved, so nobody has to type it again."""
+    typed = request.form
+    if section == 'household':
+        return {name: typed.get(name, '') for name in ('instance_name', 'language', 'admin_name', 'admin_color')}
+    if section == 'family':
+        return {'members': [{'name': n, 'color': c} for n, c in
+                            zip(typed.getlist('member_name'), typed.getlist('member_color'))][:form.MAX_ROWS]}
+    if section == 'reminders':
+        return {'time_format': typed.get('time_format', ''), 'calendar_start_day': typed.get('calendar_start_day', ''),
+                'categories': [{'key': k, 'label': n, 'color': c} for k, n, c in zip(
+                    typed.getlist('category_key'), typed.getlist('category_label'),
+                    typed.getlist('category_color'))][:form.MAX_ROWS]}
+    if section == 'weather':
+        return {'weather': {**typed.to_dict(), 'enabled': bool(typed.get('enabled'))}}
+    if section == 'colours':
+        return {'theme': typed.to_dict()}
+    if section == 'uploads':
+        return {'max_upload_mb': typed.get('max_upload_mb', '')}
+    return {}
+
+
+def _render(problem: str | None = None, section: str | None = None, feed_link: str | None = None):
+    config = current_app.config['HOMEHUB_CONFIG']
+    values = _values()
+    if problem:
+        # Fields that config.yml decides are not in what was sent; those keep what the file says
+        values.update({key: value for key, value in _typed(section).items() if not _in_file(key)})
+    languages = available_languages()
+    languages.setdefault(values['language'], values['language'])
+    response = _no_store(render_template(
+        'settings.html', config=config, user=_user(), values=values, in_file=set(config['from_file']),
+        problem=problem, problem_section=section, feed_link=feed_link, languages=languages,
+        weekdays=list(zip(form.WEEKDAYS, _weekday_names())),
+        features=form.features(), theme_colours=form.theme_colours(),
+        copied=settings.is_copied(), file_is_gone=settings.file_is_gone(),
+        password_min=admin.ADMIN_PASSWORD_MIN_LENGTH, name_max=form.NAME_MAX_LENGTH, title_max=form.TITLE_MAX_LENGTH,
+        max_upload=MAX_UPLOAD_MB, guide_url=GUIDE_URL))
+    if request.method == 'POST':
+        # The answer to a form is this page too: its address must open the page again on a reload
+        response.headers['HX-Replace-Url'] = url_for('main.settings_page', user=_user())
+    return response
+
+
+def _weekday_names() -> list:
+    names = get_locale().days['stand-alone']['wide']
+    return [names[(i - 1) % 7] for i in range(7)]
+
+
+@main_bp.route('/admin/settings')
+def settings_page():
+    denied = _require_admin()
+    if denied:
+        return denied
+    return _render()
+
+
+# --- Saving ---
+
+def _in_file(name: str) -> bool:
+    return name in current_app.config['HOMEHUB_CONFIG']['from_file']
+
+
+def _household() -> dict:
+    config = current_app.config['HOMEHUB_CONFIG']
+    values = {}
+    if not _in_file('instance_name'):
+        values['instance_name'] = form.household_name()
+    if not _in_file('language'):
+        values['language'] = form.language(str(config['language']))
+    if not _in_file('admin_name'):
+        values['admin_name'] = form.new_admin_name(config['family_members'])
+    if not _in_file('admin_color'):
+        values['admin_color'] = form.colour(request.form.get('admin_color'), _('the admin'))
+    return values
+
+
+def _family() -> dict:
+    return {} if _in_file('family_members') else {
+        'family_members': form.members(current_app.config['HOMEHUB_CONFIG']['admin_name'])}
+
+
+def _reminders() -> dict:
+    current = current_app.config['HOMEHUB_CONFIG']['reminders'].get('categories')
+    values = {'time_format': form.one_of('time_format', ('12h', '24h'), '12h'),
+              'calendar_start_day': form.one_of('calendar_start_day', form.WEEKDAYS, 'sunday')}
+    if not _in_file('reminders.categories'):
+        values['categories'] = form.categories(current if isinstance(current, list) else [])
+    return {'reminders': values}
+
+
+def _uploads() -> dict:
+    typed = form.number('max_upload_mb', 0, MAX_UPLOAD_MB, _('The upload limit is a number of megabytes, or 0 for no limit.'))
+    return {'max_upload_mb': float(typed) if '.' in typed else int(float(typed or DEFAULT_MAX_UPLOAD_MB))}
+
+
+# The forms of the page that are saved in the same way: section -> what to save
+_SECTIONS = {
+    'household': _household,
+    'family': _family,
+    'features': lambda: {'feature_toggles': form.chosen_features()},
+    'reminders': _reminders,
+    'weather': lambda: {'weather': form.weather()},
+    'uploads': _uploads,
+    'colours': lambda: {'theme': form.theme()},
+}
+
+
+def _save(new: dict) -> None:
+    """Store the settings in ``new`` that config.yml does not decide; one that is empty goes back to its default."""
+    def edit(values):
+        for name, value in new.items():
+            if name in SECTIONS:
+                block = values.get(name) if isinstance(values.get(name), dict) else {}
+                block.update({line: v for line, v in value.items() if not _in_file(f'{name}.{line}')})
+                values[name] = {line: v for line, v in block.items() if v != ''}
+            elif not _in_file(name):
+                values[name] = value
+        for name in [name for name, value in values.items() if value == '']:
+            values.pop(name)
+    settings.change(edit)
+
+
+def _back(section: str, whole_page: bool = False):
+    """Return to the page. ``whole_page`` is for what the menu and the colours are made of, which are not in the
+    part of the page that an update replaces."""
+    # The admin may just have got another name, so the page is opened under the one they have now
+    name = current_app.config['HOMEHUB_CONFIG']['admin_name']
+    if not whole_page or not wants_partial():
+        return redirect(url_for('main.settings_page', user=name, _anchor=None if wants_partial() else section))
+    if not admin.is_admin(_user()):
+        return redirect_from_htmx(url_for('main.settings_page', user=name))
+    response = make_response('', 200)
+    response.headers['HX-Refresh'] = 'true'
+    return response
+
+
+@main_bp.route('/admin/settings/<section>', methods=['POST'])
+def save_settings(section):
+    denied = _require_admin()
+    if denied:
+        return denied
+    if section not in _SECTIONS:
+        abort(404)
+    try:
+        _save(_SECTIONS[section]())
+    except form.FormError as problem:
+        return _render(str(problem), section)
+    flash(_('Settings saved.'), 'success')
+    return _back(section, whole_page=section in ('household', 'family', 'features', 'colours'))
+
+
+@main_bp.route('/admin/settings/move', methods=['POST'])
+def move_settings():
+    denied = _require_admin()
+    if denied:
+        return denied
+    if settings.copy_from_file():
+        flash(_('Your settings are saved in HomeHub. The steps to switch over are at the top of the page.'), 'success')
+    else:
+        flash(_('There is no config.yml to move settings from.'), 'info')
+    return _back('file')
+
+
+@main_bp.route('/admin/settings/site-password', methods=['POST'])
+def save_site_password():
+    denied = _require_admin()
+    if denied:
+        return denied
+    if _in_file('password'):
+        flash(_('The site password is set in config.yml. Change it there.'), 'error')
+        return _back('passwords')
+    if request.form.get('remove'):
+        settings.set_site_password(None)
+        flash(_('The site password is removed. Everyone on your network can open HomeHub.'), 'success')
+        return _back('passwords')
+    try:
+        password = form.new_password('site_password', form.SITE_PASSWORD_MIN_LENGTH)
+        if not password:
+            raise form.FormError(_('Type the new site password.'))
+    except form.FormError as problem:
+        return _render(str(problem), 'site-password')
+    settings.set_site_password(password)
+    # Whoever chose it has not to log in with it
+    session['authed'] = True
+    flash(_('Site password saved.'), 'success')
+    return _back('passwords')
+
+
+@main_bp.route('/admin/settings/admin-password', methods=['POST'])
+def save_admin_password():
+    denied = _require_admin()
+    if denied:
+        return denied
+    try:
+        # Asked for again: a browser that was left unlocked must not be enough to lock the admin out
+        form.known_admin_password('current_password')
+        password = form.new_password('admin_password', admin.ADMIN_PASSWORD_MIN_LENGTH)
+        if not password:
+            raise form.FormError(_('Type the new admin password.'))
+    except form.FormError as problem:
+        return _render(str(problem), 'admin-password')
+    admin.set_admin_password(password)
+    admin.unlock_session()
+    flash(_('Admin password saved. Other browsers ask for it again.'), 'success')
+    return _back('passwords')
+
+
+@main_bp.route('/admin/settings/calendar-feed', methods=['POST'])
+def new_feed_link():
+    """Make a new address for the calendar feed, or switch the feed off. The address opens the reminders without a
+    login, so like an API token it is shown once, in the answer to the request that makes it."""
+    denied = _require_admin()
+    if denied:
+        return denied
+    action = request.form.get('action')
+    if action in ('new', 'off') and _in_file('calendar_feed.token'):
+        flash(_('The calendar feed is set in config.yml. Change it there.'), 'error')
+        return _back('feed')
+    if action == 'new':
+        token = secrets.token_urlsafe(32)
+        _save({'calendar_feed': {'token': token}})
+        return _render(feed_link=url_for('main.calendar_feed', token=token, _external=True))
+    if action == 'off':
+        _save({'calendar_feed': {'token': ''}})
+        flash(_('The calendar feed is off. Links made before no longer work.'), 'success')
+    else:
+        _save({'calendar_feed': {'alerts': bool(request.form.get('alerts'))}})
+        flash(_('Settings saved.'), 'success')
+    return _back('feed')

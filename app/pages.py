@@ -211,7 +211,7 @@ def full_date(value) -> str:
 
 
 def clock_time(value) -> str:
-    """The time of day in the household's format (reminders > time_format in config.yml)."""
+    """The time of day in the household's format (reminders > time_format)."""
     if (_config().get('reminders') or {}).get('time_format') == '24h':
         return value.strftime('%H:%M')
     return value.strftime('%I:%M %p').lstrip('0').lower()
@@ -250,7 +250,7 @@ def repeats(rule) -> str:
 
 
 def person_colour(name) -> str:
-    """The CSS colour of a person: the one in config.yml, else the palette by their place in family_members."""
+    """The CSS colour of a person: the one picked in the settings, else the palette by their place in family_members."""
     config = _config()
     picked = (config.get('member_colors') or {}).get(name)
     if picked:
@@ -264,7 +264,7 @@ def person_colour(name) -> str:
 # A month as a grid
 
 def first_weekday() -> int:
-    """The day a week starts on (0 is Monday), from reminders > calendar_start_day in config.yml."""
+    """The day a week starts on (0 is Monday), from reminders > calendar_start_day."""
     names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
     settings = (current_app.config.get('HOMEHUB_CONFIG') or {}).get('reminders') or {}
     wanted = str(settings.get('calendar_start_day', 'sunday')).strip().lower()
@@ -328,7 +328,7 @@ def feature_of(rule: str) -> str | None:
 
 
 def switched_off_response():
-    """The "not found" answer for a page or action of a feature that is off in config.yml; None for anything else."""
+    """The "not found" answer for a page or action of a feature that is switched off; None for anything else."""
     feature = feature_of(request.url_rule.rule) if request.url_rule else None
     if feature is None or feature_on(feature):
         return None
@@ -341,7 +341,8 @@ def switched_off_response():
         return redirect_from_htmx(url_for('main.index'))
     if request.path.startswith('/api/'):
         return jsonify({'ok': False, 'error': _('This feature is switched off.')}), 404
-    return render_template('switched_off.html', config=_config()), 404
+    in_file = f'feature_toggles.{feature}' in _config().get('from_file', ())
+    return render_template('switched_off.html', config=_config(), in_file=in_file), 404
 
 
 def trash_count() -> int:

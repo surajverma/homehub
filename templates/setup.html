@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "_settings_fields.html" as fields with context %}
+{% block title %}{{ _('Set up HomeHub') }}{% endblock %}
+{% block content %}
+<div class="setup">
+    <p class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">HomeHub</span></p>
+    <form method="POST" action="{{ url_for('main.setup') }}" class="card" id="setupForm">
+        <h1 class="page-title">{{ _('Set up HomeHub') }}</h1>
+        <p class="page-subtitle">{{ _('This takes a minute. You can change everything later in the settings.') }}</p>
+        {% if error %}<p class="is-late mt-3 text-sm" role="alert" id="setupError">{{ error }}</p>{% endif %}
+
+        <fieldset>
+            <legend class="section-title">{{ _('Your household') }}</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label><span class="field-label">{{ _('Household name') }}</span><input type="text" name="instance_name" class="w-full" value="{{ name }}" maxlength="{{ title_max }}" placeholder="{{ _('For example The Smiths') }}" autocomplete="off" required autofocus></label>
+                <label><span class="field-label">{{ _('Language') }}</span><select name="language" class="w-full">
+                    {% for code, label in languages.items() %}<option value="{{ code }}"{{ ' selected' if code == language }}>{{ label }}</option>{% endfor %}
+                </select></label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="section-title">{{ _('Family members') }}</legend>
+            <p class="field-hint mb-2">{{ _('Everyone who uses HomeHub, you too. Each person picks their name from this list.') }}</p>
+            <ul class="edit-rows" id="memberRows">
+                {% for member in members %}{{ fields.row('member', 'member_name', _('Name'), member, limit=name_max) }}{% endfor %}
+            </ul>
+            <template id="memberRow">{{ fields.row('member', 'member_name', _('Name'), limit=name_max) }}</template>
+            {{ fields.add_row('memberRow', _('Add a family member')) }}
+        </fieldset>
+
+        <fieldset>
+            <legend class="section-title">{{ _('Admin password') }}</legend>
+            {% if has_admin_password %}
+            <p class="field-hint mb-2">{{ _('An admin password was already set on the server. Enter it to go on.') }}</p>
+            <label class="block sm:max-w-xs"><span class="field-label">{{ _('Admin password') }}</span><input type="password" name="admin_password" class="w-full" autocomplete="current-password" required></label>
+            {% else %}
+            <p class="field-hint mb-2">{{ _('The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it.') }}</p>
+            <div class="grid gap-3 sm:grid-cols-2">{{ fields.new_password('admin_password', _('Admin password'), password_min, required=true) }}</div>
+            {% endif %}
+        </fieldset>
+
+        <fieldset>
+            <legend class="section-title">{{ _('Site password') }} <span class="meta">{{ _('optional') }}</span></legend>
+            <p class="field-hint mb-2">{{ _('Asked once in every browser. Without it, anyone on your network can open HomeHub.') }}</p>
+            <div class="grid gap-3 sm:grid-cols-2">{{ fields.new_password('site_password', _('Site password'), password_min) }}</div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="section-title">{{ _('Features') }}</legend>
+            <p class="field-hint mb-2">{{ _('Switch off what you do not need.') }}</p>
+            {{ fields.feature_boxes(features, chosen) }}
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary mt-5 w-full">{{ _('Start using HomeHub') }}</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset_url('js/pages/settings.js') }}"></script>{% endblock %}

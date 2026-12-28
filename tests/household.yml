@@ -1,0 +1,56 @@
+# The household the tests run with: every setting config.yml can hold, with every feature on
+instance_name: "My Home Hub"
+language: en
+admin_name: "Administrator"
+family_members:
+  - Mom
+  - Dad
+  - Dipanshu
+  - Vivek
+  - India
+feature_toggles:
+  notes: true
+  shared_cloud: true
+  shopping_list: true
+  calendar: true
+  chores: true
+  recipes: true
+  expiry_tracker: true
+  expense_tracker: true
+  who_is_home: true
+  personal_status: true
+  url_shortener: true
+  media_downloader: true
+  pdf_compressor: true
+  qr_generator: true
+password: ""
+max_upload_mb: 1024
+reminders:
+  time_format: 12h
+  calendar_start_day: sunday
+  categories:
+    - key: health
+      label: Health
+      color: "#dc2626"
+    - key: bills
+      label: Bills
+      color: "#0d9488"
+    - key: school
+      label: School
+      color: "#7c3aed"
+    - key: family
+      label: Family
+      color: "#2563eb"
+calendar_feed:
+  token: ""
+  alerts: true
+weather:
+  enabled: false
+  label: ""
+  latitude: ""
+  longitude: ""
+  timezone: ""
+  units: metric
+  view: compact
+theme:
+  primary_color: "#1d4ed8"

@@ -384,6 +384,8 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
 }
 }
+/* A setting that config.yml decides: readable, and clearly not a field to type in */
+input:is([type="text"], [type="number"]):disabled, select:disabled { background-color: var(--hover-bg); color: var(--muted-text); cursor: default; }
 input::placeholder,
 textarea::placeholder { color: var(--subtle-text); opacity: 1; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--primary-color); }
@@ -552,6 +554,41 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .login { width: 100%; max-width: 23rem; margin: 12vh auto 0; }
 .login > .brand { justify-content: center; margin-bottom: 1.25rem; font-size: 1.125rem; }
 .login > .card { padding: 1.5rem; }
+
+/* The setup screen of a new install, and the page of a HomeHub that is locked because its config.yml is gone */
+.setup { width: 100%; max-width: 40rem; margin: 5vh auto 2rem; }
+.setup > .brand { justify-content: center; margin-bottom: 1.25rem; font-size: 1.125rem; }
+.setup > .card { padding: 1.5rem; }
+.setup fieldset { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--divider-color); }
+.setup legend { float: left; width: 100%; margin-bottom: 0.5rem; }
+.setup legend + * { clear: both; }
+
+/* The settings page: one card per subject */
+.settings { max-width: 48rem; }
+.settings-card { margin-bottom: 1rem; padding: 1rem 1.25rem; scroll-margin-top: 5.375rem; }
+.settings-part { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; font-size: 0.875rem; font-weight: 600; scroll-margin-top: 5.375rem; }
+.settings-part ~ .settings-part { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--divider-color); }
+.file-tag { display: inline-flex; align-items: center; gap: 0.3125rem; padding: 0.0625rem 0.5rem; border-radius: 9999px; background-color: var(--hover-bg); color: var(--muted-text); font-size: 0.71875rem; font-weight: 500; white-space: nowrap; }
+.file-tag > i { --fa-display: inline; font-size: 0.625rem; }
+.option-icon { width: 1.125rem; margin-right: 0.375rem; color: var(--subtle-text); font-size: 0.8125rem; text-align: center; }
+
+/* A list whose rows can be added and removed: people, categories */
+.edit-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.edit-row { display: flex; align-items: center; gap: 0.5rem; }
+.edit-row > input[type="text"] { flex: 1 1 0; min-width: 0; }
+.edit-row > .colour-input { flex: 0 1 11rem; }
+.colour-input { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.colour-input > input[type="text"] { flex: 1 1 0; width: 100%; min-width: 0; }
+.colour-input > input[type="color"] { flex-shrink: 0; width: 2.375rem; height: 2.375rem; padding: 0.1875rem; border: 1px solid var(--input-border); border-radius: var(--control-radius); background-color: var(--input-bg); cursor: pointer; }
+.colour-input > input[type="color"].is-unset { opacity: 0.35; }
+.colour-input > input[type="color"]:disabled { cursor: default; }
+@media (max-width: 639px) {
+    .setup { margin-top: 1rem; }
+    .setup > .card { padding: 1rem; }
+    .settings-card { padding-inline: 1rem; }
+    .settings > .chips > .chip { min-height: 2.5rem; }
+    .edit-row > .colour-input { flex-basis: 8rem; }
+}
 
 /* Search: one big field, then a card for each kind of thing */
 .search-field { position: relative; margin-bottom: 0.875rem; }

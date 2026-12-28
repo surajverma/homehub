@@ -1,6 +1,6 @@
 """Read-only calendar subscription feed (iCalendar, RFC 5545) of HomeHub reminders.
 
-Off unless config.yml sets ``calendar_feed.token``. Calendar apps fetch
+Off unless the settings have a ``calendar_feed.token``. Calendar apps fetch
 ``/calendar.ics?token=<token>``; they can't log in, so this one endpoint is let past the
 site password (see ``_OPEN_ENDPOINTS`` in auth.py) and checks the token itself. Anything
 wrong answers a plain 404 so the link doesn't reveal whether the feed exists.

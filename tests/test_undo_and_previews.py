@@ -537,7 +537,7 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 def test_sidebar_groups_its_links(client, monkeypatch):
     all_on = config_module.CONFIG_PATH
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', config_module.EXAMPLE_CONFIG_PATH)
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', config_module.BASE_DIR + '/config-example.yml')
     # The example config leaves the extra tools off, and a group without links is not shown
     assert '<p class="nav-group">Tools</p>' not in client.get('/chores').get_data(as_text=True)
     monkeypatch.setattr(config_module, 'CONFIG_PATH', all_on)
@@ -548,6 +548,7 @@ def test_sidebar_groups_its_links(client, monkeypatch):
     # The admin's links (shown only to the admin, see test_api_admin_page.py) come after the usual list
     assert groups == ['Family', 'Lists', 'Money', 'Tools', 'Admin']
     assert hrefs == ['/search', '/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
-                     '/expenses', '/shorten', '/media', '/pdfs', '/qr', '/admin/backups', '/admin/api']
+                     '/expenses', '/shorten', '/media', '/pdfs', '/qr',
+                     '/admin/settings', '/admin/backups', '/admin/api']
     # Trash stays in sight below the list, however long that gets
     assert 'href="/trash"' in html.split('class="sidebar-foot">')[1].split('</aside>')[0]

@@ -1,125 +1,35 @@
-# HomeHub settings
+# HomeHub settings in a file (optional)
 #
-# Copy this file to config.yml and edit it. Changes are usually picked up on the next
-# page load; if one is not, restart HomeHub (docker compose restart homehub).
-# Quotes are optional, also around hex colours such as #2563eb.
-# Everything below "OPTIONAL" can be deleted: HomeHub uses the default shown for it.
+# You do not need this file: without it, HomeHub asks for everything on its first page and keeps
+# the settings itself. Copy it to config.yml before the first start if you would rather have them
+# in a file, for example to keep them in version control.
+#
+# What is in config.yml always wins over the Settings page, where it is shown as read-only.
+# Leave a setting out, and you can change it on that page. docs/config.md lists every setting.
 
-# ---------------------------------------------------------------------------
-# BASICS
-# ---------------------------------------------------------------------------
+instance_name: "My Home Hub"
 
-instance_name: "My Home Hub" # shown in the sidebar and the browser tab
-
-# UI language for the whole household: a code from "Supported languages" in the README.
-# Anything else falls back to English.
-language: en
-
-# The admin manages settings, budgets and backups. To protect it with a password, run:
-#   docker exec -it homehub flask set-admin-password
-admin_name: "Administrator"
-
-# Everyone in the household, as they appear in the user picker, splits and chores.
-# To give someone their own chart colour, see "Colours" under OPTIONAL.
+# Everyone in the household. The admin is a separate user, called Administrator.
 family_members:
   - Mom
   - Dad
-  - Dipanshu
-  - Vivek
-  - India
 
-# ---------------------------------------------------------------------------
-# FEATURES
-# ---------------------------------------------------------------------------
+# Asked once per browser. Empty: anyone on your network can open HomeHub.
+password: ""
 
-# true switches a feature on. false switches it off: it leaves the menu and its pages and
-# links stop opening, but what was saved in it is kept. Keep every line: for most features
-# a missing line counts as false (calendar, expense_tracker, who_is_home and
-# personal_status are the exceptions and stay on).
+# A feature that is false, or missing from this list, is off. What was saved in it is kept.
 feature_toggles:
-  notes: true
-  shared_cloud: true # shared file uploads
-  shopping_list: true
   calendar: true
-  chores: true # to-do list and chores
+  notes: true
+  shared_cloud: true
+  shopping_list: true
+  chores: true
   recipes: true
   expiry_tracker: true
   expense_tracker: true
-  who_is_home: true # Home page: who is home right now
-  personal_status: true # Home page: a short status per person
-  # Extra tools, off unless you want them
+  who_is_home: true
+  personal_status: true
   url_shortener: false
   media_downloader: false
   pdf_compressor: false
   qr_generator: false
-
-# ---------------------------------------------------------------------------
-# OPTIONAL: delete any block you do not need
-# ---------------------------------------------------------------------------
-
-# Site password, asked once per browser. Without it (or left empty) anyone on your
-# network can open HomeHub.
-password: ""
-
-# Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
-max_upload_mb: 1024
-
-# Colours for people in the expense charts: a colour name (teal, red) or hex.
-# Without one, each person gets a colour from the default palette by their place in
-# family_members, and the admin comes after the family. To pick one, write that person
-# in family_members as a name with a colour:
-#   family_members:
-#     - Mom
-#     - name: Dad
-#       color: "#7c3aed"
-# admin_color: "#0d9488"
-
-# Reminders and calendar. Without this block: 12-hour times, weeks starting on Sunday,
-# and reminders without categories.
-reminders:
-  time_format: 12h # 12h or 24h
-  calendar_start_day: sunday # a weekday name (sunday to saturday) or 0-6, where 0 is Sunday
-  # Categories to pick from when adding a reminder. key: short id (lowercase, no spaces),
-  # label: the name shown, color: a colour name or hex.
-  categories:
-    - key: health
-      label: Health
-      color: "#dc2626"
-    - key: bills
-      label: Bills
-      color: "#0d9488"
-    - key: school
-      label: School
-      color: "#7c3aed"
-    - key: family
-      label: Family
-      color: "#2563eb"
-
-# Calendar subscription feed: HomeHub reminders, with alerts, in the calendar app on your
-# phone or computer. Read-only. Off while the token is empty. Make a token (16+ characters):
-#   python -c "import secrets; print(secrets.token_urlsafe(32))"
-# and subscribe to http://<your-homehub>/calendar.ics?token=<token>. Anyone with the link
-# can read your reminders; change the token to revoke it (no restart needed).
-calendar_feed:
-  token: ""
-  alerts: true # false = events without phone alerts
-
-# JSON API and MCP endpoint for Home Assistant, scripts and AI agents (/api/v1/). There is no
-# setting here: it is off until you create a token under Admin tools > API access, or with
-#   docker exec -it homehub flask api-token create NAME --tool presence=write ...
-# See docs/api.md.
-
-# Weather widget on the Home page (Open-Meteo, no account needed). Off unless enabled.
-weather:
-  enabled: false
-  label: "" # place name shown on the widget; empty hides it
-  latitude: "" # empty: use the browser's location
-  longitude: "" # empty: use the browser's location
-  timezone: "" # e.g. "Asia/Kolkata" or "America/New_York"; empty: detected automatically
-  units: metric # metric or imperial
-  view: compact # compact, or detailed (adds today's sunrise, sunset, UV, rain chance, high and low)
-
-# Colours of the app. Without this block HomeHub uses its default blue look.
-# The README "Theming" section lists every key.
-theme:
-  primary_color: "#1d4ed8"

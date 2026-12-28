@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 15:43+0000\n"
+"POT-Creation-Date: 2026-12-28 16:24+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -263,8 +263,8 @@ msgstr "शीर्षक ज़रूरी है"
 
 #: app/api/home.py
 #, python-format
-msgid "Unknown category: %(name)s. Use a key from config.yml: %(keys)s."
-msgstr "अनजान श्रेणी: %(name)s। config.yml की कोई key इस्तेमाल करें: %(keys)s।"
+msgid "Unknown category: %(name)s. Use one of these keys: %(keys)s."
+msgstr "अज्ञात श्रेणी: %(name)s। इनमें से एक key इस्तेमाल करें: %(keys)s।"
 
 #: app/api/home.py
 #, python-format
@@ -477,10 +477,6 @@ msgid "Not available for this tool"
 msgstr "इस टूल के लिए उपलब्ध नहीं"
 
 #: app/api/tokens.py
-msgid "Who is home"
-msgstr "घर पर कौन है"
-
-#: app/api/tokens.py
 msgid "Everyone's Home or Away"
 msgstr "हर किसी का घर पर या घर से दूर होना"
 
@@ -512,21 +508,21 @@ msgstr "सिर्फ़ पढ़ने के लिए। सूचना H
 msgid "Not available: only the admin can change the notice"
 msgstr "उपलब्ध नहीं: सूचना सिर्फ़ एडमिन बदल सकता है"
 
-#: app/api/tokens.py templates/home.html
+#: app/api/tokens.py templates/home.html templates/settings.html
 msgid "Weather"
 msgstr "मौसम"
 
 #: app/api/tokens.py
-msgid "Current weather, the next 24 hours and 7 days, for the place set in config.yml"
-msgstr "config.yml में दी गई जगह का अभी का मौसम, अगले 24 घंटे और 7 दिन"
+msgid "Current weather, the next 24 hours and 7 days, for the place in the settings"
+msgstr "सेटिंग्स में दी गई जगह का अभी का मौसम, अगले 24 घंटे और 7 दिन"
 
 #: app/api/tokens.py
 msgid "Not available: weather can only be read"
 msgstr "उपलब्ध नहीं: मौसम सिर्फ़ पढ़ा जा सकता है"
 
 #: app/api/tokens.py
-msgid "Weather is switched off in config.yml."
-msgstr "config.yml में मौसम बंद है।"
+msgid "Weather is switched off in the settings."
+msgstr "सेटिंग्स में मौसम बंद है।"
 
 #: app/api/tokens.py templates/calendar.html
 msgid "Reminders"
@@ -668,8 +664,8 @@ msgid "%(name)s is recurring. Restore it on the Trash page in HomeHub."
 msgstr "%(name)s दोहराने वाला है। इसे HomeHub के ट्रैश पेज से वापस लाएं।"
 
 #: app/api/weather.py
-msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
-msgstr "config.yml में मौसम के लिए अक्षांश और देशांतर नहीं दिए गए हैं, इसलिए सिर्फ़ ब्राउज़र ही अपनी जगह का मौसम देख सकता है।"
+msgid "Weather has no latitude and longitude in the settings, so only a browser can look it up for its own location."
+msgstr "सेटिंग्स में मौसम के लिए अक्षांश और देशांतर नहीं हैं, इसलिए केवल ब्राउज़र अपनी जगह का मौसम देख सकता है।"
 
 #: app/api/weather.py
 msgid "The weather service could not be reached. Try again in a few minutes."
@@ -733,6 +729,10 @@ msgid "Token %(name)s revoked. Anything that used it can no longer reach HomeHub
 msgstr "टोकन %(name)s रद्द कर दिया गया। जो कुछ इसे इस्तेमाल करता था, वह अब HomeHub तक नहीं पहुंच सकता।"
 
 #: app/blueprints/auth.py
+msgid "HomeHub is locked: its config.yml is missing."
+msgstr "HomeHub लॉक है: इसकी config.yml नहीं मिल रही।"
+
+#: app/blueprints/auth.py
 msgid "This request came from another website and was blocked."
 msgstr "यह अनुरोध किसी दूसरी वेबसाइट से आया था, इसलिए इसे रोक दिया गया।"
 
@@ -743,18 +743,6 @@ msgstr "लॉग इन हो गया।"
 #: app/blueprints/auth.py
 msgid "Invalid password"
 msgstr "गलत पासवर्ड"
-
-#: app/blueprints/auth.py app/blueprints/backups.py
-#: templates/backup_restore.html
-#, python-format
-msgid "Too many attempts. Try again in %(num)s second."
-msgid_plural "Too many attempts. Try again in %(num)s seconds."
-msgstr[0] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
-msgstr[1] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
-
-#: app/blueprints/auth.py app/blueprints/backups.py
-msgid "Incorrect admin password"
-msgstr "एडमिन पासवर्ड गलत है"
 
 #: app/blueprints/auth.py
 msgid "Logged out."
@@ -1297,7 +1285,7 @@ msgstr "दोहराने का नियम ट्रैश में भ�
 msgid "Only admin can update settings."
 msgstr "सेटिंग सिर्फ़ एडमिन अपडेट कर सकता है।"
 
-#: app/blueprints/expenses.py
+#: app/blueprints/expenses.py app/blueprints/settings.py
 msgid "Settings saved."
 msgstr "सेटिंग सेव हो गईं।"
 
@@ -1647,6 +1635,66 @@ msgstr "यह व्यंजन हटाने की अनुमति न�
 msgid "Repeats"
 msgstr "दोहराएं"
 
+#: app/blueprints/settings.py
+msgid "Only the admin can change the settings."
+msgstr "सेटिंग्स केवल एडमिन बदल सकता है।"
+
+#: app/blueprints/settings.py
+msgid "the admin"
+msgstr "एडमिन"
+
+#: app/blueprints/settings.py
+msgid "The upload limit is a number of megabytes, or 0 for no limit."
+msgstr "अपलोड सीमा मेगाबाइट में एक संख्या है, या बिना सीमा के लिए 0।"
+
+#: app/blueprints/settings.py
+msgid "Your settings are saved in HomeHub. The steps to switch over are at the top of the page."
+msgstr "आपकी सेटिंग्स HomeHub में सेव हो गई हैं। आगे के चरण पेज के ऊपर हैं।"
+
+#: app/blueprints/settings.py
+msgid "There is no config.yml to move settings from."
+msgstr "सेटिंग्स लाने के लिए कोई config.yml नहीं है।"
+
+#: app/blueprints/settings.py
+msgid "The site password is set in config.yml. Change it there."
+msgstr "साइट पासवर्ड config.yml में सेट है। उसे वहीं बदलें।"
+
+#: app/blueprints/settings.py
+msgid "The site password is removed. Everyone on your network can open HomeHub."
+msgstr "साइट पासवर्ड हटा दिया गया। आपके नेटवर्क पर कोई भी HomeHub खोल सकता है।"
+
+#: app/blueprints/settings.py
+msgid "Type the new site password."
+msgstr "नया साइट पासवर्ड लिखें।"
+
+#: app/blueprints/settings.py
+msgid "Site password saved."
+msgstr "साइट पासवर्ड सेव हो गया।"
+
+#: app/blueprints/settings.py
+msgid "Type the new admin password."
+msgstr "नया एडमिन पासवर्ड लिखें।"
+
+#: app/blueprints/settings.py
+msgid "Admin password saved. Other browsers ask for it again."
+msgstr "एडमिन पासवर्ड सेव हो गया। दूसरे ब्राउज़र इसे फिर से पूछेंगे।"
+
+#: app/blueprints/settings.py
+msgid "The calendar feed is set in config.yml. Change it there."
+msgstr "कैलेंडर फ़ीड config.yml में सेट है। उसे वहीं बदलें।"
+
+#: app/blueprints/settings.py
+msgid "The calendar feed is off. Links made before no longer work."
+msgstr "कैलेंडर फ़ीड बंद है। पहले बनाए गए लिंक अब काम नहीं करेंगे।"
+
+#: app/blueprints/setup.py
+msgid "Choose an admin password."
+msgstr "एक एडमिन पासवर्ड चुनें।"
+
+#: app/blueprints/setup.py
+msgid "HomeHub is ready. Choose who you are to begin."
+msgstr "HomeHub तैयार है। शुरू करने के लिए चुनें कि आप कौन हैं।"
+
 #: app/blueprints/shopping.py
 msgid "Write what to buy first."
 msgstr "पहले लिखें कि क्या खरीदना है।"
@@ -1748,15 +1796,18 @@ msgctxt "page"
 msgid "Home"
 msgstr "होम"
 
-#: app/blueprints/search.py app/pages.py app/trash.py templates/calendar.html
+#: app/blueprints/search.py app/pages.py app/settings_form.py app/trash.py
+#: templates/calendar.html
 msgid "Calendar"
 msgstr "कैलेंडर"
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Notes"
 msgstr "नोट्स"
 
-#: app/blueprints/search.py app/pages.py templates/upload.html
+#: app/blueprints/search.py app/pages.py app/settings_form.py
+#: templates/upload.html
 msgid "Shared Cloud"
 msgstr "साझा क्लाउड"
 
@@ -1764,20 +1815,23 @@ msgstr "साझा क्लाउड"
 msgid "Lists"
 msgstr "लिस्ट"
 
-#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py
+#: app/settings_form.py app/trash.py
 msgid "Shopping"
 msgstr "शॉपिंग"
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Chores"
 msgstr "घर के काम"
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Recipes"
 msgstr "व्यंजन"
 
-#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
-#: templates/home.html
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py
+#: app/settings_form.py app/trash.py templates/home.html
 msgid "Expiry"
 msgstr "एक्सपायरी"
 
@@ -1785,8 +1839,8 @@ msgstr "एक्सपायरी"
 msgid "Money"
 msgstr "पैसे"
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
-#: templates/expenses.html templates/expenses_import.html
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py templates/expenses.html templates/expenses_import.html
 #: templates/expenses_recurring.html
 msgid "Expenses"
 msgstr "खर्च"
@@ -1795,21 +1849,208 @@ msgstr "खर्च"
 msgid "Tools"
 msgstr "टूल"
 
-#: app/pages.py templates/shorten.html
+#: app/pages.py app/settings_form.py templates/shorten.html
 msgid "Short links"
 msgstr "छोटे लिंक"
 
-#: app/pages.py
+#: app/pages.py app/settings_form.py
 msgid "Media"
 msgstr "मीडिया"
 
-#: app/pages.py
+#: app/pages.py app/settings_form.py
 msgid "PDF"
 msgstr "पीडीएफ़"
 
-#: app/pages.py templates/qr.html
+#: app/pages.py app/settings_form.py templates/qr.html
 msgid "QR codes"
 msgstr "क्यूआर कोड"
+
+#: app/settings_form.py
+msgid "Reminders and events"
+msgstr "रिमाइंडर और कार्यक्रम"
+
+#: app/settings_form.py
+msgid "Shared and personal notes"
+msgstr "साझा और निजी नोट्स"
+
+#: app/settings_form.py
+msgid "Files for everyone"
+msgstr "सबके लिए फ़ाइलें"
+
+#: app/settings_form.py
+msgid "One list for the household"
+msgstr "पूरे घर की एक सूची"
+
+#: app/settings_form.py
+msgid "To-dos, also repeating ones"
+msgstr "काम, दोहराए जाने वाले भी"
+
+#: app/settings_form.py
+msgid "Recipes with their ingredients"
+msgstr "सामग्री के साथ रेसिपी"
+
+#: app/settings_form.py
+msgid "What to use before it expires"
+msgstr "क्या एक्सपायर होने से पहले इस्तेमाल करना है"
+
+#: app/settings_form.py
+msgid "Spending, splits and budgets"
+msgstr "खर्च, बँटवारा और बजट"
+
+#: app/settings_form.py
+msgid "On the Home page"
+msgstr "होम पेज पर"
+
+#: app/api/tokens.py app/settings_form.py
+msgid "Who is home"
+msgstr "घर पर कौन है"
+
+#: app/settings_form.py
+msgid "A short message per person on the Home page"
+msgstr "होम पेज पर हर व्यक्ति का एक छोटा संदेश"
+
+#: app/settings_form.py templates/expenses_import.html
+msgid "Status"
+msgstr "स्थिति"
+
+#: app/settings_form.py
+msgid "Extra tool"
+msgstr "अतिरिक्त टूल"
+
+#: app/settings_form.py
+msgid "Extra tool: download videos and audio"
+msgstr "अतिरिक्त टूल: वीडियो और ऑडियो डाउनलोड करें"
+
+#: app/settings_form.py
+msgid "Extra tool: make PDF files smaller"
+msgstr "अतिरिक्त टूल: PDF फ़ाइलें छोटी करें"
+
+#: app/settings_form.py
+msgid "Give your household a name."
+msgstr "अपने घर को एक नाम दें।"
+
+#: app/settings_form.py
+msgid "Choose one of the languages in the list."
+msgstr "सूची में से एक भाषा चुनें।"
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is too long. A name can have %(num)s characters."
+msgstr "\"%(name)s\" बहुत लंबा है। नाम में %(num)s अक्षर हो सकते हैं।"
+
+#: app/settings_form.py
+msgid "A name cannot contain <, > or &."
+msgstr "नाम में <, > या & नहीं हो सकता।"
+
+#: app/settings_form.py
+msgid "Give the admin a name."
+msgstr "एडमिन को एक नाम दें।"
+
+#: app/settings_form.py
+#, python-format
+msgid "%(name)s is already a family member. The admin is a separate user and needs a name of its own."
+msgstr "%(name)s पहले से परिवार का सदस्य है। एडमिन एक अलग यूज़र है और उसका अपना नाम होना चाहिए।"
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is the name of the admin, so a family member cannot have it."
+msgstr "\"%(name)s\" एडमिन का नाम है, इसलिए यह परिवार के सदस्य का नहीं हो सकता।"
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is in the list twice. Every family member needs a name of their own."
+msgstr "\"%(name)s\" सूची में दो बार है। परिवार के हर सदस्य का अपना नाम होना चाहिए।"
+
+#: app/settings_form.py
+msgid "Add at least one family member."
+msgstr "परिवार का कम से कम एक सदस्य जोड़ें।"
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(colour)s\" for %(what)s is not a colour HomeHub knows. Use a name such as teal or a code such as #2563eb."
+msgstr "%(what)s के लिए \"%(colour)s\" ऐसा रंग नहीं है जिसे HomeHub जानता हो। teal जैसा नाम या #2563eb जैसा कोड इस्तेमाल करें।"
+
+#: app/settings_form.py
+msgid "The two passwords are not the same."
+msgstr "दोनों पासवर्ड एक जैसे नहीं हैं।"
+
+#: app/settings_form.py
+#, python-format
+msgid "A password needs at least %(num)s characters."
+msgstr "पासवर्ड में कम से कम %(num)s अक्षर होने चाहिए।"
+
+#: app/blueprints/auth.py app/blueprints/backups.py app/settings_form.py
+#: templates/backup_restore.html
+#, python-format
+msgid "Too many attempts. Try again in %(num)s second."
+msgid_plural "Too many attempts. Try again in %(num)s seconds."
+msgstr[0] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
+msgstr[1] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
+
+#: app/blueprints/auth.py app/blueprints/backups.py app/settings_form.py
+msgid "Incorrect admin password"
+msgstr "एडमिन पासवर्ड गलत है"
+
+#: app/settings_form.py
+msgid "The latitude is a number between -90 and 90."
+msgstr "अक्षांश -90 और 90 के बीच की संख्या है।"
+
+#: app/settings_form.py
+msgid "The longitude is a number between -180 and 180."
+msgstr "देशांतर -180 और 180 के बीच की संख्या है।"
+
+#: app/settings_form.py
+msgid "Fill in both the latitude and the longitude, or leave both empty."
+msgstr "अक्षांश और देशांतर दोनों भरें, या दोनों खाली छोड़ें।"
+
+#: app/settings_form.py
+msgid "That is not a time zone. Write it like Asia/Kolkata, or leave it empty."
+msgstr "यह समय क्षेत्र नहीं है। इसे Asia/Kolkata की तरह लिखें, या खाली छोड़ें।"
+
+#: app/settings_form.py
+msgid "Main colour"
+msgstr "मुख्य रंग"
+
+#: app/settings_form.py
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: app/settings_form.py
+msgid "Cards"
+msgstr "कार्ड"
+
+#: app/settings_form.py
+msgctxt "colour"
+msgid "Text"
+msgstr "टेक्स्ट"
+
+#: app/settings_form.py
+msgid "Second colour"
+msgstr "दूसरा रंग"
+
+#: app/settings_form.py templates/base.html
+msgid "Menu"
+msgstr "मेन्यू"
+
+#: app/settings_form.py
+msgid "Menu headings"
+msgstr "मेनू के शीर्षक"
+
+#: app/settings_form.py
+msgid "Menu links"
+msgstr "मेनू के लिंक"
+
+#: app/settings_form.py
+msgid "Menu link borders"
+msgstr "मेनू लिंक के किनारे"
+
+#: app/settings_form.py
+msgid "Current page in the menu"
+msgstr "मेनू में मौजूदा पेज"
+
+#: app/settings_form.py
+msgid "Text of the current page"
+msgstr "मौजूदा पेज का टेक्स्ट"
 
 #: app/trash.py app/undo.py
 msgid "That is no longer in the trash."
@@ -2184,12 +2425,12 @@ msgid "Failed to load weather data"
 msgstr "मौसम की जानकारी लोड नहीं हो सकी"
 
 #: static/js/weather.js
-msgid "Unable to get your location. Please configure coordinates in config.yml"
-msgstr "आपकी लोकेशन नहीं मिल सकी। कृपया config.yml में निर्देशांक सेट करें"
+msgid "Unable to get your location. Please fill in coordinates in the settings"
+msgstr "आपकी जगह का पता नहीं चला। कृपया सेटिंग्स में निर्देशांक भरें"
 
 #: static/js/weather.js
-msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml"
-msgstr "यहां लोकेशन की सुविधा उपलब्ध नहीं है। हो सकता है कि साइट HTTPS पर न चल रही हो या आपका ब्राउज़र इसे सपोर्ट न करता हो। कृपया config.yml में निर्देशांक सेट करें"
+msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please fill in coordinates in the settings"
+msgstr "यहाँ जगह का पता नहीं लगाया जा सकता। शायद साइट HTTPS पर नहीं चल रही, या आपका ब्राउज़र इसे सपोर्ट नहीं करता। कृपया सेटिंग्स में निर्देशांक भरें"
 
 #: templates/_expense_charts.html
 msgid "Show as table"
@@ -2270,6 +2511,7 @@ msgstr "%(name)s के बंटवारे की वैल्यू"
 
 #: templates/_expense_split.html templates/calendar.html
 #: templates/expenses.html templates/expenses_import.html templates/home.html
+#: templates/settings.html
 msgid "Category"
 msgstr "श्रेणी"
 
@@ -2328,6 +2570,26 @@ msgstr "एक्सपायरी %(date)s"
 #: templates/_search_results.html
 msgid "See all results"
 msgstr "सभी नतीजे देखें"
+
+#: templates/_settings_fields.html
+msgid "Colour"
+msgstr "रंग"
+
+#: templates/_settings_fields.html templates/settings.html
+msgid "Remove"
+msgstr "हटाएँ"
+
+#: templates/_settings_fields.html
+msgid "Default"
+msgstr "डिफ़ॉल्ट"
+
+#: templates/_settings_fields.html
+msgid "Set in config.yml"
+msgstr "config.yml में सेट"
+
+#: templates/_settings_fields.html
+msgid "The same password again"
+msgstr "वही पासवर्ड दोबारा"
 
 #: templates/_ui.html templates/base.html templates/calendar.html
 #: templates/expenses.html templates/expenses_recurring.html
@@ -2395,7 +2657,7 @@ msgstr "%(name)s के लिए नया टोकन"
 msgid "Copy this token now. HomeHub keeps only a fingerprint of it and cannot show it again."
 msgstr "यह टोकन अभी कॉपी कर लें। HomeHub इसकी सिर्फ़ एक पहचान (फ़िंगरप्रिंट) रखता है और इसे दोबारा नहीं दिखा सकता।"
 
-#: templates/api_access.html templates/shorten.html
+#: templates/api_access.html templates/settings.html templates/shorten.html
 msgid "Copy"
 msgstr "कॉपी करें"
 
@@ -2412,12 +2674,12 @@ msgid "Keep it secret: anyone with this token can use what it gives access to. I
 msgstr "इसे गुप्त रखें: जिसके पास यह टोकन है, वह इसकी अनुमति वाली हर चीज़ इस्तेमाल कर सकता है। अगर यह लीक हो जाए, तो नीचे से इसे नया बनाएं या रद्द करें।"
 
 #: templates/api_access.html
-msgid "Name"
-msgstr "नाम"
-
-#: templates/api_access.html
 msgid "For example Home Assistant or Hermes"
 msgstr "जैसे Home Assistant या Hermes"
+
+#: templates/api_access.html templates/settings.html templates/setup.html
+msgid "Name"
+msgstr "नाम"
 
 #: templates/api_access.html
 #, python-format
@@ -2504,8 +2766,8 @@ msgid "Created %(time)s"
 msgstr "%(time)s को बनाया गया"
 
 #: templates/api_access.html
-msgid "Switched off in config.yml"
-msgstr "config.yml में बंद है"
+msgid "Switched off in the settings"
+msgstr "सेटिंग्स में बंद है"
 
 #: templates/api_access.html
 msgid "Acts as family members"
@@ -2528,8 +2790,8 @@ msgid "This token has the same name as a family member or the admin, so its chan
 msgstr "इस टोकन का नाम परिवार के किसी सदस्य या एडमिन जैसा है, इसलिए इसके बदलाव उनके लगेंगे। नाम बदलने तक इससे बदलाव नहीं किए जा सकते।"
 
 #: templates/api_access.html
-msgid "Currently reaches nothing: its tools are switched off in config.yml."
-msgstr "अभी यह किसी चीज़ तक नहीं पहुंचता: इसके टूल config.yml में बंद हैं।"
+msgid "Currently reaches nothing: its tools are switched off in the settings."
+msgstr "अभी किसी चीज़ तक नहीं पहुँचता: इसके टूल सेटिंग्स में बंद हैं।"
 
 #: templates/api_access.html
 msgid "Deleting it also deletes its activity history. To keep a copy, download it as CSV first."
@@ -2597,6 +2859,7 @@ msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use
 msgstr "टोकन से Home Assistant, फ़ोन शॉर्टकट, स्क्रिप्ट और AI असिस्टेंट HomeHub इस्तेमाल कर सकते हैं।"
 
 #: templates/api_access_locked.html templates/backups_locked.html
+#: templates/settings_locked.html
 msgid "Set an admin password first"
 msgstr "पहले एडमिन पासवर्ड सेट करें"
 
@@ -2699,7 +2962,8 @@ msgstr "फ़ाइलों के बिना डेटाबेस, या 
 msgid "Before anything is replaced, the current data is saved as a safety backup in the list."
 msgstr "कुछ भी बदलने से पहले, मौजूदा डेटा सूची में एक सुरक्षा बैकअप के रूप में सेव किया जाता है।"
 
-#: templates/backup_restore.html templates/base.html
+#: templates/backup_restore.html templates/base.html templates/settings.html
+#: templates/setup.html
 msgid "Admin password"
 msgstr "एडमिन पासवर्ड"
 
@@ -2847,10 +3111,11 @@ msgid "Backup zip"
 msgstr "बैकअप की ज़िप फ़ाइल"
 
 #: templates/backups.html
-msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
-msgstr "फ़ाइल अपलोड की सीमा से बड़ी है? config.yml में max_upload_mb बढ़ाएं (और HomeHub के आगे लगे किसी रिवर्स प्रॉक्सी की सीमा भी), या सर्वर पर flask restore से डेटा वापस लाएं।"
+msgid "Larger than the upload limit? Raise it in the settings (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+msgstr "अपलोड सीमा से बड़ा है? सीमा सेटिंग्स में बढ़ाएँ (और HomeHub के आगे लगे रिवर्स प्रॉक्सी की भी), या सर्वर पर flask restore से रीस्टोर करें।"
 
 #: templates/backups.html templates/base.html templates/login.html
+#: templates/settings.html
 msgid "Continue"
 msgstr "जारी रखें"
 
@@ -2876,16 +3141,16 @@ msgid "This browser is too old to show HomeHub properly. Please update your brow
 msgstr "यह ब्राउज़र HomeHub को ठीक से दिखाने के लिए बहुत पुराना है। कृपया अपना ब्राउज़र अपडेट करें।"
 
 #: templates/base.html
-msgid "Menu"
-msgstr "मेन्यू"
-
-#: templates/base.html
 msgid "Close menu"
 msgstr "मेन्यू बंद करें"
 
 #: templates/base.html
 msgid "Admin"
 msgstr "एडमिन"
+
+#: templates/base.html templates/settings.html templates/settings_locked.html
+msgid "Settings"
+msgstr "सेटिंग्स"
 
 #: templates/base.html
 msgid "Switch user"
@@ -3072,7 +3337,8 @@ msgstr "विवरण"
 
 #: templates/calendar.html templates/chores.html templates/expenses.html
 #: templates/expenses_recurring.html templates/expiry.html templates/home.html
-#: templates/notes.html templates/recipe_form.html templates/shopping.html
+#: templates/notes.html templates/recipe_form.html templates/settings.html
+#: templates/shopping.html
 msgid "Save"
 msgstr "सेव करें"
 
@@ -3256,6 +3522,22 @@ msgstr "सब कुछ पूरा हो चुका है।"
 #: templates/chores.html templates/shopping.html
 msgid "Show more"
 msgstr "और दिखाएं"
+
+#: templates/config_missing.html
+msgid "HomeHub is locked"
+msgstr "HomeHub लॉक है"
+
+#: templates/config_missing.html
+msgid "The file config.yml is missing on the server. The site password was in it, so HomeHub stays closed until the file is back. Your data is safe."
+msgstr "सर्वर पर config.yml फ़ाइल नहीं मिल रही। साइट पासवर्ड उसी में था, इसलिए फ़ाइल वापस आने तक HomeHub बंद रहेगा। आपका डेटा सुरक्षित है।"
+
+#: templates/config_missing.html
+msgid "On the server, put config.yml back in the HomeHub folder, and check that compose.yml still mentions it. If there is an empty folder with that name, delete it first. Then run:"
+msgstr "सर्वर पर config.yml को HomeHub फ़ोल्डर में वापस रखें, और देखें कि compose.yml में उसका ज़िक्र अब भी है। अगर उस नाम का खाली फ़ोल्डर है, तो पहले उसे हटाएँ। फिर चलाएँ:"
+
+#: templates/config_missing.html
+msgid "If the file is lost, write a new config.yml with one line and the password you want, such as password: \"your password\". Everything else can be filled in on the settings page."
+msgstr "अगर फ़ाइल खो गई है, तो नई config.yml में एक लाइन और अपना पासवर्ड लिखें, जैसे password: \"your password\"। बाकी सब सेटिंग्स पेज पर भरा जा सकता है।"
 
 #: templates/expenses.html
 msgid "Add expense"
@@ -3667,10 +3949,6 @@ msgstr "जो पंक्तियां किसी सेव किए ग�
 #: templates/expenses_import.html
 msgid "Import"
 msgstr "इंपोर्ट करें"
-
-#: templates/expenses_import.html
-msgid "Status"
-msgstr "स्थिति"
 
 #: templates/expenses_import.html
 #, python-format
@@ -4323,6 +4601,323 @@ msgstr "मूल व्यंजन-विधि देखें"
 msgid "Delete this recipe?"
 msgstr "क्या यह व्यंजन हटा दें?"
 
+#: templates/settings.html
+msgid "How HomeHub looks and works for the whole household."
+msgstr "पूरे घर के लिए HomeHub कैसा दिखे और कैसे काम करे।"
+
+#: templates/settings.html
+msgid "Guide"
+msgstr "गाइड"
+
+#: templates/settings.html
+msgid "Your settings are saved in HomeHub"
+msgstr "आपकी सेटिंग्स HomeHub में सेव हैं"
+
+#: templates/settings.html
+msgid "config.yml still takes priority while it is there. To change its settings here, run these commands on the server, in the HomeHub folder:"
+msgstr "जब तक config.yml मौजूद है, उसी को प्राथमिकता मिलती है। उसकी सेटिंग्स यहाँ बदलने के लिए सर्वर पर HomeHub फ़ोल्डर में ये कमांड चलाएँ:"
+
+#: templates/settings.html
+msgid "HomeHub then starts with the same settings, passwords included. Docker makes an empty folder called config.yml; leave it, or remove the config.yml line from compose.yml. To go back, stop HomeHub, delete that folder and give the file its old name."
+msgstr "इसके बाद HomeHub उन्हीं सेटिंग्स और पासवर्ड के साथ शुरू होता है। Docker config.yml नाम का खाली फ़ोल्डर बनाता है; उसे रहने दें, या compose.yml से config.yml वाली लाइन हटा दें। वापस जाने के लिए HomeHub बंद करें, वह फ़ोल्डर हटाएँ और फ़ाइल को उसका पुराना नाम दें।"
+
+#: templates/settings.html
+msgid "These settings come from config.yml"
+msgstr "ये सेटिंग्स config.yml से आती हैं"
+
+#: templates/settings.html
+msgid "config.yml always takes priority. To change these settings here, move them to HomeHub. Nothing changes until you take the file away afterwards."
+msgstr "config.yml को हमेशा प्राथमिकता मिलती है। इन सेटिंग्स को यहाँ बदलने के लिए इन्हें HomeHub में ले आएँ। जब तक आप बाद में फ़ाइल नहीं हटाते, कुछ नहीं बदलता।"
+
+#: templates/settings.html
+msgid "Move my settings"
+msgstr "मेरी सेटिंग्स ले आएँ"
+
+#: templates/settings.html
+msgid "config.yml is missing"
+msgstr "config.yml नहीं मिल रही"
+
+#: templates/settings.html
+msgid "HomeHub used a config.yml before. It is gone, so standard settings are in use. Put the file back to return to yours, or change them here."
+msgstr "HomeHub पहले config.yml इस्तेमाल करता था। वह अब नहीं है, इसलिए सामान्य सेटिंग्स चल रही हैं। अपनी सेटिंग्स के लिए फ़ाइल वापस रखें, या उन्हें यहाँ बदलें।"
+
+#: templates/settings.html
+msgid "Household"
+msgstr "घर"
+
+#: templates/settings.html templates/setup.html
+msgid "Family members"
+msgstr "परिवार के सदस्य"
+
+#: templates/settings.html templates/setup.html
+msgid "Features"
+msgstr "सुविधाएँ"
+
+#: templates/settings.html
+msgid "Passwords"
+msgstr "पासवर्ड"
+
+#: templates/settings.html
+msgid "Calendar and reminders"
+msgstr "कैलेंडर और रिमाइंडर"
+
+#: templates/settings.html
+msgid "Calendar feed"
+msgstr "कैलेंडर फ़ीड"
+
+#: templates/settings.html
+msgid "Uploads"
+msgstr "अपलोड"
+
+#: templates/settings.html
+msgid "Colours"
+msgstr "रंग"
+
+#: templates/settings.html templates/setup.html
+msgid "Household name"
+msgstr "घर का नाम"
+
+#: templates/settings.html templates/setup.html
+msgid "Language"
+msgstr "भाषा"
+
+#: templates/settings.html
+msgid "Name of the admin"
+msgstr "एडमिन का नाम"
+
+#: templates/settings.html
+msgid "The admin's colour in charts"
+msgstr "चार्ट में एडमिन का रंग"
+
+#: templates/settings.html
+msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
+msgstr "यहाँ नया नाम लिखने से पहले से सेव चीज़ों में किसी का नाम नहीं बदलता। किसी को हटाने पर उनकी जोड़ी हुई हर चीज़ बनी रहती है।"
+
+#: templates/settings.html templates/setup.html
+msgid "Add a family member"
+msgstr "परिवार का सदस्य जोड़ें"
+
+#: templates/settings.html
+msgid "A feature that is off leaves the menu. Everything saved in it is kept."
+msgstr "बंद सुविधा मेनू से हट जाती है। उसमें सेव सब कुछ बना रहता है।"
+
+#: templates/settings.html templates/setup.html
+msgid "Site password"
+msgstr "साइट पासवर्ड"
+
+#: templates/settings.html
+msgid "HomeHub asks for the site password once in every browser."
+msgstr "HomeHub हर ब्राउज़र में एक बार साइट पासवर्ड पूछता है।"
+
+#: templates/settings.html
+msgid "There is no site password, so anyone on your network can open HomeHub."
+msgstr "कोई साइट पासवर्ड नहीं है, इसलिए आपके नेटवर्क पर कोई भी HomeHub खोल सकता है।"
+
+#: templates/settings.html
+msgid "New site password"
+msgstr "नया साइट पासवर्ड"
+
+#: templates/settings.html
+msgid "Save site password"
+msgstr "साइट पासवर्ड सेव करें"
+
+#: templates/settings.html
+msgid "Remove site password"
+msgstr "साइट पासवर्ड हटाएँ"
+
+#: templates/settings.html
+msgid "Remove the site password? Anyone on your network can then open HomeHub."
+msgstr "साइट पासवर्ड हटाएँ? फिर आपके नेटवर्क पर कोई भी HomeHub खोल सकेगा।"
+
+#: templates/settings.html
+msgid "Opens settings, budgets, backups and API access."
+msgstr "सेटिंग्स, बजट, बैकअप और API एक्सेस खोलता है।"
+
+#: templates/settings.html
+msgid "Current admin password"
+msgstr "मौजूदा एडमिन पासवर्ड"
+
+#: templates/settings.html
+msgid "New admin password"
+msgstr "नया एडमिन पासवर्ड"
+
+#: templates/settings.html
+msgid "Save admin password"
+msgstr "एडमिन पासवर्ड सेव करें"
+
+#: templates/settings.html
+msgid "Times"
+msgstr "समय"
+
+#: templates/settings.html
+msgid "The week starts on"
+msgstr "सप्ताह की शुरुआत"
+
+#: templates/settings.html
+msgid "Reminder categories"
+msgstr "रिमाइंडर की श्रेणियाँ"
+
+#: templates/settings.html
+msgid "Add a category"
+msgstr "श्रेणी जोड़ें"
+
+#: templates/settings.html
+msgid "Shows your reminders in the calendar app of a phone or computer, with alerts. Anyone who has the link can read them."
+msgstr "आपके रिमाइंडर फ़ोन या कंप्यूटर के कैलेंडर ऐप में अलर्ट के साथ दिखाता है। जिसके पास लिंक है, वह उन्हें पढ़ सकता है।"
+
+#: templates/settings.html
+msgid "Copy this link now and add it to your calendar app as a subscription. HomeHub does not show it again."
+msgstr "यह लिंक अभी कॉपी करें और अपने कैलेंडर ऐप में सब्सक्रिप्शन के रूप में जोड़ें। HomeHub इसे दोबारा नहीं दिखाता।"
+
+#: templates/settings.html
+msgid "The calendar feed is on."
+msgstr "कैलेंडर फ़ीड चालू है।"
+
+#: templates/settings.html
+msgid "The calendar feed is off."
+msgstr "कैलेंडर फ़ीड बंद है।"
+
+#: templates/settings.html
+msgid "Links made before stop working. Continue?"
+msgstr "पहले बनाए गए लिंक काम करना बंद कर देंगे। जारी रखें?"
+
+#: templates/settings.html
+msgid "Make a new link"
+msgstr "नया लिंक बनाएँ"
+
+#: templates/settings.html
+msgid "Switch on and make a link"
+msgstr "चालू करें और लिंक बनाएँ"
+
+#: templates/settings.html
+msgid "Switch off"
+msgstr "बंद करें"
+
+#: templates/settings.html
+msgid "Phone alerts for reminders"
+msgstr "रिमाइंडर के लिए फ़ोन अलर्ट"
+
+#: templates/settings.html
+msgid "From Open-Meteo, without an account. Without a place, HomeHub asks the browser where it is."
+msgstr "Open-Meteo से, बिना खाते के। जगह न देने पर HomeHub ब्राउज़र से पूछता है कि वह कहाँ है।"
+
+#: templates/settings.html
+msgid "Show the weather on the Home page"
+msgstr "होम पेज पर मौसम दिखाएँ"
+
+#: templates/settings.html
+msgid "Latitude"
+msgstr "अक्षांश"
+
+#: templates/settings.html
+msgid "Longitude"
+msgstr "देशांतर"
+
+#: templates/settings.html
+msgid "Name of the place"
+msgstr "जगह का नाम"
+
+#: templates/settings.html
+msgid "Time zone"
+msgstr "समय क्षेत्र"
+
+#: templates/settings.html
+msgid "Found by itself"
+msgstr "अपने आप पता चलता है"
+
+#: templates/settings.html
+msgid "Units"
+msgstr "इकाइयाँ"
+
+#: templates/settings.html
+msgid "Celsius and kilometres"
+msgstr "सेल्सियस और किलोमीटर"
+
+#: templates/settings.html
+msgid "Fahrenheit and miles"
+msgstr "फ़ारेनहाइट और मील"
+
+#: templates/settings.html
+msgid "Details"
+msgstr "विवरण"
+
+#: templates/settings.html
+msgid "The weather now"
+msgstr "अभी का मौसम"
+
+#: templates/settings.html
+msgid "Now and the forecast for today"
+msgstr "अभी का और आज का पूर्वानुमान"
+
+#: templates/settings.html
+msgid "Largest upload in MB"
+msgstr "सबसे बड़ा अपलोड (MB)"
+
+#: templates/settings.html
+msgid "For Shared Cloud, PDFs and backups. 0 removes the limit."
+msgstr "साझा क्लाउड, PDF और बैकअप के लिए। 0 से सीमा हट जाती है।"
+
+#: templates/settings.html
+msgid "A colour name such as teal or a code such as #2563eb. Leave a field empty for the colour HomeHub comes with. Dark mode uses its own shades."
+msgstr "teal जैसा रंग का नाम या #2563eb जैसा कोड। HomeHub के अपने रंग के लिए खाली छोड़ें। डार्क मोड अपने शेड इस्तेमाल करता है।"
+
+#: templates/settings_locked.html
+msgid "Whoever opens this page can change passwords and family members, so it needs an admin password. On the server, run:"
+msgstr "जो यह पेज खोलता है वह पासवर्ड और परिवार के सदस्य बदल सकता है, इसलिए इसे एडमिन पासवर्ड चाहिए। सर्वर पर चलाएँ:"
+
+#: templates/settings_locked.html
+msgid "Then switch to the admin user, unlock it, and open Settings in the menu again."
+msgstr "फिर एडमिन यूज़र पर जाएँ, उसे अनलॉक करें और मेनू में सेटिंग्स फिर से खोलें।"
+
+#: templates/settings_locked.html
+#, python-format
+msgid "Until then, settings can be changed in config.yml. More about both is in the %(link)s."
+msgstr "तब तक सेटिंग्स config.yml में बदली जा सकती हैं। दोनों के बारे में और जानकारी %(link)s में है।"
+
+#: templates/setup.html
+msgid "Set up HomeHub"
+msgstr "HomeHub सेट करें"
+
+#: templates/setup.html
+msgid "This takes a minute. You can change everything later in the settings."
+msgstr "इसमें एक मिनट लगता है। आप बाद में सब कुछ सेटिंग्स में बदल सकते हैं।"
+
+#: templates/setup.html
+msgid "Your household"
+msgstr "आपका घर"
+
+#: templates/setup.html
+msgid "For example The Smiths"
+msgstr "जैसे शर्मा परिवार"
+
+#: templates/setup.html
+msgid "Everyone who uses HomeHub, you too. Each person picks their name from this list."
+msgstr "HomeHub इस्तेमाल करने वाला हर व्यक्ति, आप भी। हर कोई इस सूची से अपना नाम चुनता है।"
+
+#: templates/setup.html
+msgid "An admin password was already set on the server. Enter it to go on."
+msgstr "सर्वर पर एडमिन पासवर्ड पहले से सेट है। आगे बढ़ने के लिए उसे लिखें।"
+
+#: templates/setup.html
+msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
+msgstr "एडमिन, Administrator नाम का एक अलग यूज़र है, सेटिंग्स, बजट और बैकअप के लिए। यह पासवर्ड उसे खोलता है।"
+
+#: templates/setup.html
+msgid "optional"
+msgstr "वैकल्पिक"
+
+#: templates/setup.html
+msgid "Asked once in every browser. Without it, anyone on your network can open HomeHub."
+msgstr "हर ब्राउज़र में एक बार पूछा जाता है। इसके बिना आपके नेटवर्क पर कोई भी HomeHub खोल सकता है।"
+
+#: templates/setup.html
+msgid "Switch off what you do not need."
+msgstr "जो नहीं चाहिए उसे बंद करें।"
+
+#: templates/setup.html
+msgid "Start using HomeHub"
+msgstr "HomeHub शुरू करें"
+
 #: templates/shopping.html
 #, python-format
 msgid "Undo purchased: %(item)s"
@@ -4396,8 +4991,16 @@ msgid "You can turn it on in config.yml. Everything saved in it is kept."
 msgstr "आप इसे config.yml में चालू कर सकते हैं। इसमें सहेजी गई हर चीज़ सुरक्षित है।"
 
 #: templates/switched_off.html
+msgid "You can turn it on in the settings. Everything saved in it is kept."
+msgstr "आप इसे सेटिंग्स में चालू कर सकते हैं। इसमें सेव सब कुछ बना रहता है।"
+
+#: templates/switched_off.html
 msgid "Ask your admin to turn it on. Everything saved in it is kept."
 msgstr "इसे चालू करने के लिए अपने एडमिन से कहें। इसमें सहेजी गई हर चीज़ सुरक्षित है।"
+
+#: templates/switched_off.html
+msgid "Open settings"
+msgstr "सेटिंग्स खोलें"
 
 #: templates/switched_off.html
 msgid "Go to Home"
@@ -5535,5 +6138,35 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 #~ msgstr "यह सुविधा config.yml में बंद है। इसमें सेव की गई चीज़ें सुरक्षित हैं।"
 
 #~ msgid "Searches: %(places)s"
+#~ msgstr ""
+
+#~ msgid "Unknown category: %(name)s. Use a key from config.yml: %(keys)s."
+#~ msgstr "अनजान श्रेणी: %(name)s। config.yml की कोई key इस्तेमाल करें: %(keys)s।"
+
+#~ msgid "Current weather, the next 24 hours and 7 days, for the place set in config.yml"
+#~ msgstr "config.yml में दी गई जगह का अभी का मौसम, अगले 24 घंटे और 7 दिन"
+
+#~ msgid "Weather is switched off in config.yml."
+#~ msgstr "config.yml में मौसम बंद है।"
+
+#~ msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
+#~ msgstr "config.yml में मौसम के लिए अक्षांश और देशांतर नहीं दिए गए हैं, इसलिए सिर्फ़ ब्राउज़र ही अपनी जगह का मौसम देख सकता है।"
+
+#~ msgid "Unable to get your location. Please configure coordinates in config.yml"
+#~ msgstr "आपकी लोकेशन नहीं मिल सकी। कृपया config.yml में निर्देशांक सेट करें"
+
+#~ msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml"
+#~ msgstr "यहां लोकेशन की सुविधा उपलब्ध नहीं है। हो सकता है कि साइट HTTPS पर न चल रही हो या आपका ब्राउज़र इसे सपोर्ट न करता हो। कृपया config.yml में निर्देशांक सेट करें"
+
+#~ msgid "Switched off in config.yml"
+#~ msgstr "config.yml में बंद है"
+
+#~ msgid "Currently reaches nothing: its tools are switched off in config.yml."
+#~ msgstr "अभी यह किसी चीज़ तक नहीं पहुंचता: इसके टूल config.yml में बंद हैं।"
+
+#~ msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+#~ msgstr "फ़ाइल अपलोड की सीमा से बड़ी है? config.yml में max_upload_mb बढ़ाएं (और HomeHub के आगे लगे किसी रिवर्स प्रॉक्सी की सीमा भी), या सर्वर पर flask restore से डेटा वापस लाएं।"
+
+#~ msgid "What is in config.yml always takes priority. To change it here, move it to HomeHub. Nothing changes until you take the file away afterwards."
 #~ msgstr ""
 

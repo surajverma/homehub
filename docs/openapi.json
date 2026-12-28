@@ -109,7 +109,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -173,7 +173,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -278,7 +278,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -342,7 +342,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -433,7 +433,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -497,7 +497,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -596,7 +596,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -647,7 +647,7 @@
                   "category": {
                     "type": "string",
                     "maxLength": 64,
-                    "description": "Optional category key from config.yml (reminders > categories), for example health."
+                    "description": "Optional category key from the settings (reminders > categories), for example health."
                   },
                   "by": {
                     "type": "string",
@@ -706,7 +706,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -806,7 +806,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -900,7 +900,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -975,7 +975,7 @@
                   "category": {
                     "type": "string",
                     "maxLength": 64,
-                    "description": "Category key from config.yml (reminders > categories); empty clears it."
+                    "description": "Category key from the settings (reminders > categories); empty clears it."
                   },
                   "by": {
                     "type": "string",
@@ -1030,7 +1030,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1094,7 +1094,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1192,7 +1192,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1292,7 +1292,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1356,7 +1356,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1459,7 +1459,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1559,7 +1559,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1623,7 +1623,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1712,7 +1712,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1776,7 +1776,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1889,7 +1889,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1953,7 +1953,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2048,7 +2048,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2156,7 +2156,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2248,7 +2248,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2374,7 +2374,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2466,7 +2466,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2599,7 +2599,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2691,7 +2691,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2795,7 +2795,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2899,7 +2899,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2925,7 +2925,7 @@
       "get": {
         "operationId": "weather_get",
         "summary": "Weather",
-        "description": "The weather at home, from Open-Meteo for the place set in config.yml (the same data as the Home page): current conditions, the next 24 hours and the next 7 days, with descriptions in the household language and the units used. HomeHub keeps it for 15 minutes before asking again. It never says where the home is and takes no location.",
+        "description": "The weather at home, from Open-Meteo for the place in the settings (the same data as the Home page): current conditions, the next 24 hours and the next 7 days, with descriptions in the household language and the units used. HomeHub keeps it for 15 minutes before asking again. It never says where the home is and takes no location.",
         "tags": [
           "Weather"
         ],
@@ -2973,7 +2973,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2983,7 +2983,7 @@
             }
           },
           "409": {
-            "description": "No latitude and longitude in config.yml, so HomeHub cannot look the weather up.",
+            "description": "No latitude and longitude in the settings, so HomeHub cannot look the weather up.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3057,7 +3057,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3153,7 +3153,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3271,7 +3271,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3391,7 +3391,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3513,7 +3513,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3617,7 +3617,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3711,7 +3711,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3806,7 +3806,7 @@
             }
           },
           "404": {
-            "description": "Not found, or the tool is switched off in config.yml.",
+            "description": "Not found, or the tool is switched off in the settings.",
             "content": {
               "application/json": {
                 "schema": {

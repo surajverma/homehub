@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _('HomeHub is locked') }}{% endblock %}
+{% block content %}
+<div class="setup">
+    <p class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">HomeHub</span></p>
+    <div class="card space-y-3 text-sm" id="configMissing">
+        <h1 class="page-title">{{ _('HomeHub is locked') }}</h1>
+        <p>{{ _('The file config.yml is missing on the server. The site password was in it, so HomeHub stays closed until the file is back. Your data is safe.') }}</p>
+        <p>{{ _('On the server, put config.yml back in the HomeHub folder, and check that compose.yml still mentions it. If there is an empty folder with that name, delete it first. Then run:') }}</p>
+        <pre class="code-block">docker compose down
+docker compose up -d</pre>
+        <p class="field-hint">{{ _('If the file is lost, write a new config.yml with one line and the password you want, such as password: "your password". Everything else can be filled in on the settings page.') }}</p>
+    </div>
+</div>
+{% endblock %}

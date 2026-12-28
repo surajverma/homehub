@@ -149,6 +149,7 @@
                 {% endfor %}
                 <div id="sidebarAdmin" class="admin-only">
                     <p class="nav-group">{{ _('Admin') }}</p>
+                    {{ nav_link('/admin/settings', 'fa-gear', _('Settings'), **{'data-user-link': true}) }}
                     {{ nav_link('/admin/backups', 'fa-box-archive', _('Backups'), **{'data-user-link': true}) }}
                     {{ nav_link('/admin/api', 'fa-key', _('API access'), **{'data-user-link': true}) }}
                 </div>

@@ -92,7 +92,7 @@
                 {%- if t.last_used_at %}<span title="{{ t.last_used_at|localtime }}">{{ _('Last used %(time)s', time=t.last_used_at|short_time) }}</span>{% else %}<span>{{ _('Not used yet') }}</span>{% endif %}
                 <span title="{{ t.created_at|localtime }}">{{ _('Created %(time)s', time=t.created_at|short_time) }}</span><code>{{ t.prefix }}…</code></div>
             <div class="row-meta token-access">
-                {%- for a in item.access %}<span {% if not a.enabled %}class="line-through" title="{{ _('Switched off in config.yml') }}"{% endif %}>{{ a.label }}: {{ a.level }}</span>{% endfor %}</div>
+                {%- for a in item.access %}<span {% if not a.enabled %}class="line-through" title="{{ _('Switched off in the settings') }}"{% endif %}>{{ a.label }}: {{ a.level }}</span>{% endfor %}</div>
             {% if t.act_as_members or item.can_delete %}
             <div class="row-meta">
                 {%- if t.act_as_members %}<span>{{ _('Acts as family members') }}</span>{% endif %}
@@ -100,7 +100,7 @@
             {% endif %}
             {% if item.delete_reminders_only %}<p class="field-hint token-delete-scope">{{ _('Made when Allow deleting covered reminders only, so it still does. To let a client delete in other tools too, create a new token.') }}</p>{% endif %}
             {% if item.name_clash %}<p class="field-hint is-late token-name-clash" role="note">{{ _('This token has the same name as a family member or the admin, so its changes would look like theirs. Writes are blocked until it is renamed.') }}</p>{% endif %}
-            {% if item.reaches_nothing and not t.revoked_at %}<p class="field-hint is-soon">{{ _('Currently reaches nothing: its tools are switched off in config.yml.') }}</p>{% endif %}
+            {% if item.reaches_nothing and not t.revoked_at %}<p class="field-hint is-soon">{{ _('Currently reaches nothing: its tools are switched off in the settings.') }}</p>{% endif %}
             {% if t.revoked_at and item.activity_total %}<p class="field-hint token-delete-hint">{{ _('Deleting it also deletes its activity history. To keep a copy, download it as CSV first.') }}</p>{% endif %}
             <details class="mt-1">
                 <summary class="quiet-summary -ml-1">{{ _('Recent activity') }} ({{ item.activity_total }})</summary>

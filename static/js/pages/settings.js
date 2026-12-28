@@ -1,0 +1,57 @@
+// The setup screen and the settings page: rows that are added and removed, and the colour picker beside a colour field
+(function(){
+    const context = document.createElement('canvas').getContext('2d');
+
+    // Any CSS colour as #rrggbb, which is all a colour picker understands; null when it is not one
+    function asHex(value){
+        if (!value || !CSS.supports('color', value)) return null;
+        context.fillStyle = '#000000';
+        context.fillStyle = value;
+        return /^#[0-9a-f]{6}$/.test(context.fillStyle) ? context.fillStyle : null;
+    }
+
+    function showColour(field){
+        const picker = field.querySelector('[data-colour-picker]');
+        const hex = asHex(field.querySelector('input[type="text"]').value.trim());
+        picker.value = hex || '#888888';
+        picker.classList.toggle('is-unset', !hex);
+    }
+
+    function showColours(){ document.querySelectorAll('.colour-input').forEach(showColour); }
+    if (window.HomeHub && HomeHub.onPage) HomeHub.onPage(showColours); else showColours();
+
+    document.addEventListener('input', function(ev){
+        const field = ev.target.closest('.colour-input');
+        if (!field) return;
+        if (ev.target.matches('[data-colour-picker]')) field.querySelector('input[type="text"]').value = ev.target.value;
+        showColour(field);
+    });
+
+    document.addEventListener('click', function(ev){
+        const add = ev.target.closest('[data-add-row]');
+        if (add){
+            const template = document.getElementById(add.dataset.addRow);
+            const list = document.getElementById(add.dataset.addRow + 's');
+            list.appendChild(template.content.cloneNode(true));
+            list.lastElementChild.querySelectorAll('.colour-input').forEach(showColour);
+            list.lastElementChild.querySelector('input[type="text"]').focus();
+            return;
+        }
+        const remove = ev.target.closest('[data-remove-row]');
+        if (remove){
+            const row = remove.closest('.edit-row');
+            const near = row.nextElementSibling || row.previousElementSibling;
+            row.remove();
+            if (near) near.querySelector('input[type="text"]').focus();
+        }
+    });
+
+    // Enter in a row adds the next one instead of sending a list that is not finished
+    document.addEventListener('keydown', function(ev){
+        if (ev.key !== 'Enter' || ev.isComposing || !ev.target.matches('.edit-row > input[type="text"]')) return;
+        ev.preventDefault();
+        const next = ev.target.closest('.edit-row').nextElementSibling;
+        if (next) next.querySelector('input[type="text"]').focus();
+        else document.querySelector('[data-add-row="' + ev.target.closest('.edit-rows').id.replace(/s$/, '') + '"]').click();
+    });
+})();

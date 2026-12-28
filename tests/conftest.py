@@ -8,7 +8,7 @@ from werkzeug.routing import Rule
 
 from app import config as config_module
 
-EXAMPLE_CONFIG = os.path.join(config_module.BASE_DIR, 'config-example.yml')
+HOUSEHOLD_CONFIG = os.path.join(os.path.dirname(__file__), 'household.yml')
 
 # --- Speed ---
 # Most of the suite's time went on two things that say nothing about HomeHub itself:
@@ -71,28 +71,15 @@ def _cached_compile_builder(self, append_unknown=True):
 Rule._compile_builder = _cached_compile_builder
 
 
-@pytest.fixture(scope='session')
-def example_config_path(tmp_path_factory):
-    """config-example.yml with the extra tools switched on, because a feature that is off answers "not found"."""
-    path = tmp_path_factory.mktemp('config') / 'config.yml'
-    with open(EXAMPLE_CONFIG, encoding='utf-8') as f:
-        text = f.read()
-    for tool in ('url_shortener', 'media_downloader', 'pdf_compressor', 'qr_generator'):
-        assert f'  {tool}: false' in text
-        text = text.replace(f'  {tool}: false', f'  {tool}: true')
-    path.write_text(text, encoding='utf-8')
-    return str(path)
-
-
 @pytest.fixture(autouse=True)
-def isolated_config(example_config_path, monkeypatch):
-    """Run every test against a copy of config-example.yml, never the developer's own config.yml.
+def isolated_config(monkeypatch):
+    """Run every test against tests/household.yml, never the developer's own config.yml.
 
     The app re-reads config.yml on each request, so a local site password or language would
     otherwise change what the tests see; a fresh checkout has no config.yml at all.
     Tests that need other settings point CONFIG_PATH at their own file.
     """
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', example_config_path)
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', HOUSEHOLD_CONFIG)
     monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
 
 

@@ -1,0 +1,14 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Settings') }}{% endblock %}
+
+{% block content %}
+<div class="card add-card max-w-3xl space-y-3 text-sm" id="settingsLocked">
+    <h2 class="section-title"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ _('Set an admin password first') }}</h2>
+    <p>{{ _('Whoever opens this page can change passwords and family members, so it needs an admin password. On the server, run:') }}</p>
+    <pre class="code-block">docker exec -it homehub flask set-admin-password</pre>
+    <p>{{ _('Then switch to the admin user, unlock it, and open Settings in the menu again.') }}</p>
+    {% set guide_link %}<a href="{{ guide_url }}" target="_blank" rel="noopener noreferrer" class="text-link">README</a>{% endset -%}
+    <p class="field-hint">{{ _('Until then, settings can be changed in config.yml. More about both is in the %(link)s.')|html_params(link=guide_link) }}</p>
+</div>
+{% endblock %}

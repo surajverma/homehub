@@ -1,0 +1,38 @@
+{# Fields shared by the setup screen and the settings page #}
+
+{# One person or category of a list whose rows can be added and removed (settings.js) #}
+{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false) %}
+<li class="edit-row">
+    {% if key is not none %}<input type="hidden" name="{{ kind }}_key" value="{{ key }}">{% endif %}
+    <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}>
+    {% if colour is not none %}{{ colour_input(kind ~ '_color', _('Colour'), colour, locked) }}{% endif %}
+    {% if not locked %}<button type="button" class="btn btn-ghost btn-icon btn-danger-text" data-remove-row title="{{ _('Remove') }}" aria-label="{{ _('Remove') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{% endif %}
+</li>
+{% endmacro %}
+
+{# The colour as text (a name or #2563eb), with a picker beside it that writes there #}
+{% macro colour_input(name, label, value='', locked=false, id=none) %}
+<span class="colour-input"><input type="color" data-colour-picker tabindex="-1" aria-hidden="true"{{ ' disabled' if locked }}><input type="text" name="{{ name }}"{% if id %} id="{{ id }}"{% endif %} value="{{ value }}" maxlength="80" placeholder="{{ _('Default') }}" aria-label="{{ label }}" autocomplete="off" spellcheck="false"{{ ' disabled' if locked }}></span>
+{% endmacro %}
+
+{% macro add_row(template, label) %}<button type="button" class="btn btn-secondary btn-sm mt-2" data-add-row="{{ template }}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ label }}</button>{% endmacro %}
+
+{# A checkbox per feature. ``locked`` are the ones config.yml decides; when that is all of them, the card says it #}
+{% macro feature_boxes(features, chosen, locked=[]) %}
+<div class="grid gap-x-6 sm:grid-cols-2">
+    {% for name, icon, label, about in features %}
+    <label class="option">
+        <input type="checkbox" name="feature" value="{{ name }}"{{ ' checked' if name in chosen }}{{ ' disabled' if name in locked }}>
+        <span><i class="fa-solid {{ icon }} option-icon" aria-hidden="true"></i>{{ label }}{% if name in locked and locked|length < features|length %} {{ file_tag() }}{% endif %}<span class="field-hint block">{{ about }}</span></span>
+    </label>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro file_tag() %}<span class="file-tag"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ _('Set in config.yml') }}</span>{% endmacro %}
+
+{# A new password, typed twice #}
+{% macro new_password(name, label, minimum, required=false, autocomplete='new-password') %}
+<label><span class="field-label">{{ label }}</span><input type="password" name="{{ name }}" class="w-full" minlength="{{ minimum }}" autocomplete="{{ autocomplete }}"{{ ' required' if required }}></label>
+<label><span class="field-label">{{ _('The same password again') }}</span><input type="password" name="{{ name }}_repeat" class="w-full" minlength="{{ minimum }}" autocomplete="{{ autocomplete }}"{{ ' required' if required }}></label>
+{% endmacro %}

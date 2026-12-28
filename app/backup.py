@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from contextlib import closing
 from datetime import datetime, timezone
 
 import yaml
@@ -50,6 +51,8 @@ STALE_PART_SECONDS = 600
 STALE_UPLOAD_SECONDS = 6 * 3600
 # Safety backups kept in data/backups/; older ones are removed when a new one is made
 KEEP_SAFETY_BACKUPS = 3
+# The row of app_setting with the settings saved in the app (settings.SAVED_KEY)
+SAVED_SETTINGS_KEY = 'household_settings'
 _CHUNK = 1024 * 1024
 
 
@@ -399,6 +402,28 @@ def _replace_folder_contents(staged: str, target: str) -> None:
             shutil.move(os.path.join(staged, name), os.path.join(target, name))
 
 
+def _saved_settings(db_path: str) -> str | None:
+    """The settings saved in the app (app/settings.py), or None."""
+    if not os.path.isfile(db_path):
+        return None
+    with closing(sqlite3.connect(db_path, timeout=30)) as conn:
+        try:
+            row = conn.execute('SELECT value FROM app_setting WHERE key=?', (SAVED_SETTINGS_KEY,)).fetchone()
+        except sqlite3.OperationalError:
+            return None  # an old database without that table
+    return row[0] if row else None
+
+
+def _keep_settings(db_path: str, current: str | None) -> None:
+    """A backup from before the settings page has no settings in it. Those of now stay in that case, or a restore
+    would lose the family's names and open a HomeHub that has a site password."""
+    if not current or _saved_settings(db_path):
+        return
+    with closing(sqlite3.connect(db_path, timeout=30)) as conn, conn:
+        conn.execute('CREATE TABLE IF NOT EXISTS app_setting (key TEXT PRIMARY KEY, value TEXT)')
+        conn.execute('INSERT OR REPLACE INTO app_setting(key, value) VALUES(?, ?)', (SAVED_SETTINGS_KEY, current))
+
+
 def restore_backup(zip_path: str, base_dir: str | None = None, parts=None, safety_backup: bool = True,
                    progress=None) -> dict:
     """Replace current data with a backup's. Returns {'manifest', 'safety_backup', 'restored', 'config_from_backup'}.
@@ -427,7 +452,9 @@ def restore_backup(zip_path: str, base_dir: str | None = None, parts=None, safet
         restored = []
         config_path = None
         if 'database' in chosen:
+            current_settings = _saved_settings(p['db'])
             _copy_database(os.path.join(staging, 'data', 'app.db'), p['db'])
+            _keep_settings(p['db'], current_settings)
             restored.append(DB_ENTRY)
             if manifest['has_secret_key']:
                 shutil.copyfile(os.path.join(staging, 'data', 'secret_key'), p['secret_key'])

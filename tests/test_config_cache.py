@@ -14,7 +14,7 @@ def test_load_config_rereads_only_when_file_changes(tmp_path, monkeypatch):
     monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
     calls = []
     real_parse = config_module._parse_config
-    monkeypatch.setattr(config_module, '_parse_config', lambda: calls.append(1) or real_parse())
+    monkeypatch.setattr(config_module, '_parse_config', lambda saved: calls.append(1) or real_parse(saved))
 
     first = config_module.load_config()
     second = config_module.load_config()

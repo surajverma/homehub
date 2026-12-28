@@ -79,7 +79,7 @@
         <input type="hidden" name="parts" value="database">
         <fieldset>
             <legend class="field-label">{{ _('What to include') }}</legend>
-            {% for part in ['database', 'uploads', 'pdfs', 'media', 'config'] %}
+            {% for part in ['database', 'uploads', 'pdfs', 'media', 'config'] if part != 'config' or config.has_file %}
             <label class="option">
                 <input type="checkbox" name="parts" value="{{ part }}" class="backup-part" data-bytes="{{ sizes[part] }}" {% if part in default_parts %}checked{% endif %} {% if part == 'database' %}disabled{% endif %}>
                 <span>{{ part_labels[part] }} <span class="meta">{{ sizes[part]|filesize }}</span></span>
@@ -98,7 +98,7 @@
         <input type="hidden" name="user" value="{{ user }}">
         <p class="mb-3 text-sm">{{ _('Choose a HomeHub backup zip. Next you pick what to restore. The file is only kept on the server until the restore is done or cancelled.') }}</p>
         <input type="file" name="backup" accept=".zip,application/zip" required aria-label="{{ _('Backup zip') }}">
-        <p class="field-hint">{{ _('Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore.') }}</p>
+        <p class="field-hint">{{ _('Larger than the upload limit? Raise it in the settings (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore.') }}</p>
         <div class="form-actions"><button type="submit" class="btn btn-secondary" {% if job %}disabled{% endif %}><i class="fa-solid fa-upload" aria-hidden="true"></i>{{ _('Continue') }}</button></div>
     </form>
 </div>

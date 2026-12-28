@@ -1,4 +1,5 @@
 import copy
+import json
 import logging
 import os
 import re
@@ -10,45 +11,110 @@ log = logging.getLogger(__name__)
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 CONFIG_PATH = os.path.join(BASE_DIR, 'config.yml')
-EXAMPLE_CONFIG_PATH = os.path.join(BASE_DIR, 'config-example.yml')
 
 _cache_lock = threading.Lock()
 _cache = {'key': None, 'config': None}
-_warned = set()
+
+DEFAULT_NAME = 'My Home Hub'
+# In the saved settings: they are a full set, so HomeHub no longer needs a config.yml or the list below
+COMPLETE_KEY = 'complete'
+
+# Blocks of settings: each line in one is a setting of its own, so config.yml can set the units of the weather
+# and leave its place to the settings page
+SECTIONS = ('feature_toggles', 'reminders', 'calendar_feed', 'weather', 'theme')
+
+# What HomeHub runs on without a config.yml until its settings are saved in the app (app/settings.py). Installs
+# from before the settings page may have been running like this for a long time, so these stay as they are.
+NO_FILE_SETTINGS = {
+    'instance_name': DEFAULT_NAME,
+    'admin_name': 'Administrator',
+    'family_members': ['Mom', 'Dad', 'Dipanshu', 'Vivek', 'India'],
+    'feature_toggles': {name: True for name in (
+        'notes', 'shared_cloud', 'shopping_list', 'calendar', 'chores', 'recipes', 'expiry_tracker',
+        'expense_tracker', 'who_is_home', 'personal_status')},
+    'reminders': {'categories': [
+        {'key': 'health', 'label': 'Health', 'color': '#dc2626'},
+        {'key': 'bills', 'label': 'Bills', 'color': '#0d9488'},
+        {'key': 'school', 'label': 'School', 'color': '#7c3aed'},
+        {'key': 'family', 'label': 'Family', 'color': '#2563eb'},
+    ]},
+}
 
 
-def _config_source():
-    """The file to read: config.yml, or config-example.yml when config.yml is not a usable file.
+def has_config_file() -> bool:
+    """True when there is a config.yml. Docker creates an empty folder of that name when the file is not on
+    the host at first start, so a folder counts as no file."""
+    return os.path.isfile(CONFIG_PATH)
 
-    Docker creates an empty folder called config.yml when the file is missing from the
-    host at first start, so a folder is treated like a missing file.
+
+def file_stamp() -> list | None:
+    """When config.yml last changed and its size; None without one."""
+    try:
+        st = os.stat(CONFIG_PATH)
+    except OSError:
+        return None
+    return [st.st_mtime_ns, st.st_size] if has_config_file() else None
+
+
+def load_config(saved: str = '') -> dict:
+    """The settings HomeHub runs on: config.yml first, then ``saved``, then the defaults.
+
+    ``saved`` is what the settings page stored, as JSON (app/settings.py reads it from the database and is
+    what the app calls). The result is kept until the file or the saved settings change.
     """
-    if os.path.isfile(CONFIG_PATH):
-        return CONFIG_PATH
-    problem = 'is a folder, not a file' if os.path.isdir(CONFIG_PATH) else 'is missing'
-    fallback = EXAMPLE_CONFIG_PATH if os.path.isfile(EXAMPLE_CONFIG_PATH) else None
-    if (CONFIG_PATH, problem) not in _warned:
-        _warned.add((CONFIG_PATH, problem))
-        log.warning(
-            'config.yml %s (%s). HomeHub is running on the defaults from config-example.yml. '
-            'Copy config-example.yml to config.yml, edit it, and restart.', problem, CONFIG_PATH)
-    return fallback
-
-
-def load_config():
-    """Return the parsed config.yml, re-reading it only when the file changes."""
-    source = _config_source()
-    if source:
-        st = os.stat(source)
-        key = (source, st.st_mtime_ns, st.st_size)
-    else:
-        key = (None,)
+    stamp = file_stamp()
+    key = (CONFIG_PATH, tuple(stamp or ()), saved)
     with _cache_lock:
         if _cache['key'] != key:
-            _cache['config'] = _parse_config()
-            _cache['key'] = key
+            _cache['config'] = _parse_config(saved)
+            # A file that came or went while it was read is looked at again next time
+            _cache['key'] = key if _cache['config']['has_file'] == (stamp is not None) else None
         # Callers get their own copy, as they did when the file was parsed on every call
         return copy.deepcopy(_cache['config'])
+
+
+def read_config_file() -> dict | None:
+    """config.yml as it is written, or None when there is no such file."""
+    if not has_config_file():
+        return None
+    with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
+        content = yaml.safe_load(_quote_bare_hex(f.read()))
+    if content is None:
+        return {}
+    if not isinstance(content, dict):
+        raise ValueError('config.yml must hold settings such as "language: en"')
+    return content
+
+
+def _is_blank(value) -> bool:
+    """True for a line of config.yml without a value (password: ""), which leaves the setting open."""
+    return value is None or value == '' or value == [] or value == {}
+
+
+def merge_settings(over: dict, under: dict) -> tuple[dict, set]:
+    """The settings in ``over`` on top of those in ``under``, one by one, and which ones ``over`` decided.
+
+    A setting inside a block is named "weather.units".
+    """
+    merged, decided = {}, set()
+    for name in dict.fromkeys([*over, *under]):
+        if name in SECTIONS:
+            below = under.get(name) if isinstance(under.get(name), dict) else {}
+            above = over.get(name) if isinstance(over.get(name), dict) else {}
+            block = dict(below)
+            for line, value in above.items():
+                if _is_blank(value):
+                    block.setdefault(line, value)
+                else:
+                    block[line] = value
+                    decided.add(f'{name}.{line}')
+            merged[name] = block
+        elif name in over and not _is_blank(over[name]):
+            merged[name] = over[name]
+            decided.add(name)
+        else:
+            merged[name] = under.get(name, over.get(name))
+    return merged, decided
 
 
 DEFAULT_MAX_UPLOAD_MB = 1024
@@ -157,7 +223,7 @@ def _hex_colour(value, what):
         return None
     colour = _parse_colour(value)
     if not colour:
-        log.warning('Ignoring the colour %r for %s in config.yml: use a colour name such as "teal" '
+        log.warning('Ignoring the colour %r for %s: use a colour name such as "teal" '
                     'or a hex colour such as "#2563eb".', value, what)
     return colour
 
@@ -212,10 +278,10 @@ def _apply_member_colours(config):
         if isinstance(entry, dict):
             name = str(entry.get('name') or '').strip()
             if not name:
-                log.warning('Ignoring a family_members entry without a name in config.yml: %r', entry)
+                log.warning('Ignoring a family_members entry without a name: %r', entry)
                 continue
             if 'color' in entry and entry['color'] in (None, ''):
-                log.warning('The colour for %s in config.yml is empty, so the default is used. '
+                log.warning('The colour for %s is empty, so the default is used. '
                             'Write a colour name or a hex colour, for example color: "#7c3aed".', name)
             colour = _hex_colour(entry.get('color'), name)
         else:
@@ -238,6 +304,8 @@ def _apply_member_colours(config):
 
 
 def _apply_theme_defaults(theme):
+    for key in [key for key, value in theme.items() if _is_blank(value)]:
+        theme.pop(key)
     for key, legacy in _LEGACY_THEME_VALUES.items():
         if _norm_colour(theme.get(key)) in legacy:
             theme.pop(key)
@@ -266,17 +334,35 @@ def _apply_theme_defaults(theme):
     return theme
 
 
-def _parse_config():
-    source = _config_source()
-    config = {}
-    if source:
-        with open(source, 'r', encoding='utf-8') as f:
-            config = yaml.safe_load(_quote_bare_hex(f.read())) or {}
+def raw_settings(saved: str = '') -> tuple[dict, list | None]:
+    """The settings as they were written, before the defaults, and the names of those config.yml decides
+    (None without a config.yml).
+
+    A password in config.yml is still in there as it was typed, under ``password``; the saved one is a hash,
+    under ``password_hash``.
+    """
+    in_file = read_config_file()
+    in_app = json.loads(saved) if saved else {}
+    if in_file is None:
+        # Until setup or "Move my settings" has saved a full set, what is not saved comes from the list above
+        base = {} if in_app.get(COMPLETE_KEY) else NO_FILE_SETTINGS
+        return merge_settings(in_app, base)[0], None
+    merged, decided = merge_settings(in_file, in_app)
+    return merged, sorted(decided)
+
+
+def _parse_config(saved: str = '') -> dict:
+    config, from_file = raw_settings(saved)
+    config = copy.deepcopy(config)
+    config['has_file'] = from_file is not None
+    # The settings the settings page shows but cannot change
+    config['from_file'] = from_file or []
     # config.yml holds the site password as written; in memory only a salted hash is kept
     password = config.pop('password', None)
     if password:
         config['password_hash'] = generate_password_hash(str(password), method='pbkdf2:sha256')
-    # Ensure feature_toggles exists
+    config['instance_name'] = config.get('instance_name') or DEFAULT_NAME
+    # Which features are on
     config.setdefault('feature_toggles', {})
     # Ensure Who is Home widget is enabled by default unless explicitly disabled in config.yml
     config['feature_toggles'].setdefault('who_is_home', True)

@@ -1,0 +1,179 @@
+"""The household's settings: what config.yml says, then what was saved in the app, then the defaults.
+
+config.yml is optional. A setting that is in it always wins, and the settings page shows it as read-only.
+Everything saved in the app is one JSON document in ``app_setting``, shaped like config.yml, except that the
+site password is only ever stored as a hash. app/config.py puts the two together.
+
+This module also knows two things about installs without a config.yml: whether they are brand new, so the setup
+screen is shown, and whether a config.yml with a site password was there before, so HomeHub stays locked
+instead of opening to everyone.
+"""
+import json
+import logging
+import threading
+
+from flask import current_app
+from werkzeug.security import generate_password_hash
+
+from . import admin, config as config_module, db
+
+log = logging.getLogger(__name__)
+
+SAVED_KEY = 'household_settings'
+# Kept up to date while there is a config.yml: {"password": true} when it holds a site password
+FILE_KEY = 'config_file'
+# In the saved settings: what config.yml looked like when it was copied, to tell that it has not changed since
+COPIED_KEY = 'copied_from'
+# Rows of app_setting that a brand-new database can already have: startup writes one, and the other is made with
+# "flask set-admin-password", which someone may run before they open HomeHub for the first time
+_NOT_DATA = (admin.ADMIN_PASSWORD_KEY, 'added_categories')
+
+# One process with threads: a change reads the saved settings, edits them and writes them back
+_lock = threading.Lock()
+
+
+def _read(key: str) -> str:
+    admin._ensure_app_setting_table()
+    return db.session.execute(db.text('SELECT value FROM app_setting WHERE key=:k'), {'k': key}).scalar() or ''
+
+
+def _write(key: str, value: dict) -> None:
+    db.session.execute(
+        db.text('INSERT INTO app_setting(key, value) VALUES(:k, :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value'),
+        {'k': key, 'v': json.dumps(value, ensure_ascii=False, default=str)})
+    db.session.commit()
+
+
+def saved() -> dict:
+    """What was saved in the app, without config.yml and the defaults."""
+    return json.loads(_read(SAVED_KEY) or '{}')
+
+
+def load() -> dict:
+    """The settings HomeHub runs on now."""
+    return config_module.load_config(_read(SAVED_KEY))
+
+
+def refresh() -> None:
+    """Use the settings as they are now for the rest of this request."""
+    current_app.config['HOMEHUB_CONFIG'] = load()
+
+
+def raw() -> dict:
+    """The settings as they were written, for the settings page."""
+    return config_module.raw_settings(_read(SAVED_KEY))[0]
+
+
+def change(edit) -> None:
+    """Change the saved settings: ``edit`` gets them as a dict and changes it."""
+    with _lock:
+        text = _read(SAVED_KEY)
+        values = json.loads(text or '{}')
+        if not config_module.has_config_file() and not values.get(config_module.COMPLETE_KEY):
+            # An install that never had a config.yml ran on the built-in list so far. From here on its settings
+            # are its own, or removing something from that list would bring it back.
+            values = {**config_module.raw_settings(text)[0], config_module.COMPLETE_KEY: True}
+        edit(values)
+        _write(SAVED_KEY, values)
+    refresh()
+
+
+# --- config.yml: what was in it, and moving away from it ---
+
+def _file_note() -> dict:
+    return json.loads(_read(FILE_KEY) or '{}')
+
+
+def remember_file(config: dict) -> None:
+    """Note that there is a config.yml, and whether it holds a site password, for the day it is gone."""
+    if not config.get('has_file'):
+        return
+    note = {'password': 'password' in config['from_file'] or 'password_hash' in config['from_file']}
+    if _file_note() != note:
+        _write(FILE_KEY, note)
+
+
+def file_is_gone() -> bool:
+    """True when HomeHub used a config.yml that is no longer there and nobody moved its settings into the app."""
+    return bool(_read(FILE_KEY)) and not config_module.has_config_file() and not saved().get(config_module.COMPLETE_KEY)
+
+
+def is_locked(config: dict) -> bool:
+    """True when the site password was in a config.yml that is gone. Without this, losing the file would open
+    HomeHub to everyone on the network."""
+    return not config.get('has_file') and not config.get('password_hash') and bool(_file_note().get('password'))
+
+
+def set_site_password(password: str | None) -> None:
+    """Save the site password as a hash; None removes it, on purpose, so HomeHub does not lock itself either."""
+    def edit(values):
+        values.pop('password_hash', None)
+        if password:
+            values['password_hash'] = generate_password_hash(password, method='pbkdf2:sha256')
+    change(edit)
+    if not password and not config_module.has_config_file() and _file_note():
+        _write(FILE_KEY, {'password': False})
+
+
+def copy_from_file() -> bool:
+    """"Move my settings": save everything config.yml says, so HomeHub runs the same without it."""
+    with _lock:
+        stamp = config_module.file_stamp()
+        in_file = config_module.read_config_file()
+        if stamp is None or in_file is None:
+            return False
+        password = in_file.pop('password', None)
+        values = saved()
+        merged = config_module.merge_settings(in_file, values)[0]
+        if password:
+            merged['password_hash'] = generate_password_hash(str(password), method='pbkdf2:sha256')
+        merged[config_module.COMPLETE_KEY] = True
+        merged[COPIED_KEY] = stamp
+        _write(SAVED_KEY, merged)
+    refresh()
+    return True
+
+
+def is_copied() -> bool:
+    """True when config.yml has not changed since its settings were copied, so it can go."""
+    stamp = config_module.file_stamp()
+    return stamp is not None and saved().get(COPIED_KEY) == stamp
+
+
+# --- A brand-new install ---
+
+def is_new(config: dict) -> bool:
+    """True when there is nothing yet: no config.yml, now or before, no saved settings and no data."""
+    if config.get('has_file'):
+        return False
+    state = current_app.extensions.setdefault('homehub_settings', {})
+    if state.get('in_use'):
+        return False
+    new = _nothing_saved()
+    if not new:
+        # An install never becomes new again, so this is looked up once
+        state['in_use'] = True
+    return new
+
+
+def _nothing_saved() -> bool:
+    keys = set(db.session.execute(db.text('SELECT key FROM app_setting')).scalars())
+    if keys.difference(_NOT_DATA):
+        return False
+    return not any(db.session.execute(db.select(db.literal(1)).select_from(table).limit(1)).scalar()
+                   for table in db.metadata.sorted_tables)
+
+
+def finish_setup(values: dict, admin_password: str | None, site_password: str | None) -> bool:
+    """Save what the setup screen asked for. False when someone else was first: setup works only once."""
+    with _lock:
+        if config_module.has_config_file() or not _nothing_saved():
+            return False
+        values = {**values, config_module.COMPLETE_KEY: True}
+        if site_password:
+            values['password_hash'] = generate_password_hash(site_password, method='pbkdf2:sha256')
+        if admin_password:
+            admin.set_admin_password(admin_password)
+        _write(SAVED_KEY, values)
+    refresh()
+    return True

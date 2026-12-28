@@ -4,8 +4,9 @@ import threading
 
 import click
 from markupsafe import escape
+from babel import Locale
 from babel.dates import get_day_names, get_month_names
-from flask import current_app
+from flask import current_app, g, has_request_context
 from flask.cli import AppGroup
 from flask_babel import Babel, get_translations, gettext, ngettext, npgettext, pgettext
 
@@ -35,13 +36,30 @@ _js_lock = threading.Lock()
 _js_messages = []
 
 
+def _is_compiled(language: str) -> bool:
+    return os.path.isfile(os.path.join(TRANSLATIONS_DIR, language, 'LC_MESSAGES', 'messages.mo'))
+
+
+def available_languages() -> dict:
+    """{code: name in that language} of English and every language with a compiled catalog."""
+    codes = [DEFAULT_LANGUAGE] + sorted(
+        name for name in os.listdir(TRANSLATIONS_DIR)
+        if name != DEFAULT_LANGUAGE and _LANGUAGE_RE.match(name) and _is_compiled(name))
+    return {code: Locale.parse(code).get_display_name(code).capitalize() for code in codes}
+
+
 def active_language():
-    """Language from config.yml; English unless a compiled catalog exists for the configured one."""
+    """The household's language; English unless a compiled catalog exists for the configured one.
+
+    The setup screen, shown before anyone chose a language, follows the browser's (g.setup_language).
+    """
+    if has_request_context() and g.get('setup_language'):
+        return g.setup_language
     cfg = current_app.config.get('HOMEHUB_CONFIG') or {}
     language = str(cfg.get('language') or DEFAULT_LANGUAGE).strip().replace('-', '_')
     if language == DEFAULT_LANGUAGE or not _LANGUAGE_RE.match(language):
         return DEFAULT_LANGUAGE
-    if not os.path.isfile(os.path.join(TRANSLATIONS_DIR, language, 'LC_MESSAGES', 'messages.mo')):
+    if not _is_compiled(language):
         return DEFAULT_LANGUAGE
     return language
 

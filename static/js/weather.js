@@ -171,7 +171,7 @@
 		params.append('timezone', config.timezone ? config.timezone : 'auto');
 
 		try {
-			// Use server-side proxy to avoid CORS issues. For the place in config.yml the server asks
+			// Use server-side proxy to avoid CORS issues. For the place in the settings the server asks
 			// Open-Meteo itself and shares its 15-minute cache with the API, so no parameters are sent.
 			const url = config.fromConfig ? '/api/weather' : `/api/weather?${params}`;
 			const response = await fetch(url);
@@ -228,9 +228,9 @@
 	} else if ('geolocation' in navigator && window.isSecureContext) {
 		navigator.geolocation.getCurrentPosition(
 			(position) => start(config, position.coords.latitude, position.coords.longitude),
-			() => displayError(th('Unable to get your location. Please configure coordinates in config.yml'))
+			() => displayError(th('Unable to get your location. Please fill in coordinates in the settings'))
 		);
 	} else {
-		displayError(th('Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml'));
+		displayError(th('Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please fill in coordinates in the settings'));
 	}
 })();

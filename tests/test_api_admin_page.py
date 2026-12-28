@@ -351,7 +351,7 @@ def test_sidebar_has_the_admin_group(bare, path):
     assert 'href="/admin/backups" class="nav-link"' in group and 'fa-box-archive' in group
     assert 'href="/admin/api" class="nav-link"' in group and 'fa-key' in group
     assert 'title="Backups"' in group and 'title="API access"' in group
-    assert group.count('data-user-link') == 2
+    assert group.count('data-user-link') == 3
     # Inside the sidebar nav, after the other links
     nav = body.split('id="sidebarNav"')[1].split('</nav>')[0]
     assert 'id="sidebarAdmin"' in nav

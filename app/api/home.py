@@ -203,7 +203,7 @@ def reminders_list(ctx, args):
                'time': {'type': 'string', 'format': 'time', 'in': 'body', 'description': 'Optional time, HH:MM (24-hour). Without it the reminder lasts all day.'},
                'description': {'type': 'string', 'in': 'body', 'maxLength': 5000, 'description': 'Optional details.'},
                'category': {'type': 'string', 'in': 'body', 'maxLength': 64,
-                            'description': 'Optional category key from config.yml (reminders > categories), for example health.'},
+                            'description': 'Optional category key from the settings (reminders > categories), for example health.'},
            },
            required=('title', 'date'), success_status=201)
 def reminders_add(ctx, args):
@@ -214,7 +214,7 @@ def reminders_add(ctx, args):
     if category is not None:
         category = category.strip()
         if category and category not in _categories():
-            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use a key from config.yml: %(keys)s.',
+            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use one of these keys: %(keys)s.',
                                                  name=category, keys=', '.join(_categories()) or '-'))
     start_t = args.get('time')
     r = dashboard.save_one_off_reminder(args['date'], start_t, None, None, not start_t, title,
@@ -292,7 +292,7 @@ def nothing_to_change():
                         'description': 'New time, HH:MM (24-hour), or null to make it all-day.'},
                'description': {'type': 'string', 'in': 'body', 'maxLength': 5000, 'description': 'New details (empty clears them).'},
                'category': {'type': 'string', 'in': 'body', 'maxLength': 64,
-                            'description': 'Category key from config.yml (reminders > categories); empty clears it.'},
+                            'description': 'Category key from the settings (reminders > categories); empty clears it.'},
            },
            required=('reminder_id',), idempotent=True)
 def reminders_edit(ctx, args):
@@ -323,7 +323,7 @@ def reminders_edit(ctx, args):
     if 'category' in args:
         category = args['category'].strip()
         if category and category not in _categories():
-            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use a key from config.yml: %(keys)s.',
+            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use one of these keys: %(keys)s.',
                                                  name=category, keys=', '.join(_categories()) or '-'))
         payload['category'] = category or None
     # The calendar's own edit logic; it keeps a time sent as null, so clearing it is done below

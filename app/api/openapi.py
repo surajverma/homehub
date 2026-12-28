@@ -29,7 +29,7 @@ _ERROR_RESPONSES = {
     '400': 'The request is not valid (unknown field, wrong type, bad date, ...).',
     '401': 'Missing, wrong or revoked token.',
     '403': 'The token has no access to this tool or level, or may not act as that person.',
-    '404': 'Not found, or the tool is switched off in config.yml.',
+    '404': 'Not found, or the tool is switched off in the settings.',
 }
 
 
@@ -80,7 +80,7 @@ def _operation_doc(op) -> dict:
         responses['409'] = {'description': 'That cannot be done right now; the message says why.',
                             'content': {'application/json': {'schema': {'$ref': '#/components/schemas/Error'}}}}
     if op.tool == 'weather':
-        responses['409'] = {'description': 'No latitude and longitude in config.yml, so HomeHub cannot look the weather up.',
+        responses['409'] = {'description': 'No latitude and longitude in the settings, so HomeHub cannot look the weather up.',
                             'content': {'application/json': {'schema': {'$ref': '#/components/schemas/Error'}}}}
         responses['502'] = {'description': 'Open-Meteo could not be reached; try again later.',
                             'content': {'application/json': {'schema': {'$ref': '#/components/schemas/Error'}}}}

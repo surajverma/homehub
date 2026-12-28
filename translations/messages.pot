@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-28 15:43+0000\n"
+"POT-Creation-Date: 2026-12-28 16:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -261,7 +261,7 @@ msgstr ""
 
 #: app/api/home.py
 #, python-format
-msgid "Unknown category: %(name)s. Use a key from config.yml: %(keys)s."
+msgid "Unknown category: %(name)s. Use one of these keys: %(keys)s."
 msgstr ""
 
 #: app/api/home.py
@@ -475,10 +475,6 @@ msgid "Not available for this tool"
 msgstr ""
 
 #: app/api/tokens.py
-msgid "Who is home"
-msgstr ""
-
-#: app/api/tokens.py
 msgid "Everyone's Home or Away"
 msgstr ""
 
@@ -510,12 +506,12 @@ msgstr ""
 msgid "Not available: only the admin can change the notice"
 msgstr ""
 
-#: app/api/tokens.py templates/home.html
+#: app/api/tokens.py templates/home.html templates/settings.html
 msgid "Weather"
 msgstr ""
 
 #: app/api/tokens.py
-msgid "Current weather, the next 24 hours and 7 days, for the place set in config.yml"
+msgid "Current weather, the next 24 hours and 7 days, for the place in the settings"
 msgstr ""
 
 #: app/api/tokens.py
@@ -523,7 +519,7 @@ msgid "Not available: weather can only be read"
 msgstr ""
 
 #: app/api/tokens.py
-msgid "Weather is switched off in config.yml."
+msgid "Weather is switched off in the settings."
 msgstr ""
 
 #: app/api/tokens.py templates/calendar.html
@@ -666,7 +662,7 @@ msgid "%(name)s is recurring. Restore it on the Trash page in HomeHub."
 msgstr ""
 
 #: app/api/weather.py
-msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
+msgid "Weather has no latitude and longitude in the settings, so only a browser can look it up for its own location."
 msgstr ""
 
 #: app/api/weather.py
@@ -731,6 +727,10 @@ msgid "Token %(name)s revoked. Anything that used it can no longer reach HomeHub
 msgstr ""
 
 #: app/blueprints/auth.py
+msgid "HomeHub is locked: its config.yml is missing."
+msgstr ""
+
+#: app/blueprints/auth.py
 msgid "This request came from another website and was blocked."
 msgstr ""
 
@@ -740,18 +740,6 @@ msgstr ""
 
 #: app/blueprints/auth.py
 msgid "Invalid password"
-msgstr ""
-
-#: app/blueprints/auth.py app/blueprints/backups.py
-#: templates/backup_restore.html
-#, python-format
-msgid "Too many attempts. Try again in %(num)s second."
-msgid_plural "Too many attempts. Try again in %(num)s seconds."
-msgstr[0] ""
-msgstr[1] ""
-
-#: app/blueprints/auth.py app/blueprints/backups.py
-msgid "Incorrect admin password"
 msgstr ""
 
 #: app/blueprints/auth.py
@@ -1295,7 +1283,7 @@ msgstr ""
 msgid "Only admin can update settings."
 msgstr ""
 
-#: app/blueprints/expenses.py
+#: app/blueprints/expenses.py app/blueprints/settings.py
 msgid "Settings saved."
 msgstr ""
 
@@ -1645,6 +1633,66 @@ msgstr ""
 msgid "Repeats"
 msgstr ""
 
+#: app/blueprints/settings.py
+msgid "Only the admin can change the settings."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "the admin"
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "The upload limit is a number of megabytes, or 0 for no limit."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "Your settings are saved in HomeHub. The steps to switch over are at the top of the page."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "There is no config.yml to move settings from."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "The site password is set in config.yml. Change it there."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "The site password is removed. Everyone on your network can open HomeHub."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "Type the new site password."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "Site password saved."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "Type the new admin password."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "Admin password saved. Other browsers ask for it again."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "The calendar feed is set in config.yml. Change it there."
+msgstr ""
+
+#: app/blueprints/settings.py
+msgid "The calendar feed is off. Links made before no longer work."
+msgstr ""
+
+#: app/blueprints/setup.py
+msgid "Choose an admin password."
+msgstr ""
+
+#: app/blueprints/setup.py
+msgid "HomeHub is ready. Choose who you are to begin."
+msgstr ""
+
 #: app/blueprints/shopping.py
 msgid "Write what to buy first."
 msgstr ""
@@ -1746,15 +1794,18 @@ msgctxt "page"
 msgid "Home"
 msgstr ""
 
-#: app/blueprints/search.py app/pages.py app/trash.py templates/calendar.html
+#: app/blueprints/search.py app/pages.py app/settings_form.py app/trash.py
+#: templates/calendar.html
 msgid "Calendar"
 msgstr ""
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Notes"
 msgstr ""
 
-#: app/blueprints/search.py app/pages.py templates/upload.html
+#: app/blueprints/search.py app/pages.py app/settings_form.py
+#: templates/upload.html
 msgid "Shared Cloud"
 msgstr ""
 
@@ -1762,20 +1813,23 @@ msgstr ""
 msgid "Lists"
 msgstr ""
 
-#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py
+#: app/settings_form.py app/trash.py
 msgid "Shopping"
 msgstr ""
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Chores"
 msgstr ""
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py
 msgid "Recipes"
 msgstr ""
 
-#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
-#: templates/home.html
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py
+#: app/settings_form.py app/trash.py templates/home.html
 msgid "Expiry"
 msgstr ""
 
@@ -1783,8 +1837,8 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
-#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
-#: templates/expenses.html templates/expenses_import.html
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
+#: app/trash.py templates/expenses.html templates/expenses_import.html
 #: templates/expenses_recurring.html
 msgid "Expenses"
 msgstr ""
@@ -1793,20 +1847,207 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: app/pages.py templates/shorten.html
+#: app/pages.py app/settings_form.py templates/shorten.html
 msgid "Short links"
 msgstr ""
 
-#: app/pages.py
+#: app/pages.py app/settings_form.py
 msgid "Media"
 msgstr ""
 
-#: app/pages.py
+#: app/pages.py app/settings_form.py
 msgid "PDF"
 msgstr ""
 
-#: app/pages.py templates/qr.html
+#: app/pages.py app/settings_form.py templates/qr.html
 msgid "QR codes"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Reminders and events"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Shared and personal notes"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Files for everyone"
+msgstr ""
+
+#: app/settings_form.py
+msgid "One list for the household"
+msgstr ""
+
+#: app/settings_form.py
+msgid "To-dos, also repeating ones"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Recipes with their ingredients"
+msgstr ""
+
+#: app/settings_form.py
+msgid "What to use before it expires"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Spending, splits and budgets"
+msgstr ""
+
+#: app/settings_form.py
+msgid "On the Home page"
+msgstr ""
+
+#: app/api/tokens.py app/settings_form.py
+msgid "Who is home"
+msgstr ""
+
+#: app/settings_form.py
+msgid "A short message per person on the Home page"
+msgstr ""
+
+#: app/settings_form.py templates/expenses_import.html
+msgid "Status"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Extra tool"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Extra tool: download videos and audio"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Extra tool: make PDF files smaller"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Give your household a name."
+msgstr ""
+
+#: app/settings_form.py
+msgid "Choose one of the languages in the list."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is too long. A name can have %(num)s characters."
+msgstr ""
+
+#: app/settings_form.py
+msgid "A name cannot contain <, > or &."
+msgstr ""
+
+#: app/settings_form.py
+msgid "Give the admin a name."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "%(name)s is already a family member. The admin is a separate user and needs a name of its own."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is the name of the admin, so a family member cannot have it."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(name)s\" is in the list twice. Every family member needs a name of their own."
+msgstr ""
+
+#: app/settings_form.py
+msgid "Add at least one family member."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "\"%(colour)s\" for %(what)s is not a colour HomeHub knows. Use a name such as teal or a code such as #2563eb."
+msgstr ""
+
+#: app/settings_form.py
+msgid "The two passwords are not the same."
+msgstr ""
+
+#: app/settings_form.py
+#, python-format
+msgid "A password needs at least %(num)s characters."
+msgstr ""
+
+#: app/blueprints/auth.py app/blueprints/backups.py app/settings_form.py
+#: templates/backup_restore.html
+#, python-format
+msgid "Too many attempts. Try again in %(num)s second."
+msgid_plural "Too many attempts. Try again in %(num)s seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/blueprints/auth.py app/blueprints/backups.py app/settings_form.py
+msgid "Incorrect admin password"
+msgstr ""
+
+#: app/settings_form.py
+msgid "The latitude is a number between -90 and 90."
+msgstr ""
+
+#: app/settings_form.py
+msgid "The longitude is a number between -180 and 180."
+msgstr ""
+
+#: app/settings_form.py
+msgid "Fill in both the latitude and the longitude, or leave both empty."
+msgstr ""
+
+#: app/settings_form.py
+msgid "That is not a time zone. Write it like Asia/Kolkata, or leave it empty."
+msgstr ""
+
+#: app/settings_form.py
+msgid "Main colour"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Background"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Cards"
+msgstr ""
+
+#: app/settings_form.py
+msgctxt "colour"
+msgid "Text"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Second colour"
+msgstr ""
+
+#: app/settings_form.py templates/base.html
+msgid "Menu"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Menu headings"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Menu links"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Menu link borders"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Current page in the menu"
+msgstr ""
+
+#: app/settings_form.py
+msgid "Text of the current page"
 msgstr ""
 
 #: app/trash.py app/undo.py
@@ -2182,11 +2423,11 @@ msgid "Failed to load weather data"
 msgstr ""
 
 #: static/js/weather.js
-msgid "Unable to get your location. Please configure coordinates in config.yml"
+msgid "Unable to get your location. Please fill in coordinates in the settings"
 msgstr ""
 
 #: static/js/weather.js
-msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml"
+msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please fill in coordinates in the settings"
 msgstr ""
 
 #: templates/_expense_charts.html
@@ -2268,6 +2509,7 @@ msgstr ""
 
 #: templates/_expense_split.html templates/calendar.html
 #: templates/expenses.html templates/expenses_import.html templates/home.html
+#: templates/settings.html
 msgid "Category"
 msgstr ""
 
@@ -2325,6 +2567,26 @@ msgstr ""
 
 #: templates/_search_results.html
 msgid "See all results"
+msgstr ""
+
+#: templates/_settings_fields.html
+msgid "Colour"
+msgstr ""
+
+#: templates/_settings_fields.html templates/settings.html
+msgid "Remove"
+msgstr ""
+
+#: templates/_settings_fields.html
+msgid "Default"
+msgstr ""
+
+#: templates/_settings_fields.html
+msgid "Set in config.yml"
+msgstr ""
+
+#: templates/_settings_fields.html
+msgid "The same password again"
 msgstr ""
 
 #: templates/_ui.html templates/base.html templates/calendar.html
@@ -2393,7 +2655,7 @@ msgstr ""
 msgid "Copy this token now. HomeHub keeps only a fingerprint of it and cannot show it again."
 msgstr ""
 
-#: templates/api_access.html templates/shorten.html
+#: templates/api_access.html templates/settings.html templates/shorten.html
 msgid "Copy"
 msgstr ""
 
@@ -2410,11 +2672,11 @@ msgid "Keep it secret: anyone with this token can use what it gives access to. I
 msgstr ""
 
 #: templates/api_access.html
-msgid "Name"
+msgid "For example Home Assistant or Hermes"
 msgstr ""
 
-#: templates/api_access.html
-msgid "For example Home Assistant or Hermes"
+#: templates/api_access.html templates/settings.html templates/setup.html
+msgid "Name"
 msgstr ""
 
 #: templates/api_access.html
@@ -2502,7 +2764,7 @@ msgid "Created %(time)s"
 msgstr ""
 
 #: templates/api_access.html
-msgid "Switched off in config.yml"
+msgid "Switched off in the settings"
 msgstr ""
 
 #: templates/api_access.html
@@ -2526,7 +2788,7 @@ msgid "This token has the same name as a family member or the admin, so its chan
 msgstr ""
 
 #: templates/api_access.html
-msgid "Currently reaches nothing: its tools are switched off in config.yml."
+msgid "Currently reaches nothing: its tools are switched off in the settings."
 msgstr ""
 
 #: templates/api_access.html
@@ -2595,6 +2857,7 @@ msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use
 msgstr ""
 
 #: templates/api_access_locked.html templates/backups_locked.html
+#: templates/settings_locked.html
 msgid "Set an admin password first"
 msgstr ""
 
@@ -2697,7 +2960,8 @@ msgstr ""
 msgid "Before anything is replaced, the current data is saved as a safety backup in the list."
 msgstr ""
 
-#: templates/backup_restore.html templates/base.html
+#: templates/backup_restore.html templates/base.html templates/settings.html
+#: templates/setup.html
 msgid "Admin password"
 msgstr ""
 
@@ -2845,10 +3109,11 @@ msgid "Backup zip"
 msgstr ""
 
 #: templates/backups.html
-msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+msgid "Larger than the upload limit? Raise it in the settings (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
 msgstr ""
 
 #: templates/backups.html templates/base.html templates/login.html
+#: templates/settings.html
 msgid "Continue"
 msgstr ""
 
@@ -2874,15 +3139,15 @@ msgid "This browser is too old to show HomeHub properly. Please update your brow
 msgstr ""
 
 #: templates/base.html
-msgid "Menu"
-msgstr ""
-
-#: templates/base.html
 msgid "Close menu"
 msgstr ""
 
 #: templates/base.html
 msgid "Admin"
+msgstr ""
+
+#: templates/base.html templates/settings.html templates/settings_locked.html
+msgid "Settings"
 msgstr ""
 
 #: templates/base.html
@@ -3070,7 +3335,8 @@ msgstr ""
 
 #: templates/calendar.html templates/chores.html templates/expenses.html
 #: templates/expenses_recurring.html templates/expiry.html templates/home.html
-#: templates/notes.html templates/recipe_form.html templates/shopping.html
+#: templates/notes.html templates/recipe_form.html templates/settings.html
+#: templates/shopping.html
 msgid "Save"
 msgstr ""
 
@@ -3253,6 +3519,22 @@ msgstr ""
 
 #: templates/chores.html templates/shopping.html
 msgid "Show more"
+msgstr ""
+
+#: templates/config_missing.html
+msgid "HomeHub is locked"
+msgstr ""
+
+#: templates/config_missing.html
+msgid "The file config.yml is missing on the server. The site password was in it, so HomeHub stays closed until the file is back. Your data is safe."
+msgstr ""
+
+#: templates/config_missing.html
+msgid "On the server, put config.yml back in the HomeHub folder, and check that compose.yml still mentions it. If there is an empty folder with that name, delete it first. Then run:"
+msgstr ""
+
+#: templates/config_missing.html
+msgid "If the file is lost, write a new config.yml with one line and the password you want, such as password: \"your password\". Everything else can be filled in on the settings page."
 msgstr ""
 
 #: templates/expenses.html
@@ -3664,10 +3946,6 @@ msgstr ""
 
 #: templates/expenses_import.html
 msgid "Import"
-msgstr ""
-
-#: templates/expenses_import.html
-msgid "Status"
 msgstr ""
 
 #: templates/expenses_import.html
@@ -4321,6 +4599,323 @@ msgstr ""
 msgid "Delete this recipe?"
 msgstr ""
 
+#: templates/settings.html
+msgid "How HomeHub looks and works for the whole household."
+msgstr ""
+
+#: templates/settings.html
+msgid "Guide"
+msgstr ""
+
+#: templates/settings.html
+msgid "Your settings are saved in HomeHub"
+msgstr ""
+
+#: templates/settings.html
+msgid "config.yml still takes priority while it is there. To change its settings here, run these commands on the server, in the HomeHub folder:"
+msgstr ""
+
+#: templates/settings.html
+msgid "HomeHub then starts with the same settings, passwords included. Docker makes an empty folder called config.yml; leave it, or remove the config.yml line from compose.yml. To go back, stop HomeHub, delete that folder and give the file its old name."
+msgstr ""
+
+#: templates/settings.html
+msgid "These settings come from config.yml"
+msgstr ""
+
+#: templates/settings.html
+msgid "config.yml always takes priority. To change these settings here, move them to HomeHub. Nothing changes until you take the file away afterwards."
+msgstr ""
+
+#: templates/settings.html
+msgid "Move my settings"
+msgstr ""
+
+#: templates/settings.html
+msgid "config.yml is missing"
+msgstr ""
+
+#: templates/settings.html
+msgid "HomeHub used a config.yml before. It is gone, so standard settings are in use. Put the file back to return to yours, or change them here."
+msgstr ""
+
+#: templates/settings.html
+msgid "Household"
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Family members"
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Features"
+msgstr ""
+
+#: templates/settings.html
+msgid "Passwords"
+msgstr ""
+
+#: templates/settings.html
+msgid "Calendar and reminders"
+msgstr ""
+
+#: templates/settings.html
+msgid "Calendar feed"
+msgstr ""
+
+#: templates/settings.html
+msgid "Uploads"
+msgstr ""
+
+#: templates/settings.html
+msgid "Colours"
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Household name"
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Language"
+msgstr ""
+
+#: templates/settings.html
+msgid "Name of the admin"
+msgstr ""
+
+#: templates/settings.html
+msgid "The admin's colour in charts"
+msgstr ""
+
+#: templates/settings.html
+msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Add a family member"
+msgstr ""
+
+#: templates/settings.html
+msgid "A feature that is off leaves the menu. Everything saved in it is kept."
+msgstr ""
+
+#: templates/settings.html templates/setup.html
+msgid "Site password"
+msgstr ""
+
+#: templates/settings.html
+msgid "HomeHub asks for the site password once in every browser."
+msgstr ""
+
+#: templates/settings.html
+msgid "There is no site password, so anyone on your network can open HomeHub."
+msgstr ""
+
+#: templates/settings.html
+msgid "New site password"
+msgstr ""
+
+#: templates/settings.html
+msgid "Save site password"
+msgstr ""
+
+#: templates/settings.html
+msgid "Remove site password"
+msgstr ""
+
+#: templates/settings.html
+msgid "Remove the site password? Anyone on your network can then open HomeHub."
+msgstr ""
+
+#: templates/settings.html
+msgid "Opens settings, budgets, backups and API access."
+msgstr ""
+
+#: templates/settings.html
+msgid "Current admin password"
+msgstr ""
+
+#: templates/settings.html
+msgid "New admin password"
+msgstr ""
+
+#: templates/settings.html
+msgid "Save admin password"
+msgstr ""
+
+#: templates/settings.html
+msgid "Times"
+msgstr ""
+
+#: templates/settings.html
+msgid "The week starts on"
+msgstr ""
+
+#: templates/settings.html
+msgid "Reminder categories"
+msgstr ""
+
+#: templates/settings.html
+msgid "Add a category"
+msgstr ""
+
+#: templates/settings.html
+msgid "Shows your reminders in the calendar app of a phone or computer, with alerts. Anyone who has the link can read them."
+msgstr ""
+
+#: templates/settings.html
+msgid "Copy this link now and add it to your calendar app as a subscription. HomeHub does not show it again."
+msgstr ""
+
+#: templates/settings.html
+msgid "The calendar feed is on."
+msgstr ""
+
+#: templates/settings.html
+msgid "The calendar feed is off."
+msgstr ""
+
+#: templates/settings.html
+msgid "Links made before stop working. Continue?"
+msgstr ""
+
+#: templates/settings.html
+msgid "Make a new link"
+msgstr ""
+
+#: templates/settings.html
+msgid "Switch on and make a link"
+msgstr ""
+
+#: templates/settings.html
+msgid "Switch off"
+msgstr ""
+
+#: templates/settings.html
+msgid "Phone alerts for reminders"
+msgstr ""
+
+#: templates/settings.html
+msgid "From Open-Meteo, without an account. Without a place, HomeHub asks the browser where it is."
+msgstr ""
+
+#: templates/settings.html
+msgid "Show the weather on the Home page"
+msgstr ""
+
+#: templates/settings.html
+msgid "Latitude"
+msgstr ""
+
+#: templates/settings.html
+msgid "Longitude"
+msgstr ""
+
+#: templates/settings.html
+msgid "Name of the place"
+msgstr ""
+
+#: templates/settings.html
+msgid "Time zone"
+msgstr ""
+
+#: templates/settings.html
+msgid "Found by itself"
+msgstr ""
+
+#: templates/settings.html
+msgid "Units"
+msgstr ""
+
+#: templates/settings.html
+msgid "Celsius and kilometres"
+msgstr ""
+
+#: templates/settings.html
+msgid "Fahrenheit and miles"
+msgstr ""
+
+#: templates/settings.html
+msgid "Details"
+msgstr ""
+
+#: templates/settings.html
+msgid "The weather now"
+msgstr ""
+
+#: templates/settings.html
+msgid "Now and the forecast for today"
+msgstr ""
+
+#: templates/settings.html
+msgid "Largest upload in MB"
+msgstr ""
+
+#: templates/settings.html
+msgid "For Shared Cloud, PDFs and backups. 0 removes the limit."
+msgstr ""
+
+#: templates/settings.html
+msgid "A colour name such as teal or a code such as #2563eb. Leave a field empty for the colour HomeHub comes with. Dark mode uses its own shades."
+msgstr ""
+
+#: templates/settings_locked.html
+msgid "Whoever opens this page can change passwords and family members, so it needs an admin password. On the server, run:"
+msgstr ""
+
+#: templates/settings_locked.html
+msgid "Then switch to the admin user, unlock it, and open Settings in the menu again."
+msgstr ""
+
+#: templates/settings_locked.html
+#, python-format
+msgid "Until then, settings can be changed in config.yml. More about both is in the %(link)s."
+msgstr ""
+
+#: templates/setup.html
+msgid "Set up HomeHub"
+msgstr ""
+
+#: templates/setup.html
+msgid "This takes a minute. You can change everything later in the settings."
+msgstr ""
+
+#: templates/setup.html
+msgid "Your household"
+msgstr ""
+
+#: templates/setup.html
+msgid "For example The Smiths"
+msgstr ""
+
+#: templates/setup.html
+msgid "Everyone who uses HomeHub, you too. Each person picks their name from this list."
+msgstr ""
+
+#: templates/setup.html
+msgid "An admin password was already set on the server. Enter it to go on."
+msgstr ""
+
+#: templates/setup.html
+msgid "The admin is a separate user called Administrator, for settings, budgets and backups. This password opens it."
+msgstr ""
+
+#: templates/setup.html
+msgid "optional"
+msgstr ""
+
+#: templates/setup.html
+msgid "Asked once in every browser. Without it, anyone on your network can open HomeHub."
+msgstr ""
+
+#: templates/setup.html
+msgid "Switch off what you do not need."
+msgstr ""
+
+#: templates/setup.html
+msgid "Start using HomeHub"
+msgstr ""
+
 #: templates/shopping.html
 #, python-format
 msgid "Undo purchased: %(item)s"
@@ -4394,7 +4989,15 @@ msgid "You can turn it on in config.yml. Everything saved in it is kept."
 msgstr ""
 
 #: templates/switched_off.html
+msgid "You can turn it on in the settings. Everything saved in it is kept."
+msgstr ""
+
+#: templates/switched_off.html
 msgid "Ask your admin to turn it on. Everything saved in it is kept."
+msgstr ""
+
+#: templates/switched_off.html
+msgid "Open settings"
 msgstr ""
 
 #: templates/switched_off.html

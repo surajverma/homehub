@@ -315,8 +315,8 @@ def test_restore_asks_password_again_and_counts_attempts(client, home, tmp_path)
     assert uploads_dir(home) == [name]
 
 
-def test_restore_from_page_round_trip(client, home, tmp_path, example_config_path):
-    with open(example_config_path, encoding='utf-8') as f:
+def test_restore_from_page_round_trip(client, home, tmp_path):
+    with open(backup.paths()['config'], encoding='utf-8') as f:
         config_before = f.read()
     name = upload(client, tmp_path, note='from-backup')
     resp = client.post(f'/admin/backups/restore-upload/{name}',
@@ -341,7 +341,7 @@ def test_restore_from_page_round_trip(client, home, tmp_path, example_config_pat
     assert 'site-pw-from-backup' in (home / 'data' / 'config-from-backup.yml').read_text(encoding='utf-8')
 
     # The config.yml the app reads is never touched
-    with open(example_config_path, encoding='utf-8') as f:
+    with open(backup.paths()['config'], encoding='utf-8') as f:
         assert f.read() == config_before
 
     client.post('/admin/backups/config-from-backup/dismiss', data=ADMIN)
