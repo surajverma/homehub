@@ -89,7 +89,7 @@ def test_media_list_asks_again_only_while_something_downloads(home):
         media.status, media.filepath = 'done', 'media_1.mp4'
         db.session.commit()
     body = home.client.get('/media').get_data(as_text=True)
-    assert 'hx-trigger' not in body and 'href="/media/preview/media_1.mp4"' in body
+    assert 'hx-trigger="every' not in body and 'href="/media/preview/media_1.mp4"' in body
 
 
 def test_an_htmx_answer_never_puts_the_home_page_inside_an_admin_page(home):

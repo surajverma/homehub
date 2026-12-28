@@ -196,9 +196,24 @@ def test_searching_changes_nothing(home):
     assert written == []
 
 
+def test_the_box_over_a_page_gets_only_the_results(home):
+    add(home, *[Note(content=f'Mango {i}', creator='Mom') for i in range(5)])
+    html = home.client.get('/search?box=1&q=mango').text
+    assert '<html' not in html and 'id="page"' not in html and 'hx-boost' not in html
+    assert len(find(home, 'mango', box='1')['notes']) == 3
+    assert 'href="/search?q=mango" class="btn btn-ghost search-all"' in html
+    odd = home.client.get('/search', query_string={'box': '1', 'q': '"><img src=x onerror=alert(1)>'}).text
+    assert 'Nothing found' in odd and '<img' not in odd
+    # A message that waits for the next page is not lost in the box
+    home.client.post('/notes', data={'content': 'Milk', 'creator': 'Mom'})
+    home.client.get('/search?box=1&q=milk')
+    assert 'Note added.' in home.client.get('/notes').text
+    assert 'id="searchBox"' in home.client.get('/notes').text and 'id="searchBox"' not in home.client.get('/search').text
+
+
 def test_search_needs_the_house_password_and_is_on_every_page(home):
     for page in ('/', '/notes', '/trash', '/search'):
         html = home.client.get(page).text
         assert html.count('href="/search"') == 2
     home.set(password='house')
-    assert home.client.get('/search?q=a').location == '/login'
+    assert home.client.get('/search?q=a').location == home.client.get('/search?q=a&box=1').location == '/login'

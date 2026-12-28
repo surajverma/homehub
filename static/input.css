@@ -360,6 +360,7 @@ input[type="search"]:focus {
 }
 /* The one field of the search page, with room for its icon */
 .search-field > input[type="search"] { width: 100%; padding: 0.75rem 1rem 0.75rem 2.625rem; border-radius: var(--radius); background-color: var(--card-background-color); font-size: 1rem; line-height: 1.5rem; }
+.search-dialog-head > input[type="search"] { flex: 1; min-width: 0; padding: 0.625rem 0.5rem; border: 0; background: transparent; box-shadow: none; font-size: 1rem; line-height: 1.5rem; }
 /* Inside a tag field the box is drawn by the field */
 .tag-field input[type="text"] { flex: 1; min-width: 8rem; min-height: 0; padding: 0.125rem 0.25rem; border: 0; background: transparent; box-shadow: none; }
 /* Utilities may adjust these two (as with p-1 on a small select) */
@@ -557,6 +558,30 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .search-group { margin-bottom: 0.875rem; }
 .search-group .rows > li + li { border-top: 1px solid var(--divider-color); }
 .search-group mark { border-radius: 0.1875rem; background-color: color-mix(in srgb, var(--kind-expiry) 32%, transparent); color: inherit; }
+
+/* The search box over a page: near the top on a computer, the whole screen on a phone */
+.search-dialog { width: min(40rem, calc(100vw - 2rem)); max-width: none; max-height: min(42rem, 80dvh); margin: 10dvh auto auto; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius); background-color: var(--card-background-color); color: var(--text-color); box-shadow: var(--pop-shadow); }
+.search-dialog[open] { display: flex; }
+.search-dialog::backdrop { background-color: rgba(15, 23, 42, 0.5); }
+.search-dialog-head { display: flex; align-items: center; flex-shrink: 0; gap: 0.25rem; padding: 0.375rem 0.5rem 0.375rem 1.25rem; }
+.search-dialog-head > i { color: var(--subtle-text); }
+/* Its place is taken by the button that closes the box */
+.search-dialog-head > input::-webkit-search-cancel-button { display: none; }
+.search-dialog-results { overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--divider-color); }
+.search-dialog-results:empty { display: none; }
+.search-dialog-results .card { border: 0; border-radius: 0; box-shadow: none; }
+.search-dialog-results .page-lead { display: none; }
+.search-dialog-results .search-group { margin: 0; }
+.search-dialog-results .search-group + .search-group { border-top: 1px solid var(--divider-color); }
+.search-dialog-results .card-head { min-height: 2.5rem; padding-block: 0.375rem 0; }
+.search-dialog-results .row:focus-visible { outline: 0; background-color: var(--primary-soft); }
+.search-all { display: flex; width: 100%; border-top: 1px solid var(--divider-color); border-radius: 0; }
+.nav-key { font-family: inherit; }
+@media (max-width: 767px), (pointer: coarse) { .nav-key { display: none; } }
+@media (max-width: 639px) {
+    .search-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    #closeSearch { width: 2.5rem; height: 2.5rem; }
+}
 
 /* The row a link such as a search result points at stands out for a moment */
 @keyframes found { from, 60% { background-color: var(--primary-soft); } }

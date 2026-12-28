@@ -216,6 +216,8 @@
         const close = function(){ setOpen(false); openBtn.focus(); };
         closeBtn.addEventListener('click', close);
         backdrop.addEventListener('click', close);
+        // Search opens over the page, so the drawer is done
+        sidebar.querySelector('a[data-search]').addEventListener('click', function(){ if (!desktop.matches) setOpen(false); });
         document.addEventListener('keydown', function(ev){
             if (ev.key === 'Escape' && sidebar.classList.contains('is-open')) close();
         });

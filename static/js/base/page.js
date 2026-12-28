@@ -138,6 +138,8 @@
     });
     document.addEventListener('htmx:after:swap', function(ev){
         const ctx = ev.detail.ctx;
+        // The results in the search box are not the page
+        if (ctx.sourceElement && ctx.sourceElement.closest('#searchBox')) return;
         const failed = showMessages();
         if (!failed && ctx.request.method === 'POST') resetForm(ctx.sourceElement);
         listeners.forEach(function(fn){ fn(); });

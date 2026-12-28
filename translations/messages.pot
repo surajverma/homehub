@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-28 14:55+0000\n"
+"POT-Creation-Date: 2026-12-28 15:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -2271,6 +2271,62 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
+#: templates/_search_box.html templates/base.html templates/search.html
+msgid "Search"
+msgstr ""
+
+#: templates/_search_box.html templates/search.html
+msgid "What are you looking for?"
+msgstr ""
+
+#: templates/_search_box.html templates/qr.html
+msgid "Close"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "Looks through %(places)s."
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "Nothing found for “%(text)s”"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_search_results.html
+msgid "All results"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "The first %(count)s of %(total)s"
+msgstr ""
+
+#: templates/_search_results.html templates/home.html
+#, python-format
+msgid "Show all %(count)s"
+msgstr ""
+
+#: templates/_search_results.html templates/chores.html
+msgid "Done"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "Expires %(date)s"
+msgstr ""
+
+#: templates/_search_results.html
+msgid "See all results"
+msgstr ""
+
 #: templates/_ui.html templates/base.html templates/calendar.html
 #: templates/expenses.html templates/expenses_recurring.html
 #: templates/trash.html
@@ -2825,10 +2881,6 @@ msgstr ""
 msgid "Close menu"
 msgstr ""
 
-#: templates/base.html templates/search.html
-msgid "Search"
-msgstr ""
-
 #: templates/base.html
 msgid "Admin"
 msgstr ""
@@ -3197,10 +3249,6 @@ msgstr ""
 
 #: templates/chores.html
 msgid "Everything is done."
-msgstr ""
-
-#: templates/chores.html templates/search.html
-msgid "Done"
 msgstr ""
 
 #: templates/chores.html templates/shopping.html
@@ -3989,11 +4037,6 @@ msgstr ""
 msgid "Nothing for the next 7 days."
 msgstr ""
 
-#: templates/home.html templates/search.html
-#, python-format
-msgid "Show all %(count)s"
-msgstr ""
-
 #: templates/home.html
 msgid "Show less"
 msgstr ""
@@ -4216,10 +4259,6 @@ msgid "QR Code"
 msgstr ""
 
 #: templates/qr.html
-msgid "Close"
-msgstr ""
-
-#: templates/qr.html
 msgid "No QR codes yet."
 msgstr ""
 
@@ -4280,41 +4319,6 @@ msgstr ""
 
 #: templates/recipes.html
 msgid "Delete this recipe?"
-msgstr ""
-
-#: templates/search.html
-msgid "What are you looking for?"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Looks through %(places)s."
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Nothing found for “%(text)s”"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "%(num)s result"
-msgid_plural "%(num)s results"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/search.html
-msgid "All results"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "The first %(count)s of %(total)s"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Expires %(date)s"
 msgstr ""
 
 #: templates/shopping.html

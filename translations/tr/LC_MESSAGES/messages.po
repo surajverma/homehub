@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 14:55+0000\n"
+"POT-Creation-Date: 2026-12-28 15:43+0000\n"
 "PO-Revision-Date: 2026-10-12 18:40+0300\n"
 "Last-Translator: qwist1233-cpu\n"
 "Language: tr\n"
@@ -2252,6 +2252,61 @@ msgstr "%(name)s paylaşım değeri"
 msgid "Category"
 msgstr "Kategori"
 
+#: templates/_search_box.html templates/base.html templates/search.html
+msgid "Search"
+msgstr ""
+
+#: templates/_search_box.html templates/search.html
+msgid "What are you looking for?"
+msgstr ""
+
+#: templates/_search_box.html templates/qr.html
+msgid "Close"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "Looks through %(places)s."
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "Nothing found for “%(text)s”"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
+msgstr[0] ""
+
+#: templates/_search_results.html
+msgid "All results"
+msgstr ""
+
+#: templates/_search_results.html
+#, python-format
+msgid "The first %(count)s of %(total)s"
+msgstr ""
+
+#: templates/_search_results.html templates/home.html
+#, python-format
+msgid "Show all %(count)s"
+msgstr ""
+
+#: templates/_search_results.html templates/chores.html
+msgid "Done"
+msgstr "Tamamlandı"
+
+#: templates/_search_results.html
+#, python-format
+msgid "Expires %(date)s"
+msgstr ""
+
+#: templates/_search_results.html
+msgid "See all results"
+msgstr ""
+
 #: templates/_ui.html templates/base.html templates/calendar.html
 #: templates/expenses.html templates/expenses_recurring.html
 #: templates/trash.html
@@ -2803,10 +2858,6 @@ msgstr "Menü"
 msgid "Close menu"
 msgstr "Menüyü kapat"
 
-#: templates/base.html templates/search.html
-msgid "Search"
-msgstr ""
-
 #: templates/base.html
 msgid "Admin"
 msgstr ""
@@ -3175,10 +3226,6 @@ msgstr ""
 #: templates/chores.html
 msgid "Everything is done."
 msgstr ""
-
-#: templates/chores.html templates/search.html
-msgid "Done"
-msgstr "Tamamlandı"
 
 #: templates/chores.html templates/shopping.html
 msgid "Show more"
@@ -3952,11 +3999,6 @@ msgstr ""
 msgid "Nothing for the next 7 days."
 msgstr ""
 
-#: templates/home.html templates/search.html
-#, python-format
-msgid "Show all %(count)s"
-msgstr ""
-
 #: templates/home.html
 msgid "Show less"
 msgstr ""
@@ -4179,10 +4221,6 @@ msgid "QR Code"
 msgstr "QR Kod"
 
 #: templates/qr.html
-msgid "Close"
-msgstr ""
-
-#: templates/qr.html
 msgid "No QR codes yet."
 msgstr "Henüz QR kod yok."
 
@@ -4243,40 +4281,6 @@ msgstr "Özgün Tarifi Görüntüle"
 #: templates/recipes.html
 msgid "Delete this recipe?"
 msgstr "Bu tarif silinsin mi?"
-
-#: templates/search.html
-msgid "What are you looking for?"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Looks through %(places)s."
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Nothing found for “%(text)s”"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "%(num)s result"
-msgid_plural "%(num)s results"
-msgstr[0] ""
-
-#: templates/search.html
-msgid "All results"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "The first %(count)s of %(total)s"
-msgstr ""
-
-#: templates/search.html
-#, python-format
-msgid "Expires %(date)s"
-msgstr ""
 
 #: templates/shopping.html
 #, python-format

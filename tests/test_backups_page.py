@@ -184,7 +184,7 @@ def test_status_while_running(client, home):
         release.set()
         backup.jobs.wait(5)
     page = client.get('/admin/backups?user=Administrator').get_data(as_text=True)
-    assert 'Backup x.zip is ready.' in page and 'hx-trigger' not in page
+    assert 'Backup x.zip is ready.' in page and 'hx-trigger="every' not in page
 
 
 def test_failed_backup_is_reported(client, home, monkeypatch):

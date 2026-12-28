@@ -26,7 +26,8 @@ from .dashboard import live_reminders
 from .expenses import _load_expense_settings
 
 QUERY_LENGTH = 100
-# Rows of each kind at first, and after "Show all"
+# Rows of each kind in the search box, on the search page, and there after "Show all"
+BOX_ROWS = 3
 FEW_ROWS = 5
 MANY_ROWS = 100
 EXCERPT_LENGTH = 160
@@ -262,12 +263,15 @@ KINDS = (
 
 @main_bp.route('/search')
 def search():
+    """The search page; with ?box=1 only its results, for the search box over the other pages (_search_box.html)."""
     query = ' '.join((request.args.get('q') or '').split())[:QUERY_LENGTH]
     words = Words(query)
     kinds = [kind for kind in KINDS if feature_on(kind[1])]
     only = request.args.get('in')
     if only not in {kind[0] for kind in kinds}:
         only = None
+    boxed = request.args.get('box') == '1'
+    limit = MANY_ROWS if only else BOX_ROWS if boxed else FEW_ROWS
     groups = []
     for key, _feature, label, icon, colour, find in kinds if words else ():
         if only and key != only:
@@ -275,9 +279,10 @@ def search():
         found = find(words)
         if found:
             groups.append({'key': key, 'label': _(label), 'icon': icon, 'colour': colour, 'total': len(found),
-                           'rows': [build() for build in found[:MANY_ROWS if only else FEW_ROWS]]})
+                           'rows': [build() for build in found[:limit]]})
     return render_template(
-        'search.html',
+        '_search_results.html' if boxed else 'search.html',
+        boxed=boxed,
         config=current_app.config['HOMEHUB_CONFIG'],
         query=query, words=words, groups=groups, only=only,
         places=format_list([_(kind[2]) for kind in kinds], locale=active_language()) if kinds else '',
