@@ -547,7 +547,7 @@ def test_sidebar_groups_its_links(client, monkeypatch):
     groups = [part.split('</p>')[0] for part in nav.split('<p class="nav-group">')[1:]]
     # The admin's links (shown only to the admin, see test_api_admin_page.py) come after the usual list
     assert groups == ['Family', 'Lists', 'Money', 'Tools', 'Admin']
-    assert hrefs == ['/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
+    assert hrefs == ['/search', '/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
                      '/expenses', '/shorten', '/media', '/pdfs', '/qr', '/admin/backups', '/admin/api']
     # Trash stays in sight below the list, however long that gets
     assert 'href="/trash"' in html.split('class="sidebar-foot">')[1].split('</aside>')[0]

@@ -188,8 +188,8 @@
             </form>
             {% endif %}
             {% if listed > 1 or filtering %}
-            {# Sent by expenses.js as soon as something is chosen or typed; Enter works without it #}
-            <form method="GET" action="/expenses" hx-boost="true" role="search" class="entry-filter" id="entryFilter">
+            {# Sent by page.js as soon as something is chosen or typed (data-live); Enter works without it #}
+            <form method="GET" action="/expenses" hx-boost="true" role="search" class="entry-filter" id="entryFilter" data-live>
                 <input type="hidden" name="y" value="{{ month.year }}"><input type="hidden" name="m" value="{{ month.month }}">{% if day %}<input type="hidden" name="sel" value="{{ day }}">{% endif %}{% if selecting %}<input type="hidden" name="select" value="1">{% endif %}
                 <input type="search" name="q" value="{{ filters.q or '' }}" maxlength="100" aria-label="{{ _('Search this month') }}" placeholder="{{ _('Search this month') }}">
                 <select name="cat" aria-label="{{ _('Category') }}"><option value="">{{ _('All categories') }}</option>{% for name in filter_categories %}<option value="{{ name }}" {{ 'selected' if name == filters.cat }}>{{ _('Uncategorised') if name == '-' else name|plain }}</option>{% endfor %}</select>

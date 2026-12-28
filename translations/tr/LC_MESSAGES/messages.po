@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 14:51+0000\n"
+"POT-Creation-Date: 2026-12-28 14:55+0000\n"
 "PO-Revision-Date: 2026-10-12 18:40+0300\n"
 "Last-Translator: qwist1233-cpu\n"
 "Language: tr\n"
@@ -1626,6 +1626,11 @@ msgstr "Tarif eklendi."
 msgid "Not allowed to delete recipe."
 msgstr ""
 
+#: app/blueprints/search.py templates/calendar.html templates/chores.html
+#: templates/expenses.html templates/expenses_recurring.html
+msgid "Repeats"
+msgstr ""
+
 #: app/blueprints/shopping.py
 msgid "Write what to buy first."
 msgstr ""
@@ -1722,15 +1727,15 @@ msgctxt "page"
 msgid "Home"
 msgstr ""
 
-#: app/pages.py app/trash.py templates/calendar.html
+#: app/blueprints/search.py app/pages.py app/trash.py templates/calendar.html
 msgid "Calendar"
 msgstr "Takvim"
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Notes"
 msgstr ""
 
-#: app/pages.py templates/upload.html
+#: app/blueprints/search.py app/pages.py templates/upload.html
 msgid "Shared Cloud"
 msgstr "Paylaşılan Bulut"
 
@@ -1738,19 +1743,20 @@ msgstr "Paylaşılan Bulut"
 msgid "Lists"
 msgstr ""
 
-#: app/blueprints/home.py app/pages.py app/trash.py
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Shopping"
 msgstr ""
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Chores"
 msgstr "Ev İşleri"
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Recipes"
 msgstr ""
 
-#: app/blueprints/home.py app/pages.py app/trash.py templates/home.html
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
+#: templates/home.html
 msgid "Expiry"
 msgstr ""
 
@@ -1758,8 +1764,9 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
-#: app/api/tokens.py app/pages.py app/trash.py templates/expenses.html
-#: templates/expenses_import.html templates/expenses_recurring.html
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: templates/expenses.html templates/expenses_import.html
+#: templates/expenses_recurring.html
 msgid "Expenses"
 msgstr ""
 
@@ -2796,6 +2803,10 @@ msgstr "Menü"
 msgid "Close menu"
 msgstr "Menüyü kapat"
 
+#: templates/base.html templates/search.html
+msgid "Search"
+msgstr ""
+
 #: templates/base.html
 msgid "Admin"
 msgstr ""
@@ -2868,11 +2879,6 @@ msgstr ""
 #, python-format
 msgid "Undo completed: %(item)s"
 msgstr "Tamamlandıyı geri al: %(item)s"
-
-#: templates/calendar.html templates/chores.html templates/expenses.html
-#: templates/expenses_recurring.html
-msgid "Repeats"
-msgstr ""
 
 #: templates/calendar.html templates/expenses_recurring.html
 #: templates/home.html
@@ -3170,7 +3176,7 @@ msgstr ""
 msgid "Everything is done."
 msgstr ""
 
-#: templates/chores.html
+#: templates/chores.html templates/search.html
 msgid "Done"
 msgstr "Tamamlandı"
 
@@ -3946,7 +3952,7 @@ msgstr ""
 msgid "Nothing for the next 7 days."
 msgstr ""
 
-#: templates/home.html
+#: templates/home.html templates/search.html
 #, python-format
 msgid "Show all %(count)s"
 msgstr ""
@@ -4237,6 +4243,40 @@ msgstr "Özgün Tarifi Görüntüle"
 #: templates/recipes.html
 msgid "Delete this recipe?"
 msgstr "Bu tarif silinsin mi?"
+
+#: templates/search.html
+msgid "What are you looking for?"
+msgstr ""
+
+#: templates/search.html
+#, python-format
+msgid "Looks through %(places)s."
+msgstr ""
+
+#: templates/search.html
+#, python-format
+msgid "Nothing found for “%(text)s”"
+msgstr ""
+
+#: templates/search.html
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
+msgstr[0] ""
+
+#: templates/search.html
+msgid "All results"
+msgstr ""
+
+#: templates/search.html
+#, python-format
+msgid "The first %(count)s of %(total)s"
+msgstr ""
+
+#: templates/search.html
+#, python-format
+msgid "Expires %(date)s"
+msgstr ""
 
 #: templates/shopping.html
 #, python-format
@@ -5418,5 +5458,8 @@ msgstr "Bu dosya silinsin mi? Sunucudan kaldırılır."
 #~ msgstr ""
 
 #~ msgid "This feature is switched off in config.yml. What was saved in it is kept."
+#~ msgstr ""
+
+#~ msgid "Searches: %(places)s"
 #~ msgstr ""
 

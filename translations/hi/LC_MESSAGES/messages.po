@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 14:51+0000\n"
+"POT-Creation-Date: 2026-12-28 14:55+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1642,6 +1642,11 @@ msgstr "व्यंजन जोड़ दिया गया।"
 msgid "Not allowed to delete recipe."
 msgstr "यह व्यंजन हटाने की अनुमति नहीं है।"
 
+#: app/blueprints/search.py templates/calendar.html templates/chores.html
+#: templates/expenses.html templates/expenses_recurring.html
+msgid "Repeats"
+msgstr "दोहराएं"
+
 #: app/blueprints/shopping.py
 msgid "Write what to buy first."
 msgstr "पहले लिखें कि क्या खरीदना है।"
@@ -1743,15 +1748,15 @@ msgctxt "page"
 msgid "Home"
 msgstr "होम"
 
-#: app/pages.py app/trash.py templates/calendar.html
+#: app/blueprints/search.py app/pages.py app/trash.py templates/calendar.html
 msgid "Calendar"
 msgstr "कैलेंडर"
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Notes"
 msgstr "नोट्स"
 
-#: app/pages.py templates/upload.html
+#: app/blueprints/search.py app/pages.py templates/upload.html
 msgid "Shared Cloud"
 msgstr "साझा क्लाउड"
 
@@ -1759,19 +1764,20 @@ msgstr "साझा क्लाउड"
 msgid "Lists"
 msgstr "लिस्ट"
 
-#: app/blueprints/home.py app/pages.py app/trash.py
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Shopping"
 msgstr "शॉपिंग"
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Chores"
 msgstr "घर के काम"
 
-#: app/api/tokens.py app/pages.py app/trash.py
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
 msgid "Recipes"
 msgstr "व्यंजन"
 
-#: app/blueprints/home.py app/pages.py app/trash.py templates/home.html
+#: app/blueprints/home.py app/blueprints/search.py app/pages.py app/trash.py
+#: templates/home.html
 msgid "Expiry"
 msgstr "एक्सपायरी"
 
@@ -1779,8 +1785,9 @@ msgstr "एक्सपायरी"
 msgid "Money"
 msgstr "पैसे"
 
-#: app/api/tokens.py app/pages.py app/trash.py templates/expenses.html
-#: templates/expenses_import.html templates/expenses_recurring.html
+#: app/api/tokens.py app/blueprints/search.py app/pages.py app/trash.py
+#: templates/expenses.html templates/expenses_import.html
+#: templates/expenses_recurring.html
 msgid "Expenses"
 msgstr "खर्च"
 
@@ -2820,6 +2827,10 @@ msgstr "मेन्यू"
 msgid "Close menu"
 msgstr "मेन्यू बंद करें"
 
+#: templates/base.html templates/search.html
+msgid "Search"
+msgstr "खोजें"
+
 #: templates/base.html
 msgid "Admin"
 msgstr "एडमिन"
@@ -2892,11 +2903,6 @@ msgstr "%(item)s चुनें"
 #, python-format
 msgid "Undo completed: %(item)s"
 msgstr "पूरा हुआ वापस लें: %(item)s"
-
-#: templates/calendar.html templates/chores.html templates/expenses.html
-#: templates/expenses_recurring.html
-msgid "Repeats"
-msgstr "दोहराएं"
 
 #: templates/calendar.html templates/expenses_recurring.html
 #: templates/home.html
@@ -3195,7 +3201,7 @@ msgstr "इस टैग वाला कुछ नहीं है।"
 msgid "Everything is done."
 msgstr "सब कुछ पूरा हो चुका है।"
 
-#: templates/chores.html
+#: templates/chores.html templates/search.html
 msgid "Done"
 msgstr "पूरा हुआ"
 
@@ -3985,7 +3991,7 @@ msgstr "कभी भी"
 msgid "Nothing for the next 7 days."
 msgstr "अगले 7 दिनों के लिए कुछ नहीं है।"
 
-#: templates/home.html
+#: templates/home.html templates/search.html
 #, python-format
 msgid "Show all %(count)s"
 msgstr "सभी %(count)s दिखाएं"
@@ -4277,6 +4283,41 @@ msgstr "मूल व्यंजन-विधि देखें"
 #: templates/recipes.html
 msgid "Delete this recipe?"
 msgstr "क्या यह व्यंजन हटा दें?"
+
+#: templates/search.html
+msgid "What are you looking for?"
+msgstr "आप क्या ढूँढ रहे हैं?"
+
+#: templates/search.html
+#, python-format
+msgid "Looks through %(places)s."
+msgstr "इनमें खोजता है: %(places)s।"
+
+#: templates/search.html
+#, python-format
+msgid "Nothing found for “%(text)s”"
+msgstr "“%(text)s” के लिए कुछ नहीं मिला"
+
+#: templates/search.html
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
+msgstr[0] "%(num)s नतीजा"
+msgstr[1] "%(num)s नतीजे"
+
+#: templates/search.html
+msgid "All results"
+msgstr "सभी नतीजे"
+
+#: templates/search.html
+#, python-format
+msgid "The first %(count)s of %(total)s"
+msgstr "%(total)s में से पहले %(count)s"
+
+#: templates/search.html
+#, python-format
+msgid "Expires %(date)s"
+msgstr "एक्सपायरी %(date)s"
 
 #: templates/shopping.html
 #, python-format
@@ -5488,4 +5529,7 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "This feature is switched off in config.yml. What was saved in it is kept."
 #~ msgstr "यह सुविधा config.yml में बंद है। इसमें सेव की गई चीज़ें सुरक्षित हैं।"
+
+#~ msgid "Searches: %(places)s"
+#~ msgstr ""
 

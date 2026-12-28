@@ -142,6 +142,7 @@
                 <button id="closeSidebar" type="button" class="sidebar-icon-btn md:hidden" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <nav class="sidebar-nav" id="sidebarNav">
+                {{ nav_link(url_for('main.search'), 'fa-magnifying-glass', _('Search')) }}
                 {% for group, links in nav_groups() %}
                 <p class="nav-group">{{ group }}</p>
                 {% for href, icon, label in links %}{{ nav_link(href, icon, label) }}{% endfor %}
@@ -169,6 +170,7 @@
             </div>
             <div class="topbar-actions">
                 {% block topbar_actions %}{% endblock %}
+                <a href="{{ url_for('main.search') }}" class="btn btn-ghost btn-icon" title="{{ _('Search') }}" aria-label="{{ _('Search') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a>
                 <div class="user-chip" title="{{ _('Switch user') }}">
                     <span id="userAvatar" class="avatar" aria-hidden="true"></span>
                     <select id="userSwitcher" class="user-chip-select" aria-label="{{ _('Current user') }}"></select>

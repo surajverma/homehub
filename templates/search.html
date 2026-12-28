@@ -1,0 +1,57 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Search') }}{% endblock %}
+
+{% macro marked(text) %}{% for piece, hit in words.parts(text) %}{% if hit %}<mark>{{ piece }}</mark>{% else %}{{ piece }}{% endif %}{% endfor %}{% endmacro %}
+
+{% block content %}
+{# Sent by page.js shortly after typing stops (data-live); Enter works without it #}
+<form method="GET" action="{{ url_for('main.search') }}" hx-boost="true" role="search" class="search-box" id="searchForm" data-live>
+    <div class="search-field" id="searchField" hx-morph-skip>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ query }}" maxlength="100" autofocus autocomplete="off" enterkeyhint="search" aria-label="{{ _('Search') }}" placeholder="{{ _('What are you looking for?') }}">
+    </div>
+</form>
+
+{% if not query %}
+{{ ui.empty('fa-magnifying-glass', _('Looks through %(places)s.', places=places)) }}
+{% elif not groups %}
+<div role="status">{{ ui.empty('fa-magnifying-glass', _('Nothing found for “%(text)s”', text=query)) }}</div>
+{% else %}
+<div class="page-lead" id="searchSummary">
+    <p role="status">{{ ngettext('%(num)s result', '%(num)s results', groups|sum(attribute='total')) }}</p>
+    {% if only %}<div class="page-lead-actions"><a href="{{ url_for('main.search', q=query) }}" hx-boost="true" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('All results') }}</a></div>{% endif %}
+</div>
+{% for group in groups %}
+<section class="card search-group" id="found-{{ group.key }}" aria-labelledby="found-{{ group.key }}-title">
+    <div class="card-head">
+        <h2 class="section-title" id="found-{{ group.key }}-title">{{ group.label }}</h2>
+        {% if group.total > group.rows|length %}
+        {% if only %}<p class="meta">{{ _('The first %(count)s of %(total)s', count=group.rows|length, total=group.total) }}</p>
+        {% else %}<a href="{{ url_for('main.search', q=query, in=group.key) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=group.total) }}</a>{% endif %}
+        {% endif %}
+    </div>
+    <ul class="rows">
+        {% for item in group.rows %}
+        <li>
+            <a href="{{ item.href }}" class="row" {% if item.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                <span class="icon-tile" style="--kind: var({{ group.colour }})" aria-hidden="true"><i class="fa-solid {{ item.title|file_icon if group.key == 'files' else group.icon }}"></i></span>
+                <span class="row-main block">
+                    <span class="row-title block {{ 'is-done' if item.done }}">{{ marked(item.title) }}</span>
+                    {% if item.note %}<span class="row-note block">{{ marked(item.note) }}</span>{% endif %}
+                    <span class="row-meta">
+                        {%- if item.done %}<span>{{ _('Done') }}</span>{% endif %}
+                        {%- if item.when %}<span>{{ _('Expires %(date)s', date=item.when) if group.key == 'expiry' else item.when }}</span>{% endif %}
+                        {%- if item.repeats %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ item.repeats }}</span>{% endif %}
+                        {%- if item.owner %}{{ ui.person(item.owner) }}{% endif %}
+                        {{- ui.tags(item.tags) }}</span>
+                </span>
+                {% if item.amount %}<span class="amount">{{ item.amount }}</span>{% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

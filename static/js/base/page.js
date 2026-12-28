@@ -47,6 +47,19 @@
         button.lastChild.textContent = text;
         button.classList.add('is-busy');
     });
+
+    // A search or filter form with data-live is sent as soon as something is chosen, and shortly after typing stops
+    let typing = 0;
+    document.addEventListener('change', function(ev){
+        if (ev.target.matches('form[data-live] select')) ev.target.form.requestSubmit();
+    });
+    document.addEventListener('input', function(ev){
+        if (!ev.target.matches('form[data-live] input[type="search"]')) return;
+        const form = ev.target.form;
+        clearTimeout(typing);
+        typing = setTimeout(function(){ if (form.isConnected) form.requestSubmit(); }, 350);
+    });
+
     // The page as it was, brought back by the back button
     window.addEventListener('pageshow', function(ev){
         if (ev.persisted) document.querySelectorAll('.is-busy').forEach(function(button){

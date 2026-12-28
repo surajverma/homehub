@@ -8,7 +8,7 @@ from app import pages
 from app.models import Note, Reminder, ShortURL, db
 
 # Pages that belong to no feature: the household's own, the admin's, and what every page uses
-SHARED = {'/', '/admin', '/healthz', '/login', '/logout', '/manifest.webmanifest', '/notice', '/quick-add', '/s', '/sw.js',
+SHARED = {'/', '/admin', '/healthz', '/login', '/logout', '/manifest.webmanifest', '/notice', '/quick-add', '/s', '/search', '/sw.js',
           '/trash', '/undo', '/api/weather'}
 
 

@@ -170,6 +170,7 @@ html { scroll-padding-top: 4.5rem; }
     .topbar:has(#greeting) .topbar-actions { margin-left: auto; }
 }
 @media (min-width: 768px) {
+    html { scroll-padding-top: 5.375rem; }
     .main-content { padding: 0.5rem 2.25rem 2.5rem; }
     .topbar { padding: 0.875rem 2.25rem; padding-inline: max(2.25rem, calc((100% - 73.75rem) / 2)); }
 }
@@ -211,7 +212,6 @@ html { scroll-padding-top: 4.5rem; }
     color: var(--sidebar-link-color);
     opacity: 0.75;
 }
-.sidebar-nav > .nav-group:first-child { padding-top: 0.25rem; }
 .nav-link {
     display: flex;
     align-items: center;
@@ -358,6 +358,8 @@ input[type="search"]:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
 }
+/* The one field of the search page, with room for its icon */
+.search-field > input[type="search"] { width: 100%; padding: 0.75rem 1rem 0.75rem 2.625rem; border-radius: var(--radius); background-color: var(--card-background-color); font-size: 1rem; line-height: 1.5rem; }
 /* Inside a tag field the box is drawn by the field */
 .tag-field input[type="text"] { flex: 1; min-width: 8rem; min-height: 0; padding: 0.125rem 0.25rem; border: 0; background: transparent; box-shadow: none; }
 /* Utilities may adjust these two (as with p-1 on a small select) */
@@ -548,6 +550,17 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .login { width: 100%; max-width: 23rem; margin: 12vh auto 0; }
 .login > .brand { justify-content: center; margin-bottom: 1.25rem; font-size: 1.125rem; }
 .login > .card { padding: 1.5rem; }
+
+/* Search: one big field, then a card for each kind of thing */
+.search-field { position: relative; margin-bottom: 0.875rem; }
+.search-field > i { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--subtle-text); pointer-events: none; }
+.search-group { margin-bottom: 0.875rem; }
+.search-group .rows > li + li { border-top: 1px solid var(--divider-color); }
+.search-group mark { border-radius: 0.1875rem; background-color: color-mix(in srgb, var(--kind-expiry) 32%, transparent); color: inherit; }
+
+/* The row a link such as a search result points at stands out for a moment */
+@keyframes found { from, 60% { background-color: var(--primary-soft); } }
+:is(.row, .recipe):target { animation: found 2.5s ease-out; }
 
 /* Home: a strip for the notice and for budgets, then two columns */
 .strip { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.875rem; padding: 0.5rem 1.25rem; min-height: 2.75rem; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--kind) 28%, transparent); background-color: color-mix(in srgb, var(--kind) 9%, transparent); font-size: 0.875rem; --kind: var(--kind-expiry); }
