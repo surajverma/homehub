@@ -6,6 +6,7 @@ from .. import settings
 from ..config import upload_limit_bytes
 from ..models import db
 from ..pages import redirect_from_htmx, switched_off_response
+from ..rename import stale_page_response
 from werkzeug.security import check_password_hash
 from flask_babel import gettext as _, ngettext
 from urllib.parse import urlsplit
@@ -101,7 +102,8 @@ def reload_config_and_auth():
         if endpoint == 'main.login':
             return redirect(url_for('main.index'))
     # After the site password, so nobody outside learns which features are on
-    return switched_off_response()
+    # The API says itself that it does not know an earlier name
+    return switched_off_response() or (None if api.is_api_request() else stale_page_response())
 
 
 @main_bp.route('/login', methods=['GET', 'POST'])

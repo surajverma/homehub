@@ -28,6 +28,15 @@ HomeHub starts with the same settings, and all of them can now be changed on the
 
 If the file goes missing without this step, HomeHub does not show the setup screen again. When the site password was in the file, HomeHub stays locked until the file is back.
 
+## Renaming someone
+
+On **Settings**, press the pencil beside a family member or the admin. The new name appears everywhere HomeHub recorded the old one: who added something, who paid, splits, budgets, statuses, the trash and the API activity. Balances stay the same. Text that people typed, such as notes, recipes and tags, is not changed.
+
+- HomeHub makes a backup first (under **Backups**, as a safety backup), and changes everything or nothing.
+- A name that is already on something, also from someone who left, cannot be chosen: the two people could not be told apart afterwards.
+- Browsers that were used under the old name carry on under the new one. Home Assistant, Hermes and other clients of the [API](api.md) that send the old name in `by` have to be changed by hand.
+- A name that is set in `config.yml` cannot be renamed here. Move your settings first (above). Changing a name in the file only changes the list, not what is saved.
+
 ## The whole file
 
 Quotes are optional, also around hex colours such as `#2563eb`. Delete anything you do not need, but keep every line of `feature_toggles`: most features count as off when their line is missing.

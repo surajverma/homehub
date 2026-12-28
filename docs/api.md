@@ -143,6 +143,7 @@ curl -H "Authorization: Bearer hh_..." http://homehub.local:5000/api/v1/
 Every change accepts an optional `by` field in the JSON body: the family member the change is for. This lets one token (for example an AI assistant's) work for the whole family, with nobody in the family ever holding the token. The agent works out who messaged it and sends their name.
 
 - With **Act as family members**, `by` must be one of the family members in the settings (any case; HomeHub stores the spelling from there). Unknown names are refused. The admin can never be named, even if the admin is also listed as a family member.
+- After the admin renames someone on the settings page, use the new name here; the earlier one is refused.
 - Without it, `by` is refused, and changes are made as the token's name.
 - Without `by`, changes are made as the token's name.
 

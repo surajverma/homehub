@@ -85,8 +85,8 @@ def person_name(value) -> str:
     return name
 
 
-def new_admin_name(family) -> str:
-    name = person_name(request.form.get('admin_name'))
+def new_admin_name(typed, family) -> str:
+    name = person_name(typed)
     if not name:
         raise FormError(_('Give the admin a name.'))
     if name.casefold() in {m.casefold() for m in family}:
@@ -94,18 +94,27 @@ def new_admin_name(family) -> str:
     return name
 
 
-def members(admin_name: str) -> list:
-    """family_members as config.yml has them: a name, or a name with a colour. Empty rows are left out."""
+def member_name(typed, admin_name: str) -> str:
+    name = person_name(typed)
+    if not name:
+        raise FormError(_('Type the new name.'))
+    if name.casefold() in (*RESERVED_NAMES, admin_name.casefold()):
+        raise FormError(_('"%(name)s" is the name of the admin, so a family member cannot have it.', name=name))
+    return name
+
+
+def members(admin_name: str, current=()) -> list:
+    """family_members as config.yml has them: a name, or a name with a colour. Empty rows are left out.
+    ``current`` are the names in the list now."""
     names = request.form.getlist('member_name')[:MAX_ROWS]
     colours = request.form.getlist('member_color')
     found, seen = [], set()
     for i, typed in enumerate(names):
-        name = person_name(typed)
-        if not name:
+        if not str(typed).strip():
             continue
+        # Who is in the list already stays, also under a name that would not be accepted today
+        name = typed if typed in current else member_name(typed, admin_name)
         key = name.casefold()
-        if key in RESERVED_NAMES or key == admin_name.casefold():
-            raise FormError(_('"%(name)s" is the name of the admin, so a family member cannot have it.', name=name))
         if key in seen:
             raise FormError(_('"%(name)s" is in the list twice. Every family member needs a name of their own.', name=name))
         seen.add(key)

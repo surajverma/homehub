@@ -64,17 +64,30 @@ def raw() -> dict:
     return config_module.raw_settings(_read(SAVED_KEY))[0]
 
 
-def change(edit) -> None:
-    """Change the saved settings: ``edit`` gets them as a dict and changes it."""
+def change(edit, together=None) -> None:
+    """Change the saved settings: ``edit`` gets them as a dict and changes it.
+
+    ``together`` changes records that belong with it: both are saved, or, when either fails, neither.
+    """
     with _lock:
+        if together:
+            # Nobody else writes from here on, so what ``together`` looks up stays true until it is saved
+            db.session.rollback()
+            db.session.execute(db.text('BEGIN IMMEDIATE'))
         text = _read(SAVED_KEY)
         values = json.loads(text or '{}')
         if not config_module.has_config_file() and not values.get(config_module.COMPLETE_KEY):
             # An install that never had a config.yml ran on the built-in list so far. From here on its settings
             # are its own, or removing something from that list would bring it back.
             values = {**config_module.raw_settings(text)[0], config_module.COMPLETE_KEY: True}
-        edit(values)
-        _write(SAVED_KEY, values)
+        try:
+            edit(values)
+            if together:
+                together()
+            _write(SAVED_KEY, values)
+        except Exception:
+            db.session.rollback()
+            raise
     refresh()
 
 

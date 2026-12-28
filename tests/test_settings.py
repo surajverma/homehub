@@ -384,7 +384,7 @@ def test_moving_the_settings_changes_nothing_but_where_they_are(install):
     assert install.client.post('/login', data={'password': SITE_PASSWORD}).location == '/'
     assert 'Set in config.yml' not in install.page()
     # From here on the page decides
-    install.save('household', instance_name='Changed', language='en', admin_name='Boss')
+    install.save('household', instance_name='Changed', language='en')
     assert install.config()['instance_name'] == 'Changed'
 
 
@@ -533,11 +533,9 @@ def test_a_renamed_category_keeps_its_key(ready):
 
 
 @pytest.mark.parametrize('section, values, message', [
-    ('household', {'instance_name': '', 'language': 'en', 'admin_name': 'Boss'}, 'Give your household a name'),
-    ('household', {'instance_name': 'x', 'language': 'xx', 'admin_name': 'Boss'}, 'Choose one of the languages'),
-    ('household', {'instance_name': 'x', 'language': 'en', 'admin_name': 'priya'}, 'already a family member'),
-    ('household', {'instance_name': 'x', 'language': 'en', 'admin_name': ''}, 'Give the admin a name'),
-    ('household', {'instance_name': 'x', 'language': 'en', 'admin_name': 'B', 'admin_color': 'red;}'}, 'not a colour'),
+    ('household', {'instance_name': '', 'language': 'en'}, 'Give your household a name'),
+    ('household', {'instance_name': 'x', 'language': 'xx'}, 'Choose one of the languages'),
+    ('household', {'instance_name': 'x', 'language': 'en', 'admin_color': 'red;}'}, 'not a colour'),
     ('family', {'member_name': ['Bob'], 'member_color': ['javascript:1']}, 'not a colour'),
     ('weather', {'latitude': '91', 'longitude': '1'}, 'between -90 and 90'),
     ('weather', {'latitude': 'nan', 'longitude': '1'}, 'between -90 and 90'),
@@ -563,7 +561,8 @@ def test_a_value_that_cannot_be_used_is_explained_and_not_saved(ready, section, 
 
 def test_typed_text_cannot_become_html(ready):
     client = ready.as_admin()
-    ready.save('household', client, instance_name='"><img src=x onerror=1> & Co', language='en', admin_name="O'Neil")
+    ready.save('household', client, instance_name='"><img src=x onerror=1> & Co', language='en')
+    client.post('/admin/settings/rename', data={'user': 'Administrator', 'rename': 'Administrator', 'name': "O'Neil"})
     ready.save('weather', client, enabled='1', label='</script><script>alert(1)</script>')
     ready.save('reminders', client, category_key='', category_label='&lt;img src=x&gt;', category_color='')
     for path in ('/', '/calendar', "/admin/settings?user=O'Neil"):
@@ -572,18 +571,15 @@ def test_typed_text_cannot_become_html(ready):
     assert ready.config()['instance_name'].endswith('& Co') and '&amp;amp;' not in client.get('/').text
 
 
-def test_a_new_name_for_the_admin(ready):
+def test_what_is_loaded_again_after_saving(ready):
     client = ready.as_admin()
     values = {'instance_name': 'x', 'language': 'en'}
-    resp = ready.save('household', client, admin_name='Boss', **values)
-    assert resp.location == '/admin/settings?user=Boss#household'
+    assert ready.save('household', client, **values).location == '/admin/settings?user=Administrator#household'
     # htmx: the menu and the colours are outside what an update replaces, so the whole page is loaded again
     htmx = {'HX-Request': 'true', 'HX-Request-Type': 'partial'}
-    resp = client.post('/admin/settings/household', data={'user': 'Boss', 'admin_name': 'Chief', **values}, headers=htmx)
-    assert resp.headers['HX-Redirect'] == '/admin/settings?user=Chief'
-    resp = client.post('/admin/settings/household', data={'user': 'Chief', 'admin_name': 'Chief', **values}, headers=htmx)
+    resp = client.post('/admin/settings/household', data={'user': 'Administrator', **values}, headers=htmx)
     assert resp.headers['HX-Refresh'] == 'true'
-    resp = client.post('/admin/settings/uploads', data={'user': 'Chief', 'max_upload_mb': '5'}, headers=htmx)
+    resp = client.post('/admin/settings/uploads', data={'user': 'Administrator', 'max_upload_mb': '5'}, headers=htmx)
     assert resp.status_code == 302
 
 

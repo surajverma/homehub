@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:24+0000\n"
+"POT-Creation-Date: 2026-12-28 17:10+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1346,8 +1346,9 @@ msgstr[1] "%(num)s खर्चों की श्रेणी \"%(new)s\" ह�
 msgid "Merge"
 msgstr "मिलाएं"
 
-#: app/blueprints/expenses.py templates/api_access.html
-#: templates/expenses_recurring.html
+#: app/blueprints/expenses.py templates/_settings_fields.html
+#: templates/api_access.html templates/expenses_recurring.html
+#: templates/settings.html
 msgid "Rename"
 msgstr "नाम बदलें"
 
@@ -1648,6 +1649,11 @@ msgid "The upload limit is a number of megabytes, or 0 for no limit."
 msgstr "अपलोड सीमा मेगाबाइट में एक संख्या है, या बिना सीमा के लिए 0।"
 
 #: app/blueprints/settings.py
+#, python-format
+msgid "%(old)s is called %(new)s now, also on everything that was saved before."
+msgstr "%(old)s का नाम अब %(new)s है, पहले से सहेजी गई हर चीज़ पर भी।"
+
+#: app/blueprints/settings.py
 msgid "Your settings are saved in HomeHub. The steps to switch over are at the top of the page."
 msgstr "आपकी सेटिंग्स HomeHub में सेव हो गई हैं। आगे के चरण पेज के ऊपर हैं।"
 
@@ -1865,6 +1871,41 @@ msgstr "पीडीएफ़"
 msgid "QR codes"
 msgstr "क्यूआर कोड"
 
+#: app/rename.py
+#, python-format
+msgid "\"%(name)s\" is already on something that is saved, so the two could not be told apart. Choose another name."
+msgstr "\"%(name)s\" पहले से किसी सहेजी गई चीज़ पर है, इसलिए दोनों में फ़र्क नहीं किया जा सकेगा। कोई दूसरा नाम चुनें।"
+
+#: app/rename.py
+msgid "That person is no longer in the list."
+msgstr "वह व्यक्ति अब सूची में नहीं है।"
+
+#: app/rename.py
+msgid "This name is set in config.yml. Move your settings to HomeHub first, then you can rename people here."
+msgstr "यह नाम config.yml में सेट है। पहले अपनी सेटिंग्स HomeHub में ले जाएँ, फिर यहाँ लोगों का नाम बदल सकेंगे।"
+
+#: app/rename.py
+#, python-format
+msgid "\"%(name)s\" is already a family member. Choose another name."
+msgstr "\"%(name)s\" पहले से परिवार का सदस्य है। कोई दूसरा नाम चुनें।"
+
+#: app/rename.py
+msgid "That is already the name."
+msgstr "नाम पहले से यही है।"
+
+#: app/rename.py
+msgid "A backup or restore is in progress. Try again when it is done."
+msgstr "बैकअप या रीस्टोर चल रहा है। पूरा होने पर फिर कोशिश करें।"
+
+#: app/rename.py
+msgid "HomeHub could not make a backup first, so nothing was changed. Check the free disk space."
+msgstr "HomeHub पहले बैकअप नहीं बना सका, इसलिए कुछ नहीं बदला गया। डिस्क में खाली जगह देखें।"
+
+#: app/rename.py
+#, python-format
+msgid "%(old)s is called %(new)s now. The page was out of date, so nothing was saved. Please do it again."
+msgstr "%(old)s का नाम अब %(new)s है। पेज पुराना था, इसलिए कुछ सहेजा नहीं गया। कृपया फिर से करें।"
+
 #: app/settings_form.py
 msgid "Reminders and events"
 msgstr "रिमाइंडर और कार्यक्रम"
@@ -1950,6 +1991,10 @@ msgstr "एडमिन को एक नाम दें।"
 #, python-format
 msgid "%(name)s is already a family member. The admin is a separate user and needs a name of its own."
 msgstr "%(name)s पहले से परिवार का सदस्य है। एडमिन एक अलग यूज़र है और उसका अपना नाम होना चाहिए।"
+
+#: app/settings_form.py
+msgid "Type the new name."
+msgstr "नया नाम लिखें।"
 
 #: app/settings_form.py
 #, python-format
@@ -2242,7 +2287,7 @@ msgstr "यह नहीं हो सका। कृपया फिर से
 #: templates/base.html templates/calendar.html templates/chores.html
 #: templates/expenses.html templates/expenses_recurring.html
 #: templates/expiry.html templates/home.html templates/notes.html
-#: templates/recipe_form.html templates/shopping.html
+#: templates/recipe_form.html templates/settings.html templates/shopping.html
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -2582,6 +2627,11 @@ msgstr "हटाएँ"
 #: templates/_settings_fields.html
 msgid "Default"
 msgstr "डिफ़ॉल्ट"
+
+#: templates/_settings_fields.html templates/expenses_recurring.html
+#, python-format
+msgid "Rename %(name)s"
+msgstr "%(name)s का नाम बदलें"
 
 #: templates/_settings_fields.html
 msgid "Set in config.yml"
@@ -4031,7 +4081,7 @@ msgstr "हर महीने"
 msgid "Start Date"
 msgstr "शुरू की तारीख"
 
-#: templates/expenses_recurring.html
+#: templates/expenses_recurring.html templates/settings.html
 #, python-format
 msgid "New name for %(name)s"
 msgstr "%(name)s का नया नाम"
@@ -4053,11 +4103,6 @@ msgstr[1] "%(num)s बार-बार वाले"
 #: templates/expenses_recurring.html
 msgid "typed in an expense"
 msgstr "खर्च में लिखकर जोड़ी गई"
-
-#: templates/expenses_recurring.html
-#, python-format
-msgid "Rename %(name)s"
-msgstr "%(name)s का नाम बदलें"
 
 #: templates/expenses_recurring.html
 msgid "Stop offering it"
@@ -4602,6 +4647,14 @@ msgid "Delete this recipe?"
 msgstr "क्या यह व्यंजन हटा दें?"
 
 #: templates/settings.html
+msgid "The name changes everywhere HomeHub recorded it: who added something, who paid, splits, budgets, statuses and the trash. Text that people typed stays as it is, tags included. HomeHub makes a backup first."
+msgstr "जहाँ भी HomeHub ने यह नाम दर्ज किया है, वहाँ बदल जाएगा: किसने कुछ जोड़ा, किसने भुगतान किया, बँटवारे, बजट, स्थितियाँ और ट्रैश। लोगों का लिखा टेक्स्ट वैसा ही रहता है, टैग भी। HomeHub पहले बैकअप बनाता है।"
+
+#: templates/settings.html
+msgid "If something else uses HomeHub under this name, such as Home Assistant, change the name there too."
+msgstr "अगर कोई और चीज़, जैसे Home Assistant, इस नाम से HomeHub इस्तेमाल करती है, तो वहाँ भी नाम बदलें।"
+
+#: templates/settings.html
 msgid "How HomeHub looks and works for the whole household."
 msgstr "पूरे घर के लिए HomeHub कैसा दिखे और कैसे काम करे।"
 
@@ -4690,8 +4743,12 @@ msgid "The admin's colour in charts"
 msgstr "चार्ट में एडमिन का रंग"
 
 #: templates/settings.html
-msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
-msgstr "यहाँ नया नाम लिखने से पहले से सेव चीज़ों में किसी का नाम नहीं बदलता। किसी को हटाने पर उनकी जोड़ी हुई हर चीज़ बनी रहती है।"
+msgid "Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added."
+msgstr "नाम बदलने के लिए पेंसिल दबाएँ; सहेजी गई हर चीज़ पर भी बदल जाएगा। किसी को हटाने पर उनकी जोड़ी हुई चीज़ें बनी रहती हैं।"
+
+#: templates/settings.html
+msgid "To rename people here, move your settings to HomeHub first (at the top of the page)."
+msgstr "यहाँ लोगों का नाम बदलने के लिए पहले अपनी सेटिंग्स HomeHub में ले जाएँ (पेज के ऊपर)।"
 
 #: templates/settings.html templates/setup.html
 msgid "Add a family member"
@@ -6169,4 +6226,7 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "What is in config.yml always takes priority. To change it here, move it to HomeHub. Nothing changes until you take the file away afterwards."
 #~ msgstr ""
+
+#~ msgid "A new name here does not rename someone in what is already saved. Removing a person keeps everything they added."
+#~ msgstr "यहाँ नया नाम लिखने से पहले से सेव चीज़ों में किसी का नाम नहीं बदलता। किसी को हटाने पर उनकी जोड़ी हुई हर चीज़ बनी रहती है।"
 

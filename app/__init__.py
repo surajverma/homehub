@@ -182,18 +182,20 @@ def create_app(test_config: dict | None = None):
     user_param_endpoints = {
         'main.backups_page', 'main.restore_preview', 'main.restore_upload_preview',
         'main.edit_chore', 'main.edit_recipe', 'main.api_access_page', 'main.api_access_activity',
-        'main.settings_page', 'main.save_settings', 'main.new_feed_link',
+        'main.settings_page', 'main.save_settings', 'main.rename_member', 'main.new_feed_link',
     }
 
     @app.context_processor
     def inject_auth_state():
         from flask import request
         from . import admin as _admin
+        from .rename import earlier_names
         return {
             'is_authed': bool(session.get('authed')),
             'admin_password_enabled': _admin.admin_password_enabled(),
             'admin_unlocked': _admin.admin_unlocked(),
             'keeps_user_param': request.endpoint in user_param_endpoints,
+            'earlier_names': earlier_names(app.config['HOMEHUB_CONFIG']),
         }
 
     @app.cli.command('set-admin-password')

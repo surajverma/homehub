@@ -60,6 +60,14 @@
             needsPassword: function(name){ return this.passwordEnabled && !this.unlocked && this.isAdminName(name); },
             keepUserParam: {{ 'true' if keeps_user_param else 'false' }}
         };
+        // Someone who got another name on the settings page carries on under it in every browser
+        window.HomeHubAdmin.earlierNames = {{ earlier_names | tojson }};
+        try{
+            (function(){
+                var name = localStorage.getItem('username'), earlier = window.HomeHubAdmin.earlierNames;
+                if (Object.hasOwn(earlier, name)) localStorage.setItem('username', earlier[name]);
+            })();
+        }catch(e){}
         try{
             if (window.HomeHubAdmin.needsPassword(localStorage.getItem('username'))) { localStorage.removeItem('username'); }
         }catch(e){}
@@ -73,6 +81,7 @@
                 var wanted = (params.get('user') || '').trim().toLowerCase();
                 var users = [admin.names[0]].concat({{ config.family_members | tojson }});
                 var match = null;
+                Object.keys(admin.earlierNames).forEach(function(name){ if (name.toLowerCase() === wanted) match = admin.earlierNames[name]; });
                 for (var i = 0; i < users.length; i++){ if (String(users[i]).toLowerCase() === wanted){ match = users[i]; break; } }
                 if (!match) return;
                 if (!admin.keepUserParam){

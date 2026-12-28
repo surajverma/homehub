@@ -9,14 +9,32 @@
 <section class="card settings-card" id="{{ id }}">
     <h2 class="section-title"><i class="fa-solid {{ icon }}" aria-hidden="true"></i>{{ title }}{% if not open %} {{ fields.file_tag() }}{% endif %}</h2>
     {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+    {% if renaming and renaming.section == id %}{{ rename_form() }}{% else %}
     {% if problem_section == id %}<p class="is-late mt-2 text-sm" role="alert">{{ problem }}</p>{% endif %}
     <form method="POST" action="{{ url_for('main.save_settings', section=id) }}" hx-boost="true" class="mt-3">
         <input type="hidden" name="user" value="{{ user }}">
         {{ caller() }}
         {% if open %}<div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>{% endif %}
     </form>
+    {% endif %}
 </section>
 {% endmacro %}
+{# In place of the section's own form, for the person who is renamed #}
+{% macro rename_form() %}
+<form method="POST" action="{{ url_for('main.rename_member') }}" hx-boost="true" class="mt-3 space-y-3" id="renameForm">
+    <input type="hidden" name="user" value="{{ user }}">
+    <input type="hidden" name="rename" value="{{ renaming.name }}">
+    <label class="block sm:max-w-xs"><span class="field-label">{{ _('New name for %(name)s', name=renaming.name) }}</span><input type="text" name="name" class="w-full" value="{{ renaming.typed }}" maxlength="{{ name_max }}" required autocomplete="off" autofocus></label>
+    {% if problem %}<p class="is-late text-sm" role="alert">{{ problem }}</p>{% endif %}
+    <p class="field-hint">{{ _('The name changes everywhere HomeHub recorded it: who added something, who paid, splits, budgets, statuses and the trash. Text that people typed stays as it is, tags included. HomeHub makes a backup first.') }}</p>
+    <p class="field-hint">{{ _('If something else uses HomeHub under this name, such as Home Assistant, change the name there too.') }}</p>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _('Rename') }}</button>
+        <a href="{{ url_for('main.settings_page', user=user, _anchor=renaming.section) }}" hx-boost="true" class="btn btn-secondary">{{ _('Cancel') }}</a>
+    </div>
+</form>
+{% endmacro %}
+{% macro rename_url(name, section) %}{{ url_for('main.settings_page', user=user, rename=name, _anchor=section) }}{% endmacro %}
 {% macro lock(key) %}{{ ' disabled' if key in in_file }}{% endmacro %}
 {# The name of a field, and whether config.yml decides it #}
 {% macro label(text, key) %}<span class="field-label">{{ text }}{% if key in in_file %} {{ fields.file_tag() }}{% endif %}</span>{% endmacro %}
@@ -64,15 +82,15 @@ docker compose up -d</pre>
     <label>{{ label(_('Language'), 'language') }}<select name="language" class="w-full"{{ lock('language') }}>
         {% for code, name in languages.items() %}<option value="{{ code }}"{{ ' selected' if code == values.language }}>{{ name }}</option>{% endfor %}
     </select></label>
-    <label>{{ label(_('Name of the admin'), 'admin_name') }}<input type="text" name="admin_name" class="w-full" value="{{ values.admin_name }}" maxlength="{{ name_max }}" required{{ lock('admin_name') }}></label>
+    <div>{{ label(_('Name of the admin'), 'admin_name') }}<span class="flex items-center gap-1"><input type="text" class="w-full" value="{{ config.admin_name }}" aria-label="{{ _('Name of the admin') }}" readonly{{ lock('admin_name') }}>{% if 'admin_name' not in in_file %}{{ fields.rename_link(rename_url(config.admin_name, 'household'), config.admin_name) }}{% endif %}</span></div>
     <div>{{ label(_("The admin's colour in charts"), 'admin_color') }}{{ fields.colour_input('admin_color', _("The admin's colour in charts"), values.admin_color, 'admin_color' in in_file) }}</div>
 </div>
 {% endcall %}
 
-{% call section('family', 'fa-people-roof', _('Family members'), ['family_members'], _('A new name here does not rename someone in what is already saved. Removing a person keeps everything they added.')) %}
+{% call section('family', 'fa-people-roof', _('Family members'), ['family_members'], _('Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added.') if 'family_members' not in in_file else _('To rename people here, move your settings to HomeHub first (at the top of the page).')) %}
 {% set locked = 'family_members' in in_file %}
 <ul class="edit-rows" id="memberRows">
-    {% for member in values.members %}{{ fields.row('member', 'member_name', _('Name'), member.name, member.color, limit=name_max, locked=locked) }}{% endfor %}
+    {% for member in values.members %}{{ fields.row('member', 'member_name', _('Name'), member.name, member.color, limit=name_max, locked=locked, rename_url=rename_url(member.name, 'family') if not locked and member.name in config.family_members else none) }}{% endfor %}
 </ul>
 {% if not locked %}
 <template id="memberRow">{{ fields.row('member', 'member_name', _('Name'), colour='', limit=name_max) }}</template>

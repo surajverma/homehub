@@ -50,6 +50,7 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 - Deleting something a person made (a reminder, an item, a note, an expense...) goes through the shared trash (`app/undo.py`, `app/trash.py`), so it can be undone and restored for 7 days. The API and MCP never delete for good. A new module with deletable records joins the trash, and its table uses `AUTOINCREMENT` (`__table_args__ = TRASHABLE` in `app/models.py`), so an id is never handed out twice.
 - A new setting needs a default in `app/config.py`, a field on the settings page (`app/blueprints/settings.py`) and a line in `docs/config.md`. An existing `config.yml` without the key must keep working.
 - Settings go through `app/settings.py`, one by one: `config.yml`, then what the settings page saved, then the default. The file always wins, and the page shows its settings as read-only.
+- A column that holds a person's name (who added it, who paid, whose status) goes in `NAME_COLUMNS` in `app/rename.py`, so renaming that person changes it too. Any other new text column goes in the list in `tests/test_rename.py`, which fails until every text column is in one of the two. Typed text and tags are never changed by a rename.
 - The setup screen appears only when there is no `config.yml`, no saved settings and no data. An install that loses its `config.yml` must never see it, and stays locked if the site password was in that file (`settings.is_locked`). `NO_FILE_SETTINGS` in `app/config.py` is what old installs without a file run on; do not change it.
 
 ## Text and translations

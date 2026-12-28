@@ -359,6 +359,8 @@ input[type="search"]:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
 }
+/* A saved name on the settings page: changed with the pencil beside it, not by typing */
+.settings input[readonly] { border-color: transparent; box-shadow: none; background-color: var(--hover-bg); }
 /* The one field of the search page, with room for its icon */
 .search-field > input[type="search"] { width: 100%; padding: 0.75rem 1rem 0.75rem 2.625rem; border-radius: var(--radius); background-color: var(--card-background-color); font-size: 1rem; line-height: 1.5rem; }
 .search-dialog-head > input[type="search"] { flex: 1; min-width: 0; padding: 0.625rem 0.5rem; border: 0; background: transparent; box-shadow: none; font-size: 1rem; line-height: 1.5rem; }

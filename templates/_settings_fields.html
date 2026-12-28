@@ -1,10 +1,12 @@
 {# Fields shared by the setup screen and the settings page #}
 
-{# One person or category of a list whose rows can be added and removed (settings.js) #}
-{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false) %}
+{# One person or category of a list whose rows can be added and removed (settings.js). A person who is saved
+   already has a ``rename_url``: their name is on records, so it is changed there and not typed over #}
+{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none) %}
 <li class="edit-row">
     {% if key is not none %}<input type="hidden" name="{{ kind }}_key" value="{{ key }}">{% endif %}
-    <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}>
+    <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}{{ ' readonly' if rename_url }}>
+    {% if rename_url %}{{ rename_link(rename_url, value) }}{% endif %}
     {% if colour is not none %}{{ colour_input(kind ~ '_color', _('Colour'), colour, locked) }}{% endif %}
     {% if not locked %}<button type="button" class="btn btn-ghost btn-icon btn-danger-text" data-remove-row title="{{ _('Remove') }}" aria-label="{{ _('Remove') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{% endif %}
 </li>
@@ -14,6 +16,8 @@
 {% macro colour_input(name, label, value='', locked=false, id=none) %}
 <span class="colour-input"><input type="color" data-colour-picker tabindex="-1" aria-hidden="true"{{ ' disabled' if locked }}><input type="text" name="{{ name }}"{% if id %} id="{{ id }}"{% endif %} value="{{ value }}" maxlength="80" placeholder="{{ _('Default') }}" aria-label="{{ label }}" autocomplete="off" spellcheck="false"{{ ' disabled' if locked }}></span>
 {% endmacro %}
+
+{% macro rename_link(url, name) %}<a href="{{ url }}" hx-boost="true" class="btn btn-ghost btn-icon" title="{{ _('Rename') }}" aria-label="{{ _('Rename %(name)s', name=name) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% endmacro %}
 
 {% macro add_row(template, label) %}<button type="button" class="btn btn-secondary btn-sm mt-2" data-add-row="{{ template }}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ label }}</button>{% endmacro %}
 

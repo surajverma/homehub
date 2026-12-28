@@ -14,6 +14,7 @@ from ..blueprints.calendar_feed import configured_token
 from ..config import DEFAULT_MAX_UPLOAD_MB, SECTIONS
 from ..i18n import available_languages
 from ..pages import feature_on, leave_to, redirect_from_htmx, wants_partial
+from ..rename import forget_reused, rename_person
 from ..security import sanitize_text
 
 GUIDE_URL = 'https://github.com/surajverma/homehub#settings'
@@ -107,10 +108,21 @@ def _typed(section: str) -> dict:
     return {}
 
 
-def _render(problem: str | None = None, section: str | None = None, feed_link: str | None = None):
+def _person_to_rename(typed: str | None = None) -> dict | None:
+    """Who the page opens the Rename form for (?rename=Name), and the section it is in."""
+    config, name = current_app.config['HOMEHUB_CONFIG'], request.values.get('rename')
+    for section, key, names in (('household', 'admin_name', [config['admin_name']]),
+                                ('family', 'family_members', config['family_members'])):
+        if name in names and not _in_file(key):
+            return {'name': name, 'section': section, 'typed': name if typed is None else typed}
+    return None
+
+
+def _render(problem: str | None = None, section: str | None = None, feed_link: str | None = None, renaming=None):
     config = current_app.config['HOMEHUB_CONFIG']
+    renaming = renaming or _person_to_rename()
     values = _values()
-    if problem:
+    if problem and not renaming:
         # Fields that config.yml decides are not in what was sent; those keep what the file says
         values.update({key: value for key, value in _typed(section).items() if not _in_file(key)})
     languages = available_languages()
@@ -120,12 +132,14 @@ def _render(problem: str | None = None, section: str | None = None, feed_link: s
         problem=problem, problem_section=section, feed_link=feed_link, languages=languages,
         weekdays=list(zip(form.WEEKDAYS, _weekday_names())),
         features=form.features(), theme_colours=form.theme_colours(),
+        renaming=renaming,
         copied=settings.is_copied(), file_is_gone=settings.file_is_gone(),
         password_min=admin.ADMIN_PASSWORD_MIN_LENGTH, name_max=form.NAME_MAX_LENGTH, title_max=form.TITLE_MAX_LENGTH,
         max_upload=MAX_UPLOAD_MB, guide_url=GUIDE_URL))
     if request.method == 'POST':
         # The answer to a form is this page too: its address must open the page again on a reload
-        response.headers['HX-Replace-Url'] = url_for('main.settings_page', user=_user())
+        response.headers['HX-Replace-Url'] = url_for(
+            'main.settings_page', user=_user(), rename=renaming['name'] if renaming else None)
     return response
 
 
@@ -155,16 +169,15 @@ def _household() -> dict:
         values['instance_name'] = form.household_name()
     if not _in_file('language'):
         values['language'] = form.language(str(config['language']))
-    if not _in_file('admin_name'):
-        values['admin_name'] = form.new_admin_name(config['family_members'])
     if not _in_file('admin_color'):
         values['admin_color'] = form.colour(request.form.get('admin_color'), _('the admin'))
     return values
 
 
 def _family() -> dict:
+    config = current_app.config['HOMEHUB_CONFIG']
     return {} if _in_file('family_members') else {
-        'family_members': form.members(current_app.config['HOMEHUB_CONFIG']['admin_name'])}
+        'family_members': form.members(config['admin_name'], config['family_members'])}
 
 
 def _reminders() -> dict:
@@ -205,18 +218,16 @@ def _save(new: dict) -> None:
                 values[name] = value
         for name in [name for name, value in values.items() if value == '']:
             values.pop(name)
+        forget_reused(values)
     settings.change(edit)
 
 
 def _back(section: str, whole_page: bool = False):
     """Return to the page. ``whole_page`` is for what the menu and the colours are made of, which are not in the
     part of the page that an update replaces."""
-    # The admin may just have got another name, so the page is opened under the one they have now
     name = current_app.config['HOMEHUB_CONFIG']['admin_name']
     if not whole_page or not wants_partial():
         return redirect(url_for('main.settings_page', user=name, _anchor=None if wants_partial() else section))
-    if not admin.is_admin(_user()):
-        return redirect_from_htmx(url_for('main.settings_page', user=name))
     response = make_response('', 200)
     response.headers['HX-Refresh'] = 'true'
     return response
@@ -235,6 +246,24 @@ def save_settings(section):
         return _render(str(problem), section)
     flash(_('Settings saved.'), 'success')
     return _back(section, whole_page=section in ('household', 'family', 'features', 'colours'))
+
+
+@main_bp.route('/admin/settings/rename', methods=['POST'])
+def rename_member():
+    denied = _require_admin()
+    if denied:
+        return denied
+    old = request.form.get('rename', '')
+    try:
+        new = rename_person(old, request.form.get('name', ''))
+    except form.FormError as problem:
+        renaming = _person_to_rename(typed=request.form.get('name', ''))
+        return _render(str(problem), renaming['section'] if renaming else 'family', renaming=renaming)
+    flash(_('%(old)s is called %(new)s now, also on everything that was saved before.', old=old, new=new), 'success')
+    config = current_app.config['HOMEHUB_CONFIG']
+    # The whole page is loaded again: the name is in the menu too, and the admin may be called something else now
+    return leave_to('main.settings_page', user=config['admin_name'],
+                    _anchor='household' if new == config['admin_name'] else 'family')
 
 
 @main_bp.route('/admin/settings/move', methods=['POST'])
