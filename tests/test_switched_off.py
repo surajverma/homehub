@@ -80,6 +80,14 @@ def test_what_was_saved_comes_back(home):
         assert Note.query.count() == 1
 
 
+def test_the_page_tells_the_admin_and_the_family_what_to_do(home):
+    home.toggle('notes', False)
+    html = home.client.get('/notes').text
+    assert '<h1 class="page-title">This feature is switched off</h1>' in html and 'Page not found' not in html
+    assert '<span class="admin-only">You can turn it on in config.yml. Everything saved in it is kept.</span>' in html
+    assert '<span class="not-admin">Ask your admin to turn it on. Everything saved in it is kept.</span>' in html
+
+
 def test_a_shared_short_link_keeps_working(home):
     with home.ctx():
         db.session.add(ShortURL(original_url='https://example.com/x', short_code='abc123', creator='Mom'))

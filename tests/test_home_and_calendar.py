@@ -1,5 +1,6 @@
 """The Home page and the calendar: what is coming up, quick add, and changes made from either page."""
 import json
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -45,6 +46,19 @@ def flashes(home):
 
 
 # --- Up next ---
+
+def test_add_starts_with_the_notice_for_the_admin(home):
+    html = home.client.get('/').text
+    add_buttons = re.findall(r'<a href="([^"]*)"[^>]*class="btn btn-primary ([a-z-]+)"', html)
+    assert add_buttons == [('/?add=reminder', 'not-admin'), ('/?add=notice', 'admin-only')]
+    # The first kind on the form, which stays open to switch to another
+    for kind in ('notice', 'reminder'):
+        html = home.client.get('/?add=' + kind).text
+        tabs = html.split('aria-label="What to add"')[1].split('</nav>')[0]
+        assert re.findall(r'add=([a-z]+)', tabs)[:2] == ['notice', 'reminder']
+        assert re.search(r'add=([a-z]+)"[^>]*aria-current', tabs)[1] == kind
+        assert ('id="noticeForm"' in html) == (kind == 'notice')
+
 
 def test_up_next_is_sorted_and_leaves_out_the_old_the_far_and_the_done(home):
     from app.clock import utcnow

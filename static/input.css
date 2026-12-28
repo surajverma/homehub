@@ -236,7 +236,7 @@ html { scroll-padding-top: 4.5rem; }
 .nav-link[aria-current] i { opacity: 1; }
 .nav-link:focus-visible, .sidebar-icon-btn:focus-visible, .brand:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
 .nav-count { margin-left: auto; padding: 0 0.4375rem; border-radius: 9999px; font-size: 0.6875rem; line-height: 1.125rem; background-color: color-mix(in srgb, var(--sidebar-link-color) 12%, transparent); }
-html:not(.is-admin) .admin-only { display: none; }
+html:not(.is-admin) .admin-only, html.is-admin .not-admin { display: none; }
 
 @media (min-width: 768px) {
     .sidebar { position: sticky; top: 0; bottom: auto; height: 100dvh; width: 14.5rem; flex-shrink: 0; transform: none; transition: none; }

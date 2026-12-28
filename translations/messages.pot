@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-27 08:00+0000\n"
+"POT-Creation-Date: 2026-12-28 14:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1729,7 +1729,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/pages.py
-msgid "That is switched off in config.yml."
+msgid "This feature is switched off."
 msgstr ""
 
 #: app/pages.py templates/home.html
@@ -4341,11 +4341,15 @@ msgid "Delete short link"
 msgstr ""
 
 #: templates/switched_off.html
-msgid "Page not found"
+msgid "This feature is switched off"
 msgstr ""
 
 #: templates/switched_off.html
-msgid "This feature is switched off in config.yml. What was saved in it is kept."
+msgid "You can turn it on in config.yml. Everything saved in it is kept."
+msgstr ""
+
+#: templates/switched_off.html
+msgid "Ask your admin to turn it on. Everything saved in it is kept."
 msgstr ""
 
 #: templates/switched_off.html

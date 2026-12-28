@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 08:00+0000\n"
+"POT-Creation-Date: 2026-12-28 14:51+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1731,8 +1731,8 @@ msgstr[0] "हर साल"
 msgstr[1] "हर %(num)s साल में"
 
 #: app/pages.py
-msgid "That is switched off in config.yml."
-msgstr "यह config.yml में बंद है।"
+msgid "This feature is switched off."
+msgstr "यह सुविधा बंद है।"
 
 #: app/pages.py templates/home.html
 msgid "Family"
@@ -4343,12 +4343,16 @@ msgid "Delete short link"
 msgstr "छोटा लिंक हटाएं"
 
 #: templates/switched_off.html
-msgid "Page not found"
-msgstr "पेज नहीं मिला"
+msgid "This feature is switched off"
+msgstr "यह सुविधा बंद है"
 
 #: templates/switched_off.html
-msgid "This feature is switched off in config.yml. What was saved in it is kept."
-msgstr "यह सुविधा config.yml में बंद है। इसमें सेव की गई चीज़ें सुरक्षित हैं।"
+msgid "You can turn it on in config.yml. Everything saved in it is kept."
+msgstr "आप इसे config.yml में चालू कर सकते हैं। इसमें सहेजी गई हर चीज़ सुरक्षित है।"
+
+#: templates/switched_off.html
+msgid "Ask your admin to turn it on. Everything saved in it is kept."
+msgstr "इसे चालू करने के लिए अपने एडमिन से कहें। इसमें सहेजी गई हर चीज़ सुरक्षित है।"
 
 #: templates/switched_off.html
 msgid "Go to Home"
@@ -5475,4 +5479,13 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "Clear my status"
 #~ msgstr "मेरा स्टेटस हटाएं"
+
+#~ msgid "That is switched off in config.yml."
+#~ msgstr "यह config.yml में बंद है।"
+
+#~ msgid "Page not found"
+#~ msgstr "पेज नहीं मिला"
+
+#~ msgid "This feature is switched off in config.yml. What was saved in it is kept."
+#~ msgstr "यह सुविधा config.yml में बंद है। इसमें सेव की गई चीज़ें सुरक्षित हैं।"
 

@@ -337,10 +337,10 @@ def switched_off_response():
         abort(404)
     if wants_partial():
         # It was switched off while the page was open
-        flash(_('That is switched off in config.yml.'), 'error')
+        flash(_('This feature is switched off.'), 'error')
         return redirect_from_htmx(url_for('main.index'))
     if request.path.startswith('/api/'):
-        return jsonify({'ok': False, 'error': _('That is switched off in config.yml.')}), 404
+        return jsonify({'ok': False, 'error': _('This feature is switched off.')}), 404
     return render_template('switched_off.html', config=_config()), 404
 
 

@@ -38,7 +38,7 @@ HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it wo
 - **Put `hx-boost="true"` on the form or link itself.** Leave it off downloads, uploads and links to other pages, which stay normal page loads.
 - **Forms.** `ui.user_field()` for who is asking, `data-reset` to empty an "add" form after it saved, `data-first` on the field that gets the focus back. `hx-morph-skip` keeps an element, and what is typed in it, as it is during an update.
 - **Features that are off.** `FEATURE_PATHS` in `app/pages.py` says which addresses belong to which line of `feature_toggles`; they answer "not found" while it is off. Add a new module's addresses there, and do not link to them from other pages without `feature_on`.
-- **Permissions.** `data-owner="Priya"` shows an element to Priya and the admin, `data-not-owner` to everyone else, and `admin-only` to the admin. That is only a convenience for the reader: the route checks with `can_modify` or `is_admin` every time.
+- **Permissions.** `data-owner="Priya"` shows an element to Priya and the admin, `data-not-owner` to everyone else, `admin-only` to the admin and `not-admin` to everyone but the admin. That is only a convenience for the reader: the route checks with `can_modify` or `is_admin` every time.
 - **Deleting** asks first (`data-confirm`, or `ui.delete_form`) and goes to the trash with an Undo.
 - **Page scripts** go in the `scripts` block. Listen on `document`, or do the set-up in `HomeHub.onPage(fn)`, which runs again after every update. After changing something with `fetch`, call `HomeHub.refresh()`.
 - Use JavaScript for what HTML cannot do (drag and drop, charts, suggestions while typing), not to build pages: lists are rendered by the server.

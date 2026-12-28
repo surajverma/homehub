@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 08:00+0000\n"
+"POT-Creation-Date: 2026-12-28 14:51+0000\n"
 "PO-Revision-Date: 2026-10-11 13:20+0800\n"
 "Last-Translator: ump45nose\n"
 "Language: zh\n"
@@ -1710,7 +1710,7 @@ msgid_plural "Every %(num)s years"
 msgstr[0] ""
 
 #: app/pages.py
-msgid "That is switched off in config.yml."
+msgid "This feature is switched off."
 msgstr ""
 
 #: app/pages.py templates/home.html
@@ -4303,11 +4303,15 @@ msgid "Delete short link"
 msgstr "删除短链接"
 
 #: templates/switched_off.html
-msgid "Page not found"
+msgid "This feature is switched off"
 msgstr ""
 
 #: templates/switched_off.html
-msgid "This feature is switched off in config.yml. What was saved in it is kept."
+msgid "You can turn it on in config.yml. Everything saved in it is kept."
+msgstr ""
+
+#: templates/switched_off.html
+msgid "Ask your admin to turn it on. Everything saved in it is kept."
 msgstr ""
 
 #: templates/switched_off.html
@@ -5406,4 +5410,13 @@ msgstr "删除此文件？它将从服务器上移除。"
 
 #~ msgid "Clear my status"
 #~ msgstr "清除我的状态"
+
+#~ msgid "That is switched off in config.yml."
+#~ msgstr ""
+
+#~ msgid "Page not found"
+#~ msgstr ""
+
+#~ msgid "This feature is switched off in config.yml. What was saved in it is kept."
+#~ msgstr ""
 

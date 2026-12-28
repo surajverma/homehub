@@ -48,7 +48,7 @@
     // Home is often left open on a wall tablet: bring it up to date now and then, but not while someone types
     function keepCurrent(){
         greet();
-        const busy = document.getElementById('quickAdd') || document.getElementById('noticeForm')
+        const busy = document.getElementById('quickAdd')
             || (document.activeElement && document.activeElement.matches('input, textarea, select'));
         if (!document.hidden && !busy && Date.now() - updated >= REFRESH_MS) HomeHub.refresh();
     }
