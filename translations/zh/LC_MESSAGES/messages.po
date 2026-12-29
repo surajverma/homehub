@@ -428,7 +428,7 @@ msgstr ""
 #: app/api/household.py
 #, python-format
 msgid ", due %(date)s"
-msgstr ""
+msgstr "，截止于 %(date)s"
 
 #: app/api/household.py
 #, python-format
@@ -861,7 +861,7 @@ msgstr ""
 
 #: app/blueprints/calendar_page.py
 msgid "Reminder updated."
-msgstr ""
+msgstr "提醒已更新。"
 
 #: app/blueprints/calendar_page.py app/blueprints/home.py
 msgid "Reminder added."
@@ -879,7 +879,7 @@ msgstr ""
 
 #: app/blueprints/calendar_page.py
 msgid "Reminder moved."
-msgstr ""
+msgstr "提醒已移动。"
 
 #: app/blueprints/calendar_page.py app/blueprints/expenses.py
 #: app/blueprints/recipes.py
@@ -2619,7 +2619,7 @@ msgstr ""
 
 #: templates/_settings_fields.html templates/settings.html
 msgid "Remove"
-msgstr ""
+msgstr "移除"
 
 #: templates/_settings_fields.html templates/expenses_recurring.html
 #, python-format
@@ -3261,7 +3261,7 @@ msgstr "添加提醒"
 
 #: templates/calendar.html
 msgid "All day"
-msgstr ""
+msgstr "全天"
 
 #: templates/calendar.html templates/chores.html templates/home.html
 #, python-format
@@ -3512,7 +3512,7 @@ msgstr ""
 #: templates/chores.html
 #, python-format
 msgid "Due: %(date)s"
-msgstr ""
+msgstr "截止于 %(date)s"
 
 #: templates/chores.html
 msgid "Save changes to this recurring chore?"
@@ -4293,7 +4293,7 @@ msgstr ""
 
 #: templates/home.html templates/shopping.html
 msgid "Tags: stores, categories"
-msgstr ""
+msgstr "标签：商店、分类"
 
 #: templates/home.html
 msgid "Family Notice Board"
@@ -4949,7 +4949,7 @@ msgstr ""
 
 #: templates/setup.html
 msgid "optional"
-msgstr ""
+msgstr "可选"
 
 #: templates/setup.html
 msgid "Asked once in every browser. Without it, anyone on your network can open HomeHub."

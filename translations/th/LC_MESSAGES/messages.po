@@ -428,7 +428,7 @@ msgstr ""
 #: app/api/household.py
 #, python-format
 msgid ", due %(date)s"
-msgstr ""
+msgstr ", ครบกำหนด %(date)s"
 
 #: app/api/household.py
 #, python-format
@@ -486,7 +486,7 @@ msgstr ""
 
 #: app/api/tokens.py
 msgid "Personal status"
-msgstr ""
+msgstr "สถานะส่วนตัว"
 
 #: app/api/tokens.py
 msgid "Everyone's status text"
@@ -538,7 +538,7 @@ msgstr ""
 
 #: app/api/tokens.py templates/shopping.html
 msgid "Shopping list"
-msgstr ""
+msgstr "รายการซื้อของ"
 
 #: app/api/tokens.py
 msgid "Items with their tags"
@@ -562,7 +562,7 @@ msgstr ""
 
 #: app/api/tokens.py templates/notes.html
 msgid "Shared notes"
-msgstr ""
+msgstr "บันทึกที่ใช้ร่วมกัน"
 
 #: app/api/tokens.py
 msgid "Recipes with their tags"
@@ -574,7 +574,7 @@ msgstr ""
 
 #: app/api/tokens.py templates/expiry.html
 msgid "Expiry tracker"
-msgstr ""
+msgstr "ติดตามวันหมดอายุ"
 
 #: app/api/tokens.py
 msgid "Items with expiry dates"
@@ -861,11 +861,11 @@ msgstr ""
 
 #: app/blueprints/calendar_page.py
 msgid "Reminder updated."
-msgstr ""
+msgstr "อัปเดตการแจ้งเตือนแล้ว"
 
 #: app/blueprints/calendar_page.py app/blueprints/home.py
 msgid "Reminder added."
-msgstr ""
+msgstr "เพิ่มการแจ้งเตือนแล้ว"
 
 #: app/blueprints/calendar_page.py
 #, python-format
@@ -879,7 +879,7 @@ msgstr ""
 
 #: app/blueprints/calendar_page.py
 msgid "Reminder moved."
-msgstr ""
+msgstr "ย้ายการแจ้งเตือนแล้ว"
 
 #: app/blueprints/calendar_page.py app/blueprints/expenses.py
 #: app/blueprints/recipes.py
@@ -1525,11 +1525,11 @@ msgstr ""
 
 #: app/blueprints/home.py
 msgid "Status removed."
-msgstr ""
+msgstr "นำสถานะออกแล้ว"
 
 #: app/blueprints/home.py
 msgid "Status saved."
-msgstr ""
+msgstr "บันทึกสถานะแล้ว"
 
 #: app/blueprints/media_pdfs.py
 msgid "Invalid or disallowed URL. Only external http(s) URLs are allowed."
@@ -3257,11 +3257,11 @@ msgstr "ผู้ใช้"
 
 #: templates/calendar.html
 msgid "Add reminder"
-msgstr ""
+msgstr "เพิ่มการแจ้งเตือน"
 
 #: templates/calendar.html
 msgid "All day"
-msgstr ""
+msgstr "ตลอดวัน"
 
 #: templates/calendar.html templates/chores.html templates/home.html
 #, python-format
@@ -3378,11 +3378,11 @@ msgstr ""
 
 #: templates/calendar.html
 msgid "End date"
-msgstr ""
+msgstr "วันที่สิ้นสุด"
 
 #: templates/calendar.html
 msgid "End time"
-msgstr ""
+msgstr "เวลาสิ้นสุด"
 
 #: templates/calendar.html
 msgid "(No category)"
@@ -3473,7 +3473,7 @@ msgstr "ไม่มีการแจ้งเตือน"
 #: templates/calendar.html
 #, python-format
 msgid "Completed (%(count)s)"
-msgstr ""
+msgstr "เสร็จแล้ว (%(count)s)"
 
 #: templates/chores.html
 msgid "Chores and to-dos"
@@ -3489,7 +3489,7 @@ msgstr ""
 
 #: templates/chores.html
 msgid "Till"
-msgstr ""
+msgstr "ถึง"
 
 #: templates/chores.html
 msgid "Recurring chore"
@@ -3512,7 +3512,7 @@ msgstr ""
 #: templates/chores.html
 #, python-format
 msgid "Due: %(date)s"
-msgstr ""
+msgstr "ครบกำหนด %(date)s"
 
 #: templates/chores.html
 msgid "Save changes to this recurring chore?"
@@ -4605,7 +4605,7 @@ msgstr ""
 
 #: templates/recipes.html
 msgid "Recipe book"
-msgstr ""
+msgstr "สมุดสูตรอาหาร"
 
 #: templates/recipes.html
 #, python-format
@@ -4949,7 +4949,7 @@ msgstr ""
 
 #: templates/setup.html
 msgid "optional"
-msgstr ""
+msgstr "ไม่บังคับ"
 
 #: templates/setup.html
 msgid "Asked once in every browser. Without it, anyone on your network can open HomeHub."
