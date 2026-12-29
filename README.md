@@ -237,10 +237,10 @@ The change applies on the next page load, no restart needed. A missing or unknow
 
 | Code | Language | Extra font |
 | --- | --- | --- |
+| `zh` | Chinese, Simplified (简体中文) | Noto Sans SC |
 | `en` | English (default) | |
 | `hi` | Hindi (हिन्दी) | Noto Sans Devanagari |
 | `th` | Thai (ไทย) | Noto Sans Thai |
-| `zh` | Chinese, Simplified (简体中文) | Noto Sans SC |
 | `tr` | Turkish (Türkçe) | |
 
 This table is the one place to list a new language. Translations are added by the community, so coverage can vary.
@@ -255,7 +255,7 @@ Each language is one file, `translations/<code>/LC_MESSAGES/messages.po`, coveri
    ```
 2. Fill in each `msgstr` in `translations/mr/LC_MESSAGES/messages.po`. Any text editor works; [Poedit](https://poedit.net/) makes it easier. Keep placeholders such as `%(name)s` and `{count}` exactly as they are.
 3. Rebuild with `docker compose up -d --build` and choose the language under **Admin > Settings** (or set `language: mr` in `config.yml`).
-4. Add a row for the language to the [Supported languages](#supported-languages) table.
+4. Add a row for the language to the [Supported languages](#supported-languages) table, which is in alphabetical order by English name.
 5. Only if the language is not written in Latin, Cyrillic or Greek script (which the Inter font already covers), add its Noto font from [Google Fonts](https://fonts.google.com/noto) to `LANGUAGE_FONTS` in `app/i18n.py`, for example `'mr': 'Noto Sans Devanagari'`, and name it in the table's Extra font column. French, German, Spanish or Russian need nothing here; Devanagari, Chinese, Japanese, Korean, Thai, Tamil or Bengali do. The font loads only when that language is selected.
 
 Good to know:
