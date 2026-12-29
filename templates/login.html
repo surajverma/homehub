@@ -2,7 +2,7 @@
 {% block title %}{{ _('Sign in') }} - {{ config.instance_name }}{% endblock %}
 {% block content %}
 <div class="login">
-    <p class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">{{ config.instance_name }}</span></p>
+    <p class="brand">{% include '_logo.html' %}<span class="brand-name">{{ config.instance_name }}</span></p>
     <form method="POST" class="card" id="loginForm">
         <h1 class="page-title">{{ _('Sign in') }}</h1>
         <p class="page-subtitle mb-4">{{ _('This instance requires a password to access.') }}</p>

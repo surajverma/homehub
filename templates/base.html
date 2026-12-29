@@ -37,15 +37,15 @@
     {% endif %}
     {# htmx: answers that are errors show a message (page.js) instead of replacing the page #}
     <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"], "history": "reload", "includeIndicatorCSS": false, "morphIgnore": ["data-htmx-powered", "open"]}'>
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
     <meta name="theme-color" content="{{ config.theme.primary_color }}">
-    <!-- App icons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png">
+    <!-- App icons: only the house and heart where it is small -->
+    <link rel="icon" sizes="16x16 32x32 48x48" href="{{ asset_url('icons/favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset_url('icons/favicon.svg') }}">
     <!-- iOS PWA hints -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="{{ asset_url('icons/apple-touch-icon.png') }}">
     <script>window.I18N = {{ i18n_js | tojson }};</script>
     <script src="{{ asset_url('js/base/i18n.js') }}"></script>
     <script src="{{ asset_url('js/base/ui.js') }}"></script>
@@ -146,7 +146,7 @@
         {% if not bare %}
         <aside id="sidebar" class="sidebar" aria-label="{{ _('Menu') }}">
             <div class="sidebar-brand">
-                <a href="/" class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">{{ config.instance_name }}</span></a>
+                <a href="/" class="brand">{% include '_logo.html' %}<span class="brand-name">{{ config.instance_name }}</span></a>
                 <button id="toggleCollapse" type="button" class="sidebar-icon-btn max-md:hidden" title="{{ _('Collapse sidebar') }}" aria-label="{{ _('Collapse sidebar') }}"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
                 <button id="closeSidebar" type="button" class="sidebar-icon-btn md:hidden" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>

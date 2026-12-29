@@ -2,7 +2,7 @@
 {% block title %}{{ _('HomeHub is locked') }}{% endblock %}
 {% block content %}
 <div class="setup">
-    <p class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">HomeHub</span></p>
+    <p class="brand">{% include '_logo.html' %}<span class="brand-name">HomeHub</span></p>
     <div class="card space-y-3 text-sm" id="configMissing">
         <h1 class="page-title">{{ _('HomeHub is locked') }}</h1>
         <p>{{ _('The file config.yml is missing on the server. The site password was in it, so HomeHub stays closed until the file is back. Your data is safe.') }}</p>

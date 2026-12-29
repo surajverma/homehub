@@ -203,8 +203,9 @@ html { scroll-padding-top: 4.5rem; }
 .brand-logo {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 1.75rem; height: 1.75rem; border-radius: 0.5rem;
-    background-color: var(--primary-color); color: #fff; font-size: 0.8125rem;
+    background-color: var(--primary-color); color: #fff;
 }
+.brand-logo > svg { width: 100%; height: 100%; }
 .sidebar-icon-btn { width: 2rem; height: 2rem; flex-shrink: 0; border-radius: var(--control-radius); font-size: 0.8125rem; opacity: 0.55; }
 .sidebar-icon-btn:hover { opacity: 1; background-color: color-mix(in srgb, var(--sidebar-link-color) 10%, transparent); }
 .sidebar-nav { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.75rem 0.75rem; scrollbar-width: thin; }

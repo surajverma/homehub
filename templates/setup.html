@@ -3,7 +3,7 @@
 {% block title %}{{ _('Set up HomeHub') }}{% endblock %}
 {% block content %}
 <div class="setup">
-    <p class="brand"><span class="brand-logo" aria-hidden="true"><i class="fa-solid fa-house"></i></span><span class="brand-name">HomeHub</span></p>
+    <p class="brand">{% include '_logo.html' %}<span class="brand-name">HomeHub</span></p>
     <form method="POST" action="{{ url_for('main.setup') }}" class="card" id="setupForm">
         <h1 class="page-title">{{ _('Set up HomeHub') }}</h1>
         <p class="page-subtitle">{{ _('This takes a minute. You can change everything later in the settings.') }}</p>
