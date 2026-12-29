@@ -31,11 +31,12 @@ How HomeHub's pages look and update. Read this before you change a page or add o
 
 ## Updating without a reload
 
-HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it works as plain HTML, and `hx-boost="true"` on it makes the browser update the page in place. `base.html` sets the rest once, around the whole page.
+HomeHub uses [htmx 4](https://four.htmx.org). A form or link is written so it works as plain HTML, and `hx-boost="true"` on it makes the browser update the page in place. `base.html` sets the rest once, around the whole page. An update leaves the page scrolled where it was, and an `autofocus` field in what opened gets the focus and is brought into view.
 
 - **Routes do not change for htmx.** A POST saves and redirects, as always. Redirect with `back_to('main.shopping', 'tag', 'show')`, which keeps the filter the person was looking at; the named parameters are the only thing taken from the old address.
 - **Messages** use `flash()` and `offer_undo()`. They appear as toasts at the bottom of the screen.
 - **What is on the screen has an address.** A filter, an open recipe or a row being edited is a query parameter, so reload and the back button do what people expect: a link adds a step to go back to, saving or cancelling a form does not.
+- **Nothing jumps.** What opens in place of a row or a button is as tall as what it replaces where that is possible, and a message gets a line that is already there (`.rename-note`).
 - **Put `hx-boost="true"` on the form or link itself.** Leave it off downloads, uploads and links to other pages, which stay normal page loads.
 - **Forms.** `ui.user_field()` for who is asking, `data-reset` to empty an "add" form after it saved, `data-first` on the field that gets the focus back. `hx-morph-skip` keeps an element, and what is typed in it, as it is during an update. `data-live` on a search or filter form sends it as soon as something is chosen, and shortly after typing stops.
 - **Search.** A new module that holds things people look for gets a function in `KINDS` (`app/blueprints/search.py`), which links each result to the `id` of its row. `templates/_search_results.html` shows the results both in the box over a page (Ctrl+K) and on `/search`.

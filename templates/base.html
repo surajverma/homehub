@@ -170,7 +170,7 @@
         <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden" aria-hidden="true"></div>
         {% endif %}
         {# What forms and links with hx-boost="true" do: update #page in place, one request at a time, and keep the address right #}
-        <div class="app-body" hx-target:inherited="#page" hx-swap:inherited="outerMorph transition:true" hx-replace-url:inherited="true" hx-sync:inherited="#main:queue all" hx-disable:inherited="find button[type=submit]">
+        <div class="app-body" hx-target:inherited="#page" hx-swap:inherited="outerMorph transition:true show:none" hx-replace-url:inherited="true" hx-sync:inherited="#main:queue all" hx-disable:inherited="find button[type=submit]">
         {% if not bare %}
         <header class="topbar">
             <button id="openSidebar" type="button" class="btn btn-ghost btn-icon md:hidden -ml-2" aria-controls="sidebar" aria-expanded="false" aria-label="{{ _('Menu') }}"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
