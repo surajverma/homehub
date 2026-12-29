@@ -10,7 +10,8 @@
             : hour < 12 ? t('Good morning, {name}', { name: name })
             : hour < 17 ? t('Good afternoon, {name}', { name: name })
             : t('Good evening, {name}', { name: name });
-        document.getElementById('today').textContent = new Date().toLocaleDateString(window.I18N.locale, { dateStyle: 'full' });
+        // The same calendar as the rest of HomeHub: on its own, Thai would show the Buddhist year (2569 for 2026)
+        document.getElementById('today').textContent = new Date().toLocaleDateString(window.I18N.locale, { dateStyle: 'full', calendar: 'gregory' });
     }
 
     // Who is home: the buttons are for family members only, and show the status that is set
