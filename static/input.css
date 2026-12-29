@@ -590,6 +590,10 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
 .colour-input > input[type="color"] { flex-shrink: 0; width: 2.375rem; height: 2.375rem; padding: 0.1875rem; border: 1px solid var(--input-border); border-radius: var(--control-radius); background-color: var(--input-bg); cursor: pointer; }
 .colour-input > input[type="color"].is-unset { opacity: 0.35; }
 .colour-input > input[type="color"]:disabled { cursor: default; }
+/* The line under the names, with room for its longest text; and Save and Cancel, as wide as the buttons they replace */
+.rename-note { min-height: 2lh; margin-top: 0.5rem; font-size: 0.78125rem; line-height: 1.125rem; }
+.rename-actions { display: flex; flex-shrink: 0; gap: 0.5rem; }
+.edit-rows .rename-actions { flex-basis: 16.5rem; }
 @media (max-width: 639px) {
     .setup { margin-top: 1rem; }
     .setup > .card { padding: 1rem; }
@@ -597,6 +601,9 @@ input[type="file"]::file-selector-button:hover { background-color: var(--hover-b
     .settings > .chips > .chip { min-height: 2.5rem; }
     .edit-row { gap: 0.25rem; }
     .edit-row > .colour-input { flex-basis: 7rem; }
+    .rename-actions { gap: 0.25rem; }
+    .edit-rows .rename-actions { flex-basis: 12rem; }
+    .rename-note { min-height: 4lh; }
 }
 
 /* Search: one big field, then a card for each kind of thing */

@@ -20,6 +20,13 @@
     function showColours(){ document.querySelectorAll('.colour-input').forEach(showColour); }
     if (window.HomeHub && HomeHub.onPage) HomeHub.onPage(showColours); else showColours();
 
+    // What is wrong is said at the top of its card, which can be far above the Save button that was pressed
+    function showProblem(){
+        const problem = document.querySelector('.settings-card [role="alert"]');
+        if (problem) problem.scrollIntoView({ block: 'nearest' });
+    }
+    if (window.HomeHub && HomeHub.onPage) HomeHub.onPage(showProblem);
+
     document.addEventListener('input', function(ev){
         const field = ev.target.closest('.colour-input');
         if (!field) return;
@@ -59,9 +66,21 @@
         }
     });
 
+    // After a rename the page is loaded again where it was scrolled to, and its address still says who was renamed
+    const address = new URL(location.href);
+    if (address.searchParams.has('rename') && !document.getElementById('renameForm')){
+        address.searchParams.delete('rename');
+        history.replaceState(history.state, '', address);
+    }
+
+    // Esc leaves a name as it was, like Cancel beside it
+    document.addEventListener('keydown', function(ev){
+        if (ev.key === 'Escape' && ev.target.id === 'newName') document.querySelector('[data-cancel-rename]').click();
+    });
+
     // Enter in a row adds the next one instead of sending a list that is not finished
     document.addEventListener('keydown', function(ev){
-        if (ev.key !== 'Enter' || ev.isComposing || !ev.target.matches('.edit-row > input[type="text"]')) return;
+        if (ev.key !== 'Enter' || ev.isComposing || !ev.target.matches('.edit-row > input[type="text"]:not([form])')) return;
         ev.preventDefault();
         const next = ev.target.closest('.edit-row').nextElementSibling;
         if (next) next.querySelector('input[type="text"]').focus();

@@ -138,7 +138,8 @@ def _person_to_rename(typed: str | None = None) -> dict | None:
     for section, key, names in (('household', 'admin_name', [config['admin_name']]),
                                 ('family', 'family_members', config['family_members'])):
         if name in names and not _in_file(key):
-            return {'name': name, 'section': section, 'typed': name if typed is None else typed}
+            return {'name': name, 'section': section, 'typed': name if typed is None else typed, 'problem': typed is not None,
+                    'cancel_url': url_for('main.settings_page', user=_user())}
     return None
 
 
@@ -287,10 +288,12 @@ def rename_member():
         renaming = _person_to_rename(typed=request.form.get('name', ''))
         return _render(str(problem), renaming['section'] if renaming else 'family', renaming=renaming)
     flash(_('%(old)s is called %(new)s now, also on everything that was saved before.', old=old, new=new), 'success')
-    config = current_app.config['HOMEHUB_CONFIG']
-    # The whole page is loaded again: the name is in the menu too, and the admin may be called something else now
-    return leave_to('main.settings_page', user=config['admin_name'],
-                    _anchor='household' if new == config['admin_name'] else 'family')
+    admin_name = current_app.config['HOMEHUB_CONFIG']['admin_name']
+    # The whole page is loaded again, because the name is in the menu too
+    if new == admin_name:
+        # Under another address: the one that is open names the admin as they were called before
+        return leave_to('main.settings_page', user=admin_name, _anchor='household')
+    return _back('family', whole_page=True)
 
 
 @main_bp.route('/admin/settings/move', methods=['POST'])

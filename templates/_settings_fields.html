@@ -2,15 +2,28 @@
 
 {# One person or category of a list whose rows can be added and removed (settings.js). A person who is saved
    already has a ``rename_url``: their name is on records, so it is changed there and not typed over. ``removal`` is
-   what to know before they are removed; Save then asks first #}
-{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none, removal=none) %}
+   what to know before they are removed; Save then asks first. ``renaming`` is set while their name is changed: the
+   field is then the one of the Rename form, and the list still sends the name they have #}
+{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none, removal=none, renaming=none) %}
 <li class="edit-row"{% if removal %} data-removal="{{ removal }}"{% endif %}>
     {% if key is not none %}<input type="hidden" name="{{ kind }}_key" value="{{ key }}">{% endif %}
+    {% if renaming %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}"><input type="hidden" name="{{ kind }}_color" value="{{ colour }}">
+    {{ rename_field(renaming, limit) }}
+    {% else %}
     <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}{{ ' readonly' if rename_url }}>
     {% if rename_url %}{{ rename_link(rename_url, value) }}{% endif %}
     {% if colour is not none %}{{ colour_input(kind ~ '_color', _('Colour'), colour, locked) }}{% endif %}
     {% if not locked %}<button type="button" class="btn btn-ghost btn-icon btn-danger-text" data-remove-row title="{{ _('Remove') }}" aria-label="{{ _('Remove') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{% endif %}
+    {% endif %}
 </li>
+{% endmacro %}
+
+{# The name as a field, with Save and Cancel where the buttons of the row were. It belongs to #renameForm, so it can
+   stand inside another form #}
+{% macro rename_field(renaming, limit) %}
+<input type="text" form="renameForm" name="name" id="newName" value="{{ renaming.typed }}" maxlength="{{ limit }}" required autocomplete="off" autofocus aria-label="{{ _('New name for %(name)s', name=renaming.name) }}" aria-describedby="renameNote"{% if renaming.problem %} aria-invalid="true"{% endif %}>
+<span class="rename-actions"><button type="submit" form="renameForm" class="btn btn-primary">{{ _('Save') }}</button><a href="{{ renaming.cancel_url }}" hx-boost="true" class="btn btn-ghost" data-cancel-rename>{{ _('Cancel') }}</a></span>
 {% endmacro %}
 
 {# The colour as text (a name or #2563eb), with a picker beside it that writes there #}

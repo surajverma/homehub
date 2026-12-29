@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-28 17:16+0000\n"
+"POT-Creation-Date: 2026-12-29 07:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1346,7 +1346,6 @@ msgstr ""
 
 #: app/blueprints/expenses.py templates/_settings_fields.html
 #: templates/api_access.html templates/expenses_recurring.html
-#: templates/settings.html
 msgid "Rename"
 msgstr ""
 
@@ -2301,11 +2300,11 @@ msgstr ""
 msgid "That did not work. Please try again."
 msgstr ""
 
-#: static/js/base/ui.js templates/api_access.html templates/backup_restore.html
-#: templates/base.html templates/calendar.html templates/chores.html
-#: templates/expenses.html templates/expenses_recurring.html
-#: templates/expiry.html templates/home.html templates/notes.html
-#: templates/recipe_form.html templates/settings.html templates/shopping.html
+#: static/js/base/ui.js templates/_settings_fields.html
+#: templates/api_access.html templates/backup_restore.html templates/base.html
+#: templates/calendar.html templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html templates/expiry.html templates/home.html
+#: templates/notes.html templates/recipe_form.html templates/shopping.html
 msgid "Cancel"
 msgstr ""
 
@@ -2640,6 +2639,19 @@ msgstr ""
 
 #: templates/_settings_fields.html templates/settings.html
 msgid "Remove"
+msgstr ""
+
+#: templates/_settings_fields.html templates/expenses_recurring.html
+#, python-format
+msgid "New name for %(name)s"
+msgstr ""
+
+#: templates/_settings_fields.html templates/calendar.html
+#: templates/chores.html templates/expenses.html
+#: templates/expenses_recurring.html templates/expiry.html templates/home.html
+#: templates/notes.html templates/recipe_form.html templates/settings.html
+#: templates/shopping.html
+msgid "Save"
 msgstr ""
 
 #: templates/_settings_fields.html
@@ -3405,13 +3417,6 @@ msgstr ""
 
 #: templates/calendar.html templates/chores.html templates/expenses.html
 #: templates/expenses_recurring.html templates/expiry.html templates/home.html
-#: templates/notes.html templates/recipe_form.html templates/settings.html
-#: templates/shopping.html
-msgid "Save"
-msgstr ""
-
-#: templates/calendar.html templates/chores.html templates/expenses.html
-#: templates/expenses_recurring.html templates/expiry.html templates/home.html
 #: templates/notes.html templates/shopping.html
 msgid "Add"
 msgstr ""
@@ -4099,11 +4104,6 @@ msgstr ""
 msgid "Start Date"
 msgstr ""
 
-#: templates/expenses_recurring.html templates/settings.html
-#, python-format
-msgid "New name for %(name)s"
-msgstr ""
-
 #: templates/expenses_recurring.html
 #, python-format
 msgid "%(num)s expense"
@@ -4669,11 +4669,7 @@ msgid "Remove from the family?"
 msgstr ""
 
 #: templates/settings.html
-msgid "The name changes everywhere HomeHub recorded it: who added something, who paid, splits, budgets, statuses and the trash. Text that people typed stays as it is, tags included. HomeHub makes a backup first."
-msgstr ""
-
-#: templates/settings.html
-msgid "If something else uses HomeHub under this name, such as Home Assistant, change the name there too."
+msgid "Changes what is already saved too, after a backup. Text that people typed and tags stay as they are. If Home Assistant or another app uses this name, change it there as well."
 msgstr ""
 
 #: templates/settings.html
@@ -4765,11 +4761,15 @@ msgid "The admin's colour in charts"
 msgstr ""
 
 #: templates/settings.html
-msgid "Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added."
+msgid "Use the pencil to change the name of the admin, also on everything that is saved."
 msgstr ""
 
 #: templates/settings.html
 msgid "To rename people here, move your settings to HomeHub first (at the top of the page)."
+msgstr ""
+
+#: templates/settings.html
+msgid "Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added."
 msgstr ""
 
 #: templates/settings.html templates/setup.html

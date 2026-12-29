@@ -285,6 +285,29 @@ def test_a_saved_name_cannot_be_typed_over(home):
     assert home.config()['admin_name'] == 'Administrator'
 
 
+def test_a_name_is_changed_in_its_own_row(home):
+    """The page stays the same around it: one field opens, and the list can still be saved without losing anybody."""
+    page = home.browser.get('/admin/settings?user=Administrator&rename=Dad').text
+    fields = re.findall(r'<input type="text" form="renameForm" name="name"[^>]* value="([^"]*)"', page)
+    assert fields == ['Dad'] and page.count('id="renameForm"') == 1
+    assert re.search(r'name="member_name" value="Priya"[^>]* readonly', page)
+    assert '<input type="hidden" name="member_name" value="Dad"><input type="hidden" name="member_color"' in page
+    assert re.search(r'<a href="/admin/settings\?user=Administrator"[^>]*data-cancel-rename', page)
+    home.save('family', home.browser, member_name=['Priya', 'Dad'], member_color=['', ''])
+    assert home.config()['family_members'] == ['Priya', 'Dad']
+
+
+def test_a_refused_name_stays_in_the_field_with_the_reason_under_the_list(home):
+    page = give_name(home, 'Dad', '"><script>x</script>').text
+    assert 'value="&#34;&gt;&lt;script&gt;x&lt;/script&gt;"' in page and '<script>x' not in page
+    assert re.search(r'<p class="rename-note is-late" id="renameNote" role="alert">[^<]*cannot contain', page)
+
+
+def test_the_page_stays_where_it_was_after_a_member_is_renamed(home):
+    resp = give_name(home, 'Dad', 'Papa', **{'HX-Request': 'true', 'HX-Request-Type': 'partial'})
+    assert resp.headers['HX-Refresh'] == 'true'
+
+
 # --- All or nothing, with a backup ---
 
 def test_a_backup_from_before_is_kept(home):
