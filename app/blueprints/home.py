@@ -6,7 +6,7 @@ from flask import current_app, flash, render_template, request
 from flask_babel import gettext as _
 
 from ..admin import is_admin
-from ..agenda import (UP_NEXT_ROWS, by_day, chores_between, day_groups, reminders_between, repeating_reminders_between,
+from ..agenda import (UP_NEXT_ROWS, UP_NEXT_TALL_ROWS, by_day, chores_between, day_groups, reminders_between, repeating_reminders_between,
                       up_next)
 from ..blueprints import main_bp
 from ..clock import utcnow
@@ -81,13 +81,14 @@ def index():
     groups = day_groups(events, today)
     # What is overdue is always shown; the rest is kept short until "Show all"
     show_all = 'all' in request.args
+    overdue = sum(len(rows) for key, _day, rows in groups if key == 'overdue')
+    # How many are shown: on most screens, and on a big one that is taller
+    steps = [overdue + max(rows - overdue, 3) for rows in (UP_NEXT_ROWS, *UP_NEXT_TALL_ROWS)]
     if not show_all:
-        overdue = sum(len(rows) for key, _day, rows in groups if key == 'overdue')
-        left = max(UP_NEXT_ROWS - overdue, 3)
+        left = steps[-1]
         for i, (key, day, rows) in enumerate(groups):
-            if key != 'overdue':
-                groups[i] = (key, day, rows[:left])
-                left = max(0, left - len(rows))
+            groups[i] = (key, day, rows[:left])
+            left = max(0, left - len(rows))
         groups = [group for group in groups if group[2]]
 
     month = month_of(date_arg('month') or today)
@@ -103,7 +104,7 @@ def index():
         config=config,
         today=today,
         groups=groups,
-        shown=sum(len(rows) for _key, _day, rows in groups),
+        steps=steps,
         total=len(events),
         mine=mine,
         show_all=show_all,

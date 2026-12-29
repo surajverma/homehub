@@ -34,10 +34,10 @@
 {% else %}{{ event.time|time_of_day }}{% endif %}
 {% endmacro %}
 
-{% macro up_next_row(event, group) %}
+{% macro up_next_row(event, group, extra='') %}
 {% set title = event.title|plain %}
 {% set href = {'reminder': url_for('main.calendar_page', date=event.day), 'chore': '/chores', 'expiry': '/expiry', 'money': '/expenses/recurring'}[event.kind] %}
-<li class="row" id="{{ event.kind }}-{{ 'r' if event.repeating and event.kind == 'reminder' }}{{ event.row.id }}">
+<li class="row{{ extra }}" id="{{ event.kind }}-{{ 'r' if event.repeating and event.kind == 'reminder' }}{{ event.row.id }}">
     <span class="icon-tile" style="--kind: var(--kind-{{ event.kind }})" title="{{ kind_label[event.kind] }}"><i class="fa-solid {{ kind_icon[event.kind] }}" aria-hidden="true"></i></span>
     <div class="row-main">
         <p class="row-title"><a href="{{ href }}">{% if event.kind == 'expiry' %}{{ _('%(item)s expires', item=title) if event.day >= today else _('%(item)s has expired', item=title) }}{% else %}{{ title }}{% endif %}</a></p>
@@ -172,22 +172,27 @@
                 <button type="submit" {% if mine %}aria-current="true"{% endif %}>{{ _('Mine') }}</button>
             </form>
         </div>
+        {# Rows that only a big screen has room for; "Show all" and "Show less" go where nothing is hidden #}
+        {% macro step(number) %}{% if not show_all and number > steps[0] %} on-tall-{{ 1 if number <= steps[1] else 2 }}{% endif %}{% endmacro %}
+        {% set before = namespace(rows=0) %}
         {% for key, day, rows in groups %}
-        <h3 class="group-label {{ 'is-late' if key == 'overdue' }}">
+        <h3 class="group-label {{ 'is-late' if key == 'overdue' }}{{ step(before.rows + 1) }}">
             {%- if key == 'overdue' %}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ _('Overdue') }}
             {%- elif key == 'today' %}{{ _('Today') }}
             {%- elif key == 'tomorrow' %}{{ _('Tomorrow') }}
             {%- elif key == 'later' %}{{ _('Later this week') }}
             {%- else %}{{ _('Any time') }}{% endif -%}
         </h3>
-        <ul class="rows" id="upNext-{{ key }}">{% for event in rows %}{{ up_next_row(event, key) }}{% endfor %}</ul>
+        <ul class="rows" id="upNext-{{ key }}">{% for event in rows %}{{ up_next_row(event, key, step(before.rows + loop.index)) }}{% endfor %}</ul>
+        {% set before.rows = before.rows + rows|length %}
         {% else %}
         <div class="empty"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><p>{{ _('Nothing for the next 7 days.') }}</p></div>
         {% endfor %}
-        {% if total > shown %}
-        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, all=1, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=total) }}</a></div>
-        {% elif show_all and total > 6 %}
-        <div class="row-more"><a href="{{ url_for('main.index', mine=mine or none, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show less') }}</a></div>
+        {% set enough = '' if total > steps[2] else ' not-tall-2' if total > steps[1] else ' not-tall-1' %}
+        {% if not show_all and total > steps[0] %}
+        <div class="row-more{{ enough }}"><a href="{{ url_for('main.index', mine=mine or none, all=1, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all %(count)s', count=total) }}</a></div>
+        {% elif show_all and total > steps[0] %}
+        <div class="row-more{{ enough }}"><a href="{{ url_for('main.index', mine=mine or none, add=adding) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show less') }}</a></div>
         {% endif %}
     </section>
 

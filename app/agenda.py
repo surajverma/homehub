@@ -20,6 +20,9 @@ UP_NEXT_DAYS = 7
 # reminders off, and years of them must not fill the Home page
 OVERDUE_DAYS = 7
 UP_NEXT_ROWS = 6
+# On a big screen: how many rows fit. The browser knows the screen, so input.css shows the rows after the first
+# UP_NEXT_ROWS (.on-tall-1, .on-tall-2) when there is room for them
+UP_NEXT_TALL_ROWS = (10, 14)
 
 
 @dataclass

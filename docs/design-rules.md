@@ -24,8 +24,8 @@ How HomeHub's pages look and update. Read this before you change a page or add o
 ## Colours, sizes and motion
 
 - Colours come from the variables in `static/input.css` (`--primary-color`, `--text-color`, `--kind-chore`...), because people set their own theme. Use `--primary-text` for coloured text: it is adjusted to stay readable on the card.
-- A page is at most `--page-width` wide: 73.75rem, and 100rem on screens from 1600 px. The column beside a list is `--side-width`. Settings and pages that are one form stay narrow.
-- Check light and dark, and at 2560×1300, 1440×900, 1280×600 and 390×844. Phones get their own layout, not a shrunken one: one column, and buttons at least 40 px high.
+- A page is at most `--page-width` wide: 73.75rem, 100rem on screens from 1600 px and 137.5rem from 2200 px, where Home has three columns. The column beside a list is `--side-width`. Settings and pages that are one form stay narrow.
+- Check light and dark, and at 2517×1366 (a 4K monitor), 1920×1080, 1440×900, 1280×600 and 390×844. Phones get their own layout, not a shrunken one: one column, and buttons at least 40 px high.
 - Motion is short and only shows where something went. It is off for people who ask their device for reduced motion.
 - Every button has words or an `aria-label`, everything works with the keyboard, and the focus is always visible.
 

@@ -90,9 +90,28 @@ def test_modules_that_are_off_are_not_coming_up(home):
 def test_a_long_list_is_cut_but_not_what_is_overdue(home):
     add(home, *[reminder(-1, f'Late {i}') for i in range(8)], *[reminder(1, f'Next {i}') for i in range(8)])
     html = home.client.get('/').text
-    assert html.count('title="Mark completed: Late') == 8 and html.count('title="Mark completed: Next') == 3
-    assert 'Show all 16' in html
-    assert home.client.get('/?all=1').text.count('title="Mark completed: Next') == 8
+    assert html.count('title="Mark completed: Late') == 8 and shown(html) == 11 and 'Show all 16' in html
+    everything = home.client.get('/?all=1').text
+    assert shown(everything) == 16 and 'on-tall' not in everything and 'Show less' in everything
+
+
+def shown(html, big_screen=0):
+    """How many rows Up next shows: on most screens, or on a big one that is taller (1) or very tall (2)."""
+    rows = re.findall(r'<li class="row( on-tall-\d)?" id="reminder-', html)
+    return sum(not extra or int(extra[-1]) <= big_screen for extra in rows)
+
+
+@pytest.mark.parametrize('coming_up, rows, more', [
+    (6, (6, 6, 6), None), (8, (6, 8, 8), 'not-tall-1'), (13, (6, 10, 13), 'not-tall-2'), (20, (6, 10, 14), '')])
+def test_a_big_screen_shows_more_rows(home, coming_up, rows, more):
+    """The page holds the extra rows; input.css shows them, and hides "Show all" once nothing is left out."""
+    add(home, *[reminder(0, f'Today {i}') for i in range(6)], *[reminder(1, f'Next {i}') for i in range(coming_up - 6)])
+    html = home.client.get('/').text
+    assert tuple(shown(html, screen) for screen in (0, 1, 2)) == rows
+    button = re.search(r'<div class="row-more ?([^"]*)"><a[^>]*>Show all', html)
+    assert (button.group(1) if button else None) == more
+    # A heading comes and goes with the first row under it
+    assert ('group-label  on-tall-1' in html) == (coming_up > 6)
 
 
 # --- Quick add ---
