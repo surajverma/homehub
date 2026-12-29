@@ -256,7 +256,7 @@ Each language is one file, `translations/<code>/LC_MESSAGES/messages.po`, coveri
 2. Fill in each `msgstr` in `translations/mr/LC_MESSAGES/messages.po`. Any text editor works; [Poedit](https://poedit.net/) makes it easier. Keep placeholders such as `%(name)s` and `{count}` exactly as they are.
 3. Rebuild with `docker compose up -d --build` and choose the language under **Admin > Settings** (or set `language: mr` in `config.yml`).
 4. Add a row for the language to the [Supported languages](#supported-languages) table, which is in alphabetical order by English name.
-5. Only if the language is not written in Latin, Cyrillic or Greek script (which the Inter font already covers), add its Noto font from [Google Fonts](https://fonts.google.com/noto) to `LANGUAGE_FONTS` in `app/i18n.py`, for example `'mr': 'Noto Sans Devanagari'`, and name it in the table's Extra font column. French, German, Spanish or Russian need nothing here; Devanagari, Chinese, Japanese, Korean, Thai, Tamil or Bengali do. The font loads only when that language is selected.
+5. Only if the language is not written in Latin, Cyrillic or Greek script (which the Inter font already covers), add its Noto font from [Google Fonts](https://fonts.google.com/noto) to `LANGUAGE_FONTS` in `app/i18n.py`, for example `'mr': 'Noto Sans Devanagari'`, and name it in the table's Extra font column. HomeHub serves its fonts itself, so also add the matching package to `devDependencies` in `package.json`, for example `"@fontsource-variable/noto-sans-devanagari": "6.0.0"` (skip this if it is already there). French, German, Spanish or Russian need nothing here; Devanagari, Chinese, Japanese, Korean, Thai, Tamil or Bengali do. The font loads only when that language is selected.
 
 Good to know:
 - Anything left untranslated shows in English, so a partial translation is welcome.
@@ -264,7 +264,7 @@ Good to know:
 - Right-to-left languages are not supported yet: the text would translate, but the layout is not mirrored.
 - Translations are built into the Docker image; the compiled `.mo` files are not kept in git.
 
-Sending a translation: a pull request for a language should only change that language's file under `translations/`, add its row to the Supported languages table and, if step 5 applies, add the font line. There is no need to touch `config-example.yml`. The tests check that placeholders are intact and that nothing like links or HTML has been added. A review from a second native speaker is very welcome.
+Sending a translation: a pull request for a language should only change that language's file under `translations/`, add its row to the Supported languages table and, if step 5 applies, add the font line and its package. There is no need to touch `config-example.yml`. The tests check that placeholders are intact and that nothing like links or HTML has been added. A review from a second native speaker is very welcome.
 
 <details>
   <summary>For developers: marking and updating text</summary>

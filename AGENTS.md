@@ -58,6 +58,7 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 - Every piece of text a user sees is translatable. In Python and templates wrap it in `_()`, or `ngettext()` for counts. In `static/js` use `t('text', {params})`, `th()` when the result goes into an HTML string, `tn(one, other, count)` for counts and `tc('context', 'text')` when one English word needs different translations.
 - A sentence with a name, number or link in it is one string with a placeholder, never pieces glued together, so each language can put the value where its grammar needs it.
 - After adding or changing text, run `flask translations update` to refresh `messages.pot` and every `messages.po`. Leave new `msgstr` entries empty unless you are a translator for that language; untranslated text falls back to English. The maintainer fills in the Hindi before each release; the tests only check that existing translations keep their placeholders.
+- Do not reword existing text just for style: every changed text drops out of all the translations. When only its capitals, punctuation or placeholder format must change, carry the existing translations over to the new text in every `messages.po`, adjusted the same way. When the meaning or the wording changes, leave them empty for the translators.
 - The compiled `.mo` files are build output and are not committed.
 - What people type into HomeHub (notes, chores, names) is never translated.
 
