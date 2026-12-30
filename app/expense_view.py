@@ -1,5 +1,6 @@
 """What the Expenses page shows, worked out from a month's payload (_build_month_payload in blueprints/expenses.py)."""
 import calendar
+from collections import Counter
 from datetime import date, timedelta
 
 from flask_babel import gettext as _
@@ -45,6 +46,8 @@ def short_money(value, settings: dict) -> str:
 # "Nothing chosen" for the category filter; no category is stored as this
 UNCATEGORISED = '-'
 SORTS = ('name', 'date', 'amount')
+# What an entry is called in the list
+LABELS = ('title', 'category', 'payer')
 
 
 def entry_filter(query: str, category: str | None, payer: str | None):
@@ -64,9 +67,10 @@ def entry_filter(query: str, category: str | None, payer: str | None):
 def entry_groups(by_date: dict, wanted=None, sort: str = 'name') -> list:
     """The month's entries, with the days of a recurring expense put together into runs of equal days.
 
-    [{id, title, category, payer, rule, total, counted, skipped, latest, runs: [{first, last, entries, amount,
-    skipped}]}]. An expense that does not repeat is a group of its own. Settlements are left out: they are money
-    paid back, not spending.
+    [{id, title, category, payer, rule, total, counted, skipped, latest, runs: [{title, category, payer, first, last,
+    entries, amount, skipped}]}]. A day that was edited on its own is a run of its own; the group goes by what most
+    of its days say. An expense that does not repeat is a group of its own. Settlements are left out: they are
+    money paid back, not spending.
 
     ``sort``: recurring ones first and then by name, the latest first, or the highest total first.
     """
@@ -77,13 +81,13 @@ def entry_groups(by_date: dict, wanted=None, sort: str = 'name') -> list:
                 continue
             key = ('rule', e['recurring_id']) if e['recurring_id'] is not None else ('own', e['id'])
             group = groups.setdefault(key, {'id': f"rule-{e['recurring_id']}" if e['recurring_id'] is not None else f"own-{e['id']}",
-                                            'title': e['title'], 'category': e['category'], 'payer': e['payer'],
                                             'rule': e['recurring_id'], 'total': 0.0, 'counted': 0, 'skipped': 0, 'runs': []})
             on = date.fromisoformat(day)
-            same = (e['quantity'], e['unit_price'], e['skipped'], e['owner'])
+            shown = {name: e[name] for name in LABELS}
+            same = (*shown.values(), e['quantity'], e['unit_price'], e['skipped'], e['owner'])
             run = group['runs'][-1] if group['runs'] else None
             if run is None or run['same'] != same or run['last'] + timedelta(days=1) != on:
-                run = {'same': same, 'first': on, 'last': on, 'entries': [], 'amount': 0.0,
+                run = {**shown, 'same': same, 'first': on, 'last': on, 'entries': [], 'amount': 0.0,
                        'skipped': e['skipped'], 'quantity': e['quantity'], 'unit_price': e['unit_price'], 'owner': e['owner']}
                 group['runs'].append(run)
             run['last'] = on
@@ -95,6 +99,11 @@ def entry_groups(by_date: dict, wanted=None, sort: str = 'name') -> list:
             else:
                 group['total'] += e['amount']
                 group['counted'] += 1
+    for group in groups.values():
+        days = Counter()
+        for run in group['runs']:
+            days[tuple(run[name] for name in LABELS)] += len(run['entries'])
+        group.update(zip(LABELS, days.most_common(1)[0][0]))
     order = {'date': lambda g: (-g['latest'].toordinal(), g['title'].casefold()),
              'amount': lambda g: (-g['total'], g['title'].casefold())}
     return sorted(groups.values(), key=order.get(sort, lambda g: (g['rule'] is None, g['title'].casefold())))

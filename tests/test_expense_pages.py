@@ -53,6 +53,38 @@ def test_equal_days_in_a_row_are_one_line(home):
     assert group['total'] == 21 and [(len(r['entries']), r['amount'], r['skipped']) for r in group['runs']] == [(3, 15, False), (1, 6, False), (1, 6, True)]
 
 
+def test_a_day_edited_on_its_own_is_a_line_of_its_own(home):
+    with home.ctx():
+        rule = RecurringExpense(title='Paper', unit_price=5, default_quantity=1, frequency='daily', creator='Mom')
+        db.session.add(rule)
+        db.session.flush()
+        days = [ExpenseEntry(date=OCT + timedelta(days=i), title='Paper', unit_price=5, quantity=1, amount=5, payer='Mom', category='News',
+                             recurring_id=rule.id) for i in range(5)]
+        days[0].category, days[2].payer, days[4].title = 'Gifts', 'Dad', 'Sunday paper'
+        db.session.add_all(days)
+        db.session.commit()
+        ids = [e.id for e in days]
+    with home.app.test_request_context('/'):
+        from app.blueprints.expenses import _build_month_payload
+        [group] = expense_view.entry_groups(_build_month_payload(2026, 10)['by_date'])
+    # Five days, three of them changed: the line of the whole goes by the most common labels, the total stays
+    assert (group['title'], group['category'], group['payer'], group['total'], group['counted']) == ('Paper', 'News', 'Mom', 25, 5)
+    assert [r['entries'] for r in group['runs']] == [[i] for i in ids]
+    html = october(home)
+    rows = {i: html[html.index(f'id="run-{i}"'):].split('</li>')[0] for i in ids}
+    assert 'Gifts' in rows[ids[0]] and 'Gifts' not in rows[ids[1]] and 'News' not in rows[ids[1]]
+    assert '</span>Dad' in rows[ids[2]] and '</span>Dad' not in rows[ids[3]] and 'Sunday paper' in rows[ids[4]]
+    html = october(home, '&select=1')
+    picks = {i: html[html.index(f'id="pick-{i}"'):].split('</li>')[0] for i in ids}
+    assert all(f'name="ids" value="{i}"' in row for i, row in picks.items())
+    assert 'Gifts' in picks[ids[0]] and '</span>Dad' in picks[ids[2]] and '</span>Mom' not in picks[ids[2]]
+    assert 'Select Sunday paper' in picks[ids[4]] and 'News' in picks[ids[1]]
+    # Deleting the one of Dad's leaves the others
+    home.client.post('/expenses/bulk-delete', data={'user': 'Dad', 'ids': [str(ids[2])]})
+    with home.ctx():
+        assert [e.id for e in ExpenseEntry.query.filter(ExpenseEntry.date < OCT + timedelta(days=9))] == [i for i in ids if i != ids[2]]
+
+
 def test_small_categories_fold_into_other_and_keep_their_colours(home):
     summary = {'per_category': {f'C{i}': 100.0 - i for i in range(10)}, 'uncategorised': 500.0}
     with home.app.test_request_context('/'):

@@ -52,8 +52,8 @@
 {% endmacro %}
 
 {# One entry is changed on its own; days together only go to the trash together #}
-{% macro run_actions(group, run) %}
-{% set title = group.title|plain %}
+{% macro run_actions(run) %}
+{% set title = run.title|plain %}
 {% set count = run.entries|length %}
 <div class="row-actions">
     {% if count == 1 %}
@@ -87,8 +87,12 @@
         <ul class="entry-days" id="list-{{ group.id }}">
             {% for run in group.runs %}
             <li class="row" id="run-{{ run.entries[0] }}">
-                <div class="row-main"><div class="row-meta">{{ run_line(group, run) }}</div></div>
-                {{ run_actions(group, run) }}
+                {# What was changed for these days alone #}
+                <div class="row-main"><div class="row-meta">{{ run_line(group, run) }}
+                    {%- if run.title != group.title %}<span>{{ run.title|plain }}</span>{% endif %}
+                    {%- if run.category != group.category %}{% if run.category %}{{ category_name(run.category) }}{% else %}<span>{{ _('Uncategorised') }}</span>{% endif %}{% endif %}
+                    {%- if run.payer and run.payer != group.payer %}{{ ui.person(run.payer) }}{% endif %}</div></div>
+                {{ run_actions(run) }}
                 <p class="amount {{ 'is-done' if run.skipped }}">{{ money(run.amount) }}</p>
             </li>
             {% endfor %}
@@ -203,12 +207,12 @@
                 {% if group.rule is not none and not selecting %}{{ rule_group(group) }}
                 {% else %}{% for run in group.runs %}
                 <li class="row {{ 'row-joined' if not loop.first }}" id="{{ 'pick' if selecting else 'run' }}-{{ run.entries[0] }}">
-                    {% if selecting %}<input type="checkbox" name="ids" value="{{ run.entries|join(',') }}" form="bulkDelete" class="row-select" data-owner="{{ run.owner }}" aria-label="{{ _('Select %(item)s', item=group.title|plain) }}">{% endif %}
+                    {% if selecting %}<input type="checkbox" name="ids" value="{{ run.entries|join(',') }}" form="bulkDelete" class="row-select" data-owner="{{ run.owner }}" aria-label="{{ _('Select %(item)s', item=run.title|plain) }}">{% endif %}
                     <div class="row-main">
-                        <p class="row-title">{{ group.title|plain }}</p>
-                        <div class="row-meta">{% if group.category %}{{ category_name(group.category) }}{% endif %}{{ run_line(group, run) }}{% if group.payer %}{{ ui.person(group.payer) }}{% endif %}</div>
+                        <p class="row-title">{{ run.title|plain }}</p>
+                        <div class="row-meta">{% if run.category %}{{ category_name(run.category) }}{% endif %}{{ run_line(group, run) }}{% if run.payer %}{{ ui.person(run.payer) }}{% endif %}</div>
                     </div>
-                    {% if not selecting %}{{ run_actions(group, run) }}{% endif %}
+                    {% if not selecting %}{{ run_actions(run) }}{% endif %}
                     <p class="amount {{ 'is-done' if run.skipped }}">{{ money(run.amount) }}</p>
                 </li>
                 {% endfor %}{% endif %}
