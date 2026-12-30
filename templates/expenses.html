@@ -198,7 +198,7 @@
                 <input type="search" name="q" value="{{ filters.q or '' }}" maxlength="100" aria-label="{{ _('Search this month') }}" placeholder="{{ _('Search this month') }}">
                 <select name="cat" aria-label="{{ _('Category') }}"><option value="">{{ _('All categories') }}</option>{% for name in filter_categories %}<option value="{{ name }}" {{ 'selected' if name == filters.cat }}>{{ _('Uncategorised') if name == '-' else name|plain }}</option>{% endfor %}</select>
                 <select name="who" aria-label="{{ _('Paid by') }}"><option value="">{{ _('Paid by anyone') }}</option>{% for name in filter_payers %}<option value="{{ name }}" {{ 'selected' if name == filters.who }}>{{ name|plain }}</option>{% endfor %}</select>
-                <select name="sort" aria-label="{{ _('Sort by') }}">{% for key, label in [('', _('Repeating first')), ('date', _('Latest first')), ('amount', _('Highest first'))] %}<option value="{{ key }}" {{ 'selected' if key == (filters.sort or '') }}>{{ label }}</option>{% endfor %}</select>
+                <select name="sort" aria-label="{{ _('Sort by') }}">{% for key, label in [('', _('Recurring first')), ('date', _('Latest first')), ('amount', _('Highest first'))] %}<option value="{{ key }}" {{ 'selected' if key == (filters.sort or '') }}>{{ label }}</option>{% endfor %}</select>
             </form>
             {% if filtering %}<p class="entry-found" role="status"><span>{{ ngettext('%(num)s expense found', '%(num)s expenses found', groups|length) }} · <strong>{{ money(groups|sum(attribute='total')) }}</strong></span><a href="{{ address(q=none, cat=none, who=none) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all') }}</a></p>{% endif %}
             {% endif %}
