@@ -36,7 +36,7 @@ def N_(text):
 @dataclass(frozen=True)
 class Tool:
     key: str
-    # Key under feature_toggles in config.yml, "section.key" for a switch elsewhere in config.yml
+    # Key under feature_toggles, "section.key" for a switch elsewhere in the settings
     # (weather.enabled), or None for a tool that is always on
     feature: str | None
     # What a missing feature_toggles line means (the same defaults as the sidebar in base.html)
@@ -81,8 +81,8 @@ TOOLS = (
          N_('Read only. Only the admin can change the notice in HomeHub.'), None,
          N_('Not available: only the admin can change the notice')),
     Tool('weather', 'weather.enabled', False, N_('Weather'), ('read',),
-         N_('Current weather, the next 24 hours and 7 days, for the place set in config.yml'), None,
-         N_('Not available: weather can only be read'), N_('Weather is switched off in config.yml.')),
+         N_('Current weather, the next 24 hours and 7 days, for the place in the settings'), None,
+         N_('Not available: weather can only be read'), N_('Weather is switched off in the settings.')),
     Tool('reminders', 'calendar', True, N_('Reminders'), ('read', 'write'),
          N_('Reminders for a day, a week or a range'), N_('Add and edit reminders, mark them done or not done')),
     Tool('shopping', 'shopping_list', False, N_('Shopping list'), ('read', 'write'),
@@ -253,7 +253,7 @@ def create_token(name, permissions: dict, act_as_members: bool = False, allow_de
 
 
 def name_taken_by_person(name: str, config: dict | None = None) -> bool:
-    """True when ``name`` is now a family member's or an admin name (for example after config.yml changed)."""
+    """True when ``name`` is now a family member's or an admin name (for example after the family changed)."""
     folded = (name or '').casefold()
     return is_admin_name(name, config) or any(folded == m.casefold() for m in family_members(config))
 

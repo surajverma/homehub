@@ -1,21 +1,28 @@
 from flask import render_template, request, redirect, url_for, flash, jsonify, current_app, Response
 from datetime import datetime, date, timedelta
-from decimal import Decimal
 import calendar as _calendar
 import csv
+import hashlib
 import io
 import json
 import math
+from types import SimpleNamespace
 from ..models import db, RecurringExpense, ExpenseEntry, ExpenseBudget, UndoStash, parse_split
 from ..security import sanitize_text
 from ..blueprints import main_bp
 from ..admin import is_admin, can_modify
+from ..expense_view import (SORTS, UNCATEGORISED, category_colours, category_rows, day_chart, entry_filter, entry_groups,
+                            money, people_rows, short_money)
+from ..pages import (back_to, date_arg, day_name, month_of, month_weeks, number_arg, parse_date, plain, plain_number, stored_tags,
+                     weekday_names)
 from ..recurrence import serialized
 from ..undo import (RestoreConflict, delete_exactly, may_restore, offer_batch_undo, offer_undo, restore_row, restore_stash, restorer,
                     row_to_dict, valid_ids,
                     same_record, stamp, stash_undo, trash_info, trash_row)
 import bleach
 from flask_babel import gettext as _, ngettext
+
+main_bp.add_app_template_filter(money)  # {{ 7020|money(settings) }}
 
 
 def _fraction_factor_precision(value) -> int:
@@ -443,6 +450,13 @@ def _compute_balances(precision: int = 2) -> dict:
     }
 
 
+def open_balances() -> dict:
+    """{name: (what they are owed, or owe when it is negative; the same as text)} for everyone who is not settled up."""
+    settings = _load_expense_settings()
+    net = _compute_balances(settings['fraction_precision'])['net']
+    return {name: (value, money(abs(value), settings)) for name, value in net.items()}
+
+
 def _missing_recurring_days(month_start: date, month_end: date, today: date) -> dict:
     """Scheduled recurring days in the month whose entry was deleted, so they can be added back."""
     missing: dict[str, list] = {}
@@ -467,14 +481,15 @@ def _missing_recurring_days(month_start: date, month_end: date, today: date) -> 
 
 
 def _load_expense_settings() -> dict:
-    settings = {'currency': '\u20b9', 'categories': [], 'fraction_factor': 100, 'fraction_precision': 2}
+    settings = {'currency': '\u20b9', 'categories': [], 'added_categories': [], 'fraction_factor': 100, 'fraction_precision': 2}
     try:
-        rows = db.session.execute(db.text("SELECT key, value FROM app_setting WHERE key IN ('currency','categories','fraction_factor')"))
+        rows = db.session.execute(db.text("SELECT key, value FROM app_setting WHERE key IN ('currency','categories','added_categories','fraction_factor')"))
         data = {k: v for k, v in rows}
         if data.get('currency'):
             settings['currency'] = data['currency']
         if data.get('categories'):
             settings['categories'] = [c.strip() for c in data['categories'].split(',') if c.strip()]
+        settings['added_categories'] = stored_tags(data.get('added_categories'))
         if data.get('fraction_factor'):
             try:
                 settings['fraction_factor'] = max(1, int(data['fraction_factor']))
@@ -485,6 +500,36 @@ def _load_expense_settings() -> dict:
         current_app.logger.exception('Failed to load expense settings; using defaults')
     settings['fraction_precision'] = _fraction_factor_precision(settings.get('fraction_factor'))
     return settings
+
+
+def category_choices(settings: dict) -> list:
+    """The categories to offer: the ones in the settings, then the ones people added by typing them."""
+    known = {name.casefold() for name in settings['categories']}
+    return settings['categories'] + [name for name in settings['added_categories'] if name.casefold() not in known]
+
+
+def match_category(typed, current: str | None = None) -> str | None:
+    """A typed category as it is stored: the spelling that is offered already when only the capitals differ.
+
+    ``current`` is what the record has now. Left as it was, it stays exactly that, offered or not.
+    """
+    name = bleach.clean(typed or '').strip()
+    if not name or name == current:
+        return name or None
+    return next((known for known in category_choices(_load_expense_settings()) if known.casefold() == name.casefold()), name)
+
+
+def remember_category(name: str | None) -> None:
+    """Offer a category that was just typed for the first time from now on. Joins the caller's transaction."""
+    settings = _load_expense_settings()
+    if name and len(name) <= 64 and name.casefold() not in {known.casefold() for known in category_choices(settings)}:
+        _store_setting('added_categories', json.dumps(settings['added_categories'] + [name]))
+
+
+def _store_setting(key: str, value: str) -> None:
+    db.session.execute(db.text('CREATE TABLE IF NOT EXISTS app_setting (key TEXT PRIMARY KEY, value TEXT)'))
+    db.session.execute(db.text('INSERT INTO app_setting(key, value) VALUES(:k, :v) '
+                               'ON CONFLICT(key) DO UPDATE SET value=excluded.value'), {'k': key, 'v': value})
 
 
 # A budget turns amber from this share of it, and red once it is passed
@@ -530,7 +575,7 @@ def month_spending(month_start: date, month_end: date) -> tuple[float, dict]:
 
 
 def budgets_over(today: date) -> list:
-    """Budgets already passed this month, for the note on the Welcome page."""
+    """Budgets already passed this month, for the note on the Home page."""
     if not ExpenseBudget.query.filter(ExpenseBudget.member.is_(None)).first():
         return []
     first = today.replace(day=1)
@@ -621,89 +666,192 @@ def _build_month_payload(y: int, m: int) -> dict:
     return payload
 
 
+# The parts of the address that say what the page shows, kept after a change
+_FILTERS = ('q', 'cat', 'who', 'sort')
+_VIEW = ('y', 'm', 'sel', *_FILTERS)
+
+
+def _back(d: date | None = None, *keep: str):
+    """Back to the month and day that were open; ``d`` opens that day instead."""
+    if d is not None:
+        return back_to('main.expenses', *_FILTERS, *keep, y=d.year, m=d.month, sel=d.isoformat())
+    return back_to('main.expenses', *_VIEW, *keep)
+
+
+def _back_to_rules(*keep: str, tab: str = 'recurring-rules'):
+    return back_to('main.recurring_expenses_page', *keep, tab=tab)
+
+
 @main_bp.route('/expenses', methods=['GET', 'POST'])
 def expenses():
-    today = date.today()
+    # An address from before the rules had a page of their own
+    if request.args.get('open') == 'recurring':
+        return redirect(url_for('main.recurring_expenses_page'))
     # Ensure recurring entries are generated up to today for a consistent view
-    _generate_recurring_entries_until(today)
-
+    _generate_recurring_entries_until(date.today())
     if request.method == 'POST':
-        form_type = request.form.get('form_type')
-        if form_type == 'recurring':
-            title = bleach.clean(request.form.get('title',''))
-            unit_price = _form_number(request.form.get('unit_price'), 0.0)
-            default_quantity = _form_number(request.form.get('default_quantity'), 1.0)
-            frequency = bleach.clean(request.form.get('frequency','daily'))
-            monthly_mode = bleach.clean(request.form.get('monthly_mode','day_of_month'))
-            category = bleach.clean(request.form.get('category',''))
-            start_date = request.form.get('start_date')
-            end_date = request.form.get('end_date')
-            creator = bleach.clean(request.form.get('creator',''))
-            sd = datetime.strptime(start_date, '%Y-%m-%d').date() if start_date else date.today()
-            ed = datetime.strptime(end_date, '%Y-%m-%d').date() if end_date else None
-            y = request.args.get('y') or today.year
-            m = request.args.get('m') or today.month
-            sel = request.args.get('sel')
-            if not _all_finite(unit_price, default_quantity):
-                flash(_('Invalid amount.'), 'error')
-                return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            problem = _amount_problem(None, default_quantity, unit_price, check_amount=False)
-            if problem:
-                flash(problem, 'error')
-                return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
-            try:
-                split_with = _split_from_form(request.form, unit_price * default_quantity)
-            except SplitError as exc:
-                flash(exc.user_message, 'error')
-                return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            db.session.add(RecurringExpense(title=title, unit_price=unit_price, default_quantity=default_quantity, frequency=frequency, monthly_mode=monthly_mode, category=category, start_date=sd, end_date=ed, creator=creator, effective_from=sd, split_with=split_with))
-            db.session.commit()
-            flash(_('Recurring expense added.'), 'success')
-            return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-        else:
-            title = bleach.clean(request.form.get('title',''))
-            amount = _form_number(request.form.get('amount'), 0.0)
-            category = bleach.clean(request.form.get('category') or '')
-            payer = bleach.clean(request.form.get('payer') or '')
-            date_s = request.form.get('date')
-            d = datetime.strptime(date_s, '%Y-%m-%d').date() if date_s else date.today()
-            unit_price = request.form.get('unit_price'); quantity = request.form.get('quantity')
-            up = _form_number(unit_price)
-            q = _form_number(quantity)
-            if not amount and up is not None:
-                # A blank quantity means one unit, not zero
-                amount = up * (q if q is not None else 1)
-            y = request.args.get('y') or d.year
-            m = request.args.get('m') or d.month
-            sel = request.args.get('sel') or d.strftime('%Y-%m-%d')
-            if not _all_finite(amount, up, q):
-                flash(_('Invalid amount.'), 'error')
-                return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            problem = _amount_problem(amount, q)
-            if problem:
-                flash(problem, 'error')
-                return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            try:
-                split_with = _split_from_form(request.form, amount)
-            except SplitError as exc:
-                flash(exc.user_message, 'error')
-                return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            created_by = sanitize_text(request.form.get('user', '')).strip() or None
-            db.session.add(ExpenseEntry(date=d, title=title, category=category, unit_price=up, quantity=q, amount=amount, payer=payer, split_with=split_with, created_by=created_by))
-            db.session.commit()
-            flash(_('Expense added.'), 'success')
-            return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
+        if request.form.get('form_type') == 'recurring':
+            return _add_recurring_rule()
+        return _save_entry(request.form.get('id', type=int))
+    return _render_expenses()
 
+
+def _add_recurring_rule():
+    title = bleach.clean(request.form.get('title', '')).strip()
+    unit_price = _form_number(request.form.get('unit_price'), 0.0)
+    default_quantity = _form_number(request.form.get('default_quantity'), 1.0)
+    frequency = request.form.get('frequency')
+    monthly_mode = request.form.get('monthly_mode')
+    start = parse_date(request.form.get('start_date')) or date.today()
     try:
-        y = int(request.args.get('y') or today.year)
-        m = int(request.args.get('m') or today.month)
-    except Exception:
-        y, m = today.year, today.month
+        if not title:
+            raise FormError(_('Give the expense a title.'))
+        if not _all_finite(unit_price, default_quantity):
+            raise FormError(_('Invalid amount.'))
+        problem = _amount_problem(None, default_quantity, unit_price, check_amount=False)
+        if problem:
+            raise FormError(problem)
+        split_with = _split_from_form(request.form, unit_price * default_quantity)
+    except FormError as exc:
+        flash(exc.user_message, 'error')
+        return _back_to_rules('add')
+    category = match_category(request.form.get('category'))
+    remember_category(category)
+    db.session.add(RecurringExpense(
+        title=title, unit_price=unit_price, default_quantity=default_quantity,
+        frequency=frequency if frequency in ('daily', 'weekly', 'monthly') else 'daily',
+        monthly_mode=monthly_mode if monthly_mode in ('day_of_month', 'calendar') else 'day_of_month',
+        category=category, start_date=start,
+        end_date=parse_date(request.form.get('end_date')), creator=bleach.clean(request.form.get('creator', '')),
+        effective_from=start, split_with=split_with))
+    db.session.commit()
+    flash(_('Recurring expense added.'), 'success')
+    return _back_to_rules()
 
-    payload = _build_month_payload(y, m)
-    rules = RecurringExpense.query.order_by(RecurringExpense.timestamp.desc()).all()
+
+def _save_entry(entry_id: int | None = None):
+    """Add an expense, or change one. A problem shows the form again with what was typed."""
+    entry = db.get_or_404(ExpenseEntry, entry_id) if entry_id else None
+    user = sanitize_text(request.form.get('user', ''))
+    if entry is not None and not can_modify(user, entry_owner(entry)):
+        flash(_('Not allowed to edit entry.'), 'error')
+        return _back()
+
+    def text(name):
+        """A field as typed; when changing an entry, a field the form does not have stays as it is."""
+        value = request.form.get(name)
+        return bleach.clean(value).strip() if value is not None else (getattr(entry, name) if entry is not None else '') or ''
+
+    def number(name):
+        return _form_number(request.form.get(name), getattr(entry, name) if entry is not None and name not in request.form else None)
+
+    values = {'title': text('title'), 'category': match_category(text('category'), entry.category if entry is not None else None), 'payer': text('payer'),
+              'date': parse_date(request.form.get('date')) or (entry.date if entry is not None else date.today()),
+              'unit_price': number('unit_price'), 'quantity': number('quantity'), 'amount': number('amount')}
+    if not values['amount'] and values['unit_price'] is not None:
+        # A blank quantity means one unit, not zero
+        values['amount'] = values['unit_price'] * (values['quantity'] if values['quantity'] is not None else 1)
+    try:
+        if not values['title']:
+            raise FormError(_('Give the expense a title.'))
+        if not _all_finite(values['amount'], values['unit_price'], values['quantity']):
+            raise FormError(_('Invalid amount.'))
+        problem = _amount_problem(values['amount'], values['quantity'])
+        if problem:
+            raise FormError(problem)
+        if entry is None or request.form.get('split_present'):
+            values['split_with'] = _split_from_form(request.form, values['amount'])
+    except FormError as exc:
+        flash(exc.user_message, 'error')
+        return _render_expenses(_typed_entry(entry, values['date']))
+    if entry is None or values['category'] != entry.category:
+        remember_category(values['category'])
+    if entry is None:
+        db.session.add(ExpenseEntry(created_by=user or None, **values))
+    else:
+        for name, value in values.items():
+            setattr(entry, name, value)
+    db.session.commit()
+    flash(_('Expense added.') if entry is None else _('Expense updated.'), 'success')
+    return _back(values['date'])
+
+
+def _entry_form(entry: ExpenseEntry | None, day: date, payer: str = '') -> SimpleNamespace:
+    """What the form starts with: an entry to change, or a new one for ``day``."""
+    mode, weights = parse_split(entry.split_with) if entry is not None else ('equal', {})
+    return SimpleNamespace(
+        id=entry.id if entry is not None else None, owner=entry_owner(entry) if entry is not None else None,
+        date=entry.date if entry is not None else day, title=entry.title if entry is not None else '',
+        category=(entry.category or '') if entry is not None else '', payer=entry.payer if entry is not None else payer,
+        quantity=entry.quantity if entry is not None else None, unit_price=entry.unit_price if entry is not None else None,
+        amount=entry.amount if entry is not None else None, split_mode=mode, split_weights=weights)
+
+
+def _typed_entry(entry: ExpenseEntry | None, day: date) -> SimpleNamespace:
+    form = _entry_form(entry, day)
+    typed = request.form
+    form.date = day
+    for name in ('title', 'category', 'payer', 'quantity', 'unit_price', 'amount'):
+        if name in typed:
+            setattr(form, name, sanitize_text(typed[name]))
+    form.split_mode = typed.get('split_mode', 'equal')
+    form.split_weights = {name: sanitize_text(typed.get(f'split_weight__{name}', '')) for name in map(sanitize_text, typed.getlist('split_with'))}
+    return form
+
+
+def _render_expenses(form: SimpleNamespace | None = None):
+    today = date.today()
+    asked = number_arg('y', today.year), number_arg('m', today.month)
+    month = date(*asked, 1) if 1900 <= asked[0] <= 2200 and asked[1] <= 12 else today.replace(day=1)
+    day = form.date if form else date_arg('sel')
+    if day is None and month_of(today) == month:
+        day = today
+    if day is not None and 'y' not in request.args:
+        month = month_of(day)
+    payload = _build_month_payload(month.year, month.month)
+    settings, summary = payload['settings'], payload['summary']
+    if form is None and number_arg('edit'):
+        entry = db.session.get(ExpenseEntry, number_arg('edit'))
+        if entry is not None and not entry.is_settlement:
+            form = _entry_form(entry, entry.date)
+    if form is None and 'add' in request.args:
+        form = _entry_form(None, day or today)
+
     config = current_app.config['HOMEHUB_CONFIG']
-    return render_template('expenses.html', rules=rules, config=config, split_people=_split_people(config), expenses_json=json.dumps(payload), expense_settings=payload.get('settings') or {})
+    people = _split_people(config)
+    by_date = payload['by_date']
+    # A day of another month can be open when a month is only looked at
+    open_day = by_date if day is None or month_of(day) == month else _build_month_payload(day.year, day.month)['by_date']
+
+    query = (request.args.get('q') or '').strip()
+    category, payer = request.args.get('cat') or None, request.args.get('who') or None
+    sort = request.args.get('sort') if request.args.get('sort') in SORTS[1:] else None
+    filters = {'q': query or None, 'cat': category, 'who': payer, 'sort': sort}
+    listed = [e for ds in by_date.values() for e in ds['entries'] if not e['is_settlement']]
+
+    def address(**changes):
+        """The address of this view with some of it changed."""
+        now = {'y': month.year, 'm': month.month, 'sel': day, **filters}
+        return url_for('main.expenses', **{k: v for k, v in {**now, **changes}.items() if v is not None})
+
+    return render_template(
+        'expenses.html',
+        config=config, settings=settings, summary=summary, budgets=payload['budgets'], balances=payload['balances'],
+        month=month, previous_month=month_of(month, -1), next_month=month_of(month, 1), today=today, day=day,
+        weeks=month_weeks(month), weekdays=weekday_names(), by_date=by_date,
+        day_entries=open_day.get(day.isoformat(), {}) if day else {},
+        missing=_missing_recurring_days(day, day, today).get(day.isoformat(), []) if day else [],
+        groups=entry_groups(by_date, entry_filter(query, category, payer), sort or SORTS[0]),
+        filters=filters, filtering=bool(query or category or payer), listed=len(listed),
+        filter_categories=sorted({e['category'] or UNCATEGORISED for e in listed} | ({category} if category else set()), key=str.casefold),
+        filter_payers=sorted({e['payer'] for e in listed if e['payer']} | ({payer} if payer else set()), key=str.casefold),
+        colours=category_colours(summary['per_category'], settings['categories']), selecting='select' in request.args,
+        categories=category_rows(summary, settings['categories']), people_chart=people_rows(summary),
+        day_chart=day_chart(by_date, month, today, payload['budgets']),
+        family=people, split_people=people, form=form,
+        category_choices=category_choices(settings) if form else [], address=address,
+        money=lambda value: money(value, settings), short_money=lambda value: short_money(value, settings),
+    )
 
 
 _RULE_FIELDS = ('title', 'category', 'unit_price', 'default_quantity', 'frequency', 'monthly_mode',
@@ -728,8 +876,7 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
     cat_raw = form.get('category')
     new_category = r.category
     if cat_raw is not None:
-        cat_val = bleach.clean(cat_raw or '')
-        new_category = cat_val or None
+        new_category = match_category(cat_raw, r.category)
     up = form.get('unit_price')
     dq = form.get('default_quantity')
     new_unit_price = _form_number(up, r.unit_price)
@@ -741,7 +888,8 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
     if new_monthly_mode not in {'day_of_month', 'calendar'}:
         new_monthly_mode = getattr(r, 'monthly_mode', 'day_of_month') or 'day_of_month'
     new_start_date = _parse_date(form.get('start_date'), r.start_date)
-    new_end_date = _parse_date(form.get('end_date'), r.end_date)
+    # The last date is optional: emptied, the rule runs on. A form without the field leaves it as it was
+    new_end_date = None if form.get('end_date') == '' else _parse_date(form.get('end_date'), r.end_date)
 
     if not _all_finite(new_unit_price, new_default_quantity):
         raise FormError(_('Invalid amount.'))
@@ -758,7 +906,7 @@ def _parse_rule_edit(r: RecurringExpense, form, today: date) -> dict:
     # inside the rule's active window.
     if strategy in {'apply_from', 'split_rule'}:
         lower_bound = new_start_date or r.start_date
-        upper_bound = new_end_date or r.end_date
+        upper_bound = new_end_date
         if lower_bound and effective_from < lower_bound:
             effective_from = lower_bound
         if upper_bound and effective_from > upper_bound:
@@ -806,6 +954,18 @@ def _last_occurrence_before(r: RecurringExpense, d: date, today: date) -> date |
     return last
 
 
+def _rewrite_resume_date(r: RecurringExpense, target: RecurringExpense, today: date) -> date | None:
+    """The date after which a full rewrite of ``r`` into ``target`` goes on adding entries.
+
+    Usually the last one generated. A rule that was cut short has no entries after its last date, so it goes on
+    from there: otherwise the days in between would stay empty once the last date is moved or removed.
+    """
+    ends = [end for end in (r.end_date, target.end_date) if end]
+    if not r.last_generated_date or not ends or r.last_generated_date <= min(ends):
+        return r.last_generated_date
+    return _last_occurrence_before(target, min(ends) + timedelta(days=1), today)
+
+
 def _same_number(a, b) -> bool:
     if a is None or b is None:
         return a is None and b is None
@@ -847,6 +1007,12 @@ def _preview_rule_edit(r: RecurringExpense, edit: dict, today: date) -> dict:
                 removed.append(e)
             elif _entry_differs(e, target, with_payer=False):
                 changed.append(e)
+        if values['start_date'] == r.start_date:
+            target.anchor_day = r.anchor_day
+        resume_after = _rewrite_resume_date(r, target, today)
+        existing_dates = {e.date for e in entries}
+        added = [d for d in _rule_occurrences(target, today, today)
+                 if (resume_after is None or d > resume_after) and d not in existing_dates]
     else:
         if strategy == 'split_rule':
             target.start_date, target.anchor_day = _split_schedule(r, values, effective_from, today)
@@ -975,21 +1141,24 @@ def edit_recurring_expense(rid):
     r, edit, error = _rule_edit_from_request(rid)
     if not can_modify(sanitize_text(request.form.get('user', '')), r.creator or ''):
         flash(_('Not allowed to edit rule.'), 'error')
-        return redirect(url_for('main.expenses'))
+        return _back_to_rules()
     if error:
         flash(error, 'error')
-        return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
+        return _back_to_rules()
 
     today = date.today()
     strategy = edit['strategy']
     effective_from = edit['effective_from']
     values = edit['values']
     snapshot = _rule_snapshot(r)
+    if values['category'] != r.category:
+        remember_category(values['category'])
 
     if strategy == 'rewrite_all':
         if values['start_date'] != r.start_date:
             # A new start date sets its own day of the month
             r.anchor_day = None
+        r.last_generated_date = _rewrite_resume_date(r, RecurringExpense(anchor_day=r.anchor_day, **values), today)
         for name in _RULE_FIELDS:
             setattr(r, name, values[name])
         r.effective_from = r.start_date
@@ -1086,7 +1255,7 @@ def edit_recurring_expense(rid):
             category = 'success'
 
     offer_undo('expense_rule', snapshot, message, category)
-    return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
+    return _back_to_rules()
 
 
 def _preview_rule_delete(r: RecurringExpense, delete_entries: bool) -> dict:
@@ -1132,10 +1301,10 @@ def delete_recurring_expense(rid):
     user = sanitize_text(request.form.get('user', ''))
     if not can_modify(user, r.creator or ''):
         flash(_('Not allowed to delete rule.'), 'error')
-        return redirect(url_for('main.expenses'))
+        return _back_to_rules()
     delete_entries = request.form.get('delete_entries') in ('1', 'true', 'on', 'yes')
     _trash_expense_rule(r, delete_entries, user)
-    return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
+    return _back_to_rules()
 
 
 @serialized
@@ -1175,7 +1344,7 @@ def expenses_settings():
     user = sanitize_text(request.form.get('user', ''))
     if not is_admin(user):
         flash(_('Only admin can update settings.'), 'error')
-        return redirect(url_for('main.expenses'))
+        return _back_to_rules(tab='general-settings')
     currency = sanitize_text(request.form.get('currency', ''))
     categories = sanitize_text(request.form.get('categories', ''))
     fraction_factor_raw = sanitize_text(request.form.get('fraction_factor', '100'))
@@ -1184,24 +1353,187 @@ def expenses_settings():
     except Exception:
         fraction_factor = 100
     try:
-        db.session.execute(db.text("INSERT INTO app_setting(key,value) VALUES('currency', :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value"), {"v": currency})
-        db.session.execute(db.text("INSERT INTO app_setting(key,value) VALUES('categories', :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value"), {"v": categories})
-        db.session.execute(db.text("INSERT INTO app_setting(key,value) VALUES('fraction_factor', :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value"), {"v": str(fraction_factor)})
+        _store_setting('currency', currency)
+        _store_setting('categories', categories)
+        _store_setting('fraction_factor', str(fraction_factor))
         db.session.commit()
         flash(_('Settings saved.'), 'success')
     except Exception:
         flash(_('Failed to save settings.'), 'error')
-    today = date.today()
-    tab = request.args.get('tab', 'general-settings')
-    return redirect(url_for('main.recurring_expenses_page', tab=tab))
+    return _back_to_rules(tab='general-settings')
 
+
+# --- Categories: which are offered, taking one off the list, renaming ---
+
+def category_list(settings: dict) -> list:
+    """Every category with how much uses it: [{name, key, entries, rules, origin}]. ``key`` names its row on the page.
+
+    origin: 'settings' (the admin's list), 'added' (typed by somebody) or None (only still on expenses).
+    """
+    def used(model, *where):
+        return dict(db.session.query(model.category, db.func.count(model.id))
+                    .filter(model.category.isnot(None), model.category != '', *where).group_by(model.category))
+    entries, rules = used(ExpenseEntry), used(RecurringExpense)
+    origin = {name: 'added' for name in category_choices(settings)}
+    origin.update((name, 'settings') for name in settings['categories'])
+    others = sorted({*entries, *rules} - set(origin), key=str.casefold)
+    return [{'name': name, 'key': hashlib.sha256(name.encode()).hexdigest()[:12], 'entries': entries.get(name, 0), 'rules': rules.get(name, 0), 'origin': origin.get(name)}
+            for name in [*origin, *others]]
+
+
+def _store_categories(settings: dict, categories: list, added: list) -> dict:
+    """Store both lists; returns them as they were and as they are now, for undo."""
+    _store_setting('categories', ','.join(categories))
+    _store_setting('added_categories', json.dumps(added))
+    return {'before': {name: settings[name] for name in ('categories', 'added_categories')},
+            'after': {'categories': categories, 'added_categories': added}}
+
+
+def _take_back(now: list, before: list, after: list) -> list:
+    """The list as it is now without what one change did to it. What others added since stays."""
+    names = [name for name in now if name not in after or name in before]
+    for i, name in enumerate(before):
+        if name not in after and name not in names:
+            # Behind the nearest name that stood in front of it
+            names.insert(next((names.index(other) + 1 for other in reversed(before[:i]) if other in names), 0), name)
+    return names
+
+
+def _set_category(model, ids: list, old: str, new: str) -> None:
+    """Change the category of these records, but only where it is still ``old``."""
+    for i in range(0, len(ids), 500):
+        model.query.filter(model.id.in_(ids[i:i + 500]), model.category == old).update(
+            {model.category: new}, synchronize_session=False)
+
+
+@restorer('expense_categories')
+def _restore_categories(payload: dict) -> None:
+    before, after, now = payload['before'], payload['after'], _load_expense_settings()
+    categories, added = (_take_back(now[key], before[key], after[key]) for key in ('categories', 'added_categories'))
+    change = payload.get('renamed')
+    if change:
+        old, new = change['from'], change['to']
+        _set_category(ExpenseEntry, change['entries'], new, old)
+        _set_category(RecurringExpense, change['rules'], new, old)
+        if not change['merge'] and new not in categories + added and any(
+                db.session.query(model.id).filter(model.category == new).first() for model in (ExpenseEntry, RecurringExpense)):
+            # Somebody chose the new name since, so it stays on offer
+            added.append(new)
+        if change['budget'] is not None and not ExpenseBudget.query.filter_by(member=None, category=old).first():
+            budget = ExpenseBudget.query.filter_by(member=None, category=new).first()
+            if change['merged_budget']:
+                db.session.add(ExpenseBudget(category=old, member=None, **change['budget']))
+            elif budget is not None:
+                budget.category = old
+    _store_setting('categories', ','.join(categories))
+    _store_setting('added_categories', json.dumps([name for name in added if name not in categories]))
+
+
+def _rename_from_request() -> dict:
+    """What renaming a category would change. Raises FormError; writes nothing."""
+    settings = _load_expense_settings()
+    known = {c['name']: c for c in category_list(settings)}
+    old = request.form.get('from') or ''
+    new = sanitize_text(request.form.get('to'))
+    if old not in known:
+        raise FormError(_('That category is no longer there.'))
+    if not new:
+        raise FormError(_('Give the category a name.'))
+    if ',' in new or len(new) > 64:
+        raise FormError(_('A category name has at most 64 characters and no comma.'))
+    if new not in known:
+        # The same name with other capitals is the same category, unless it is the one being renamed
+        new = next((name for name in known if name != old and name.casefold() == new.casefold()), new)
+    if new == old:
+        raise FormError(_('That is already its name.'))
+    budgets = {b.category: b for b in household_budgets()}
+    return {'settings': settings, 'from': old, 'to': new, 'merge': new in known, 'entries': known[old]['entries'],
+            'rules': known[old]['rules'], 'budget': budgets.get(old), 'merged_budget': old in budgets and new in budgets}
+
+
+@main_bp.route('/expenses/categories/rename/preview', methods=['POST'])
+def preview_category_rename():
+    """Says what a rename would change, for the question before it. Changes nothing."""
+    if not is_admin(sanitize_text(request.form.get('user', ''))):
+        return jsonify({'ok': False, 'error': _('Only admin can update settings.')}), 403
+    try:
+        change = _rename_from_request()
+    except FormError as exc:
+        return jsonify({'ok': False, 'error': exc.user_message}), 400
+    names = {'old': plain(change['from']), 'new': plain(change['to'])}
+    details = []
+    if change['rules']:
+        details.append(ngettext('%(num)s recurring expense changes too.', '%(num)s recurring expenses change too.', change['rules']))
+    if change['merged_budget']:
+        details.append(_('Both have a budget. The one of "%(new)s" stays, the one of "%(old)s" is removed.', **names))
+    elif change['budget'] is not None:
+        details.append(_('Its budget moves along.'))
+    return jsonify({
+        'ok': True, 'details': details,
+        'title': _('Merge "%(old)s" into "%(new)s"?', **names) if change['merge'] else _('Rename "%(old)s" to "%(new)s"?', **names),
+        'summary': ngettext('%(num)s expense changes to "%(new)s", past ones included.',
+                            '%(num)s expenses change to "%(new)s", past ones included.', change['entries'], new=names['new']),
+        'confirm': _('Merge') if change['merge'] else _('Rename'),
+    })
+
+
+@main_bp.route('/expenses/categories/rename', methods=['POST'])
+def rename_category():
+    """Rename a category everywhere, or merge it into another one. Can be undone."""
+    if not is_admin(sanitize_text(request.form.get('user', ''))):
+        flash(_('Only admin can update settings.'), 'error')
+        return _back_to_rules(tab='general-settings')
+    try:
+        change = _rename_from_request()
+    except FormError as exc:
+        flash(exc.user_message, 'error')
+        return _back_to_rules('rename', tab='general-settings')
+    settings, old, new, budget = change['settings'], change['from'], change['to'], change['budget']
+    ids = {model: [row[0] for row in db.session.query(model.id).filter(model.category == old)]
+           for model in (ExpenseEntry, RecurringExpense)}
+
+    def renamed(names):
+        """The list with the new name in the place of the old one, once."""
+        return list(dict.fromkeys(new if name == old else name for name in names))
+    listed = renamed(settings['categories'])
+    snapshot = _store_categories(settings, listed, [name for name in renamed(settings['added_categories']) if name not in listed])
+    snapshot['renamed'] = {'from': old, 'to': new, 'merge': change['merge'], 'entries': ids[ExpenseEntry], 'rules': ids[RecurringExpense],
+                           'budget': {'amount': budget.amount, 'updated_by': budget.updated_by} if budget is not None else None,
+                           'merged_budget': change['merged_budget']}
+    for model, chosen in ids.items():
+        _set_category(model, chosen, old, new)
+    if budget is not None:
+        if change['merged_budget']:
+            db.session.delete(budget)
+        else:
+            budget.category = new
+    names = {'old': plain(old), 'new': plain(new)}
+    offer_undo('expense_categories', snapshot, _('"%(old)s" is now part of "%(new)s".', **names) if change['merge']
+               else _('"%(old)s" is now called "%(new)s".', **names))
+    return _back_to_rules(tab='general-settings')
+
+
+@main_bp.route('/expenses/categories/remove', methods=['POST'])
+def remove_category():
+    """Stop offering a category somebody typed. Its expenses keep it. Can be undone."""
+    back = _back_to_rules(tab='general-settings')
+    if not is_admin(sanitize_text(request.form.get('user', ''))):
+        flash(_('Only admin can update settings.'), 'error')
+        return back
+    settings, name = _load_expense_settings(), request.form.get('name') or ''
+    if name not in settings['added_categories']:
+        flash(_('Only a category that was added by typing it can be removed here.'), 'error')
+        return back
+    snapshot = _store_categories(settings, settings['categories'], [other for other in settings['added_categories'] if other != name])
+    offer_undo('expense_categories', snapshot, _('"%(name)s" is no longer offered. Its expenses keep it.', name=plain(name)))
+    return back
 
 
 @main_bp.route('/expenses/budgets', methods=['POST'])
 def expenses_budgets():
     """Save the household's monthly budgets: an overall one and one per category, all optional."""
     user = sanitize_text(request.form.get('user', ''))
-    back = redirect(url_for('main.recurring_expenses_page', tab='general-settings'))
+    back = _back_to_rules(tab='general-settings')
     if not is_admin(user):
         flash(_('Only admin can update settings.'), 'error')
         return back
@@ -1229,70 +1561,14 @@ def delete_expense_entry(entry_id):
     user = sanitize_text(request.form.get('user', ''))
     if not can_modify(user, entry_owner(entry)):
         flash(_('Not allowed to delete entry.'), 'error')
-        return redirect(url_for('main.expenses'))
-    trash_expense_entry(entry, user, _('%(title)s moved to the trash.', title=entry.title))
-    # Preserve view
-    today = date.today()
-    y = request.args.get('y') or today.year
-    m = request.args.get('m') or today.month
-    sel = request.args.get('sel')
-    return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
+        return _back()
+    trash_expense_entry(entry, user, _('%(title)s moved to the trash.', title=plain(entry.title)))
+    return _back()
 
 
 @main_bp.route('/expenses/edit/<int:entry_id>', methods=['POST'])
 def edit_expense_entry(entry_id):
-    entry = db.get_or_404(ExpenseEntry, entry_id)
-    user = sanitize_text(request.form.get('user', ''))
-    if not can_modify(user, entry_owner(entry)):
-        flash(_('Not allowed to edit entry.'), 'error')
-        return redirect(url_for('main.expenses'))
-    # Update fields
-    entry.title = bleach.clean(request.form.get('title', entry.title))
-    date_s = request.form.get('date')
-    if date_s:
-        entry.date = datetime.strptime(date_s, '%Y-%m-%d').date()
-    cat_raw = request.form.get('category')
-    if cat_raw is not None:
-        entry.category = bleach.clean(cat_raw or '') or None
-    entry.payer = bleach.clean(request.form.get('payer', entry.payer or ''))
-    entry.unit_price = _form_number(request.form.get('unit_price'), entry.unit_price)
-    entry.quantity = _form_number(request.form.get('quantity'), entry.quantity)
-    entry.amount = _form_number(request.form.get('amount'), entry.amount)
-    if not entry.amount and entry.unit_price is not None:
-        entry.amount = entry.unit_price * (entry.quantity if entry.quantity is not None else 1)
-    if not _all_finite(entry.amount, entry.unit_price, entry.quantity):
-        db.session.rollback()
-        flash(_('Invalid amount.'), 'error')
-        return _redirect_to_view(entry.date)
-    problem = _amount_problem(entry.amount, entry.quantity)
-    if problem:
-        entry_date = entry.date
-        db.session.rollback()
-        flash(problem, 'error')
-        return _redirect_to_view(entry_date)
-    if request.form.get('split_present'):
-        try:
-            entry.split_with = _split_from_form(request.form, entry.amount)
-        except SplitError as exc:
-            db.session.rollback()
-            flash(exc.user_message, 'error')
-            return _redirect_to_view(entry.date)
-    db.session.commit()
-    flash(_('Expense updated.'), 'success')
-    # Preserve view
-    today = date.today()
-    y = request.args.get('y') or entry.date.year
-    m = request.args.get('m') or entry.date.month
-    sel = request.args.get('sel') or entry.date.strftime('%Y-%m-%d')
-    return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-
-
-def _redirect_to_view(d: date | None = None):
-    today = date.today()
-    y = request.args.get('y') or (d or today).year
-    m = request.args.get('m') or (d or today).month
-    sel = request.args.get('sel') or (d.strftime('%Y-%m-%d') if d else None)
-    return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
+    return _save_entry(entry_id)
 
 
 def can_skip(e: ExpenseEntry) -> bool:
@@ -1307,15 +1583,15 @@ def toggle_skip_expense_entry(entry_id):
     user = sanitize_text(request.form.get('user', ''))
     if not can_modify(user, entry_owner(entry)):
         flash(_('Not allowed to change entry.'), 'error')
-        return _redirect_to_view(entry.date)
+        return _back()
     # Only recurring days can be skipped; a skipped day can always be restored
     if not entry.skipped and not can_skip(entry):
         flash(_('Only recurring days can be skipped.'), 'error')
-        return _redirect_to_view(entry.date)
+        return _back()
     entry.skipped = not bool(entry.skipped)
     db.session.commit()
     flash(_('Day skipped.') if entry.skipped else _('Day restored.'), 'success')
-    return _redirect_to_view(entry.date)
+    return _back()
 
 
 @main_bp.route('/expenses/recurring/<int:rid>/restore', methods=['POST'])
@@ -1327,22 +1603,22 @@ def restore_recurring_day(rid):
         d = datetime.strptime(request.form.get('date', ''), '%Y-%m-%d').date()
     except Exception:
         flash(_('Invalid date.'), 'error')
-        return _redirect_to_view()
+        return _back()
     if not can_modify(user, r.creator or ''):
         flash(_('Not allowed to restore this day.'), 'error')
-        return _redirect_to_view(d)
+        return _back()
     # Days before the rule's last apply-from edit followed settings that are no longer stored
     earliest = r.effective_from or r.start_date
     if d > date.today() or (earliest and d < earliest) or not _rule_occurs_on(r, d):
         flash(_('That day is not part of this recurring rule.'), 'error')
-        return _redirect_to_view(d)
+        return _back()
     if ExpenseEntry.query.filter_by(recurring_id=r.id, date=d).first():
         flash(_('That day is already there.'), 'info')
-        return _redirect_to_view(d)
+        return _back()
     db.session.add(_entry_from_rule(r, d))
     db.session.commit()
-    flash(_('%(title)s added back for %(date)s.', title=r.title, date=d), 'success')
-    return _redirect_to_view(d)
+    flash(_('%(title)s added back for %(date)s.', title=plain(r.title), date=day_name(d)), 'success')
+    return _back()
 
 
 @main_bp.route('/expenses/settle', methods=['POST'])
@@ -1357,10 +1633,10 @@ def settle_up():
         amount = 0
     if not from_member or not to_member or from_member == to_member or not math.isfinite(amount) or amount <= 0:
         flash(_('Invalid settlement.'), 'error')
-        return _redirect_to_view()
+        return _back()
     if not (can_modify(user, from_member) or can_modify(user, to_member)):
         flash(_('Only the people involved can record a settlement.'), 'error')
-        return _redirect_to_view()
+        return _back()
     today = date.today()
     db.session.add(ExpenseEntry(
         date=today,
@@ -1373,7 +1649,7 @@ def settle_up():
     ))
     db.session.commit()
     flash(_('Settlement recorded.'), 'success')
-    return _redirect_to_view()
+    return _back()
 
 
 @main_bp.route('/expenses/bulk-delete', methods=['POST'])
@@ -1382,22 +1658,17 @@ def bulk_delete_expenses():
     ids = request.form.getlist('ids')
     if not ids:
         flash(_('No entries selected.'), 'warning')
-        return redirect(url_for('main.expenses'))
+        return _back('select')
     stashed = []
     # Every entry and its Undo are committed together, after all ids are checked
-    for entry_id in valid_ids(ids):
+    for entry_id in valid_ids(part for value in ids for part in value.split(',')):
         entry = db.session.get(ExpenseEntry, entry_id)
         if entry and can_modify(user, entry_owner(entry)):
             token = trash_expense_entry(entry, user, commit=False)
             if token:
                 stashed.append(token)
     offer_batch_undo(stashed, ngettext('%(num)s expense moved to the trash.', '%(num)s expenses moved to the trash.', len(stashed)))
-    # Preserve view
-    today = date.today()
-    y = request.args.get('y') or today.year
-    m = request.args.get('m') or today.month
-    sel = request.args.get('sel')
-    return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
+    return _back()
 
 
 @main_bp.route('/api/expenses/month', methods=['GET'])
@@ -1445,9 +1716,7 @@ def _csv_number(value, precision: int | None = None) -> str:
     value = float(value)
     if precision is not None:
         return f'{value:.{precision}f}'
-    # Shortest exact form of the number, written out without an exponent
-    text = format(Decimal(repr(value)), 'f')
-    return text.rstrip('0').rstrip('.') if '.' in text else text
+    return plain_number(value)
 
 
 def _csv_split(e: ExpenseEntry) -> str:
@@ -1531,26 +1800,29 @@ def export_expenses_csv():
 
 @main_bp.route('/expenses/recurring', methods=['GET'])
 def recurring_expenses_page():
-    """Dedicated page for managing recurring expense rules and settings."""
+    """The recurring expenses, and on a second tab the money settings and budgets."""
     today = date.today()
     _generate_recurring_entries_until(today)
-    
-    rules = RecurringExpense.query.order_by(RecurringExpense.timestamp.desc()).all()
-    expense_settings = _load_expense_settings()
+    settings = _load_expense_settings()
+    choices = category_choices(settings)
     config = current_app.config['HOMEHUB_CONFIG']
-    
-    # If query param open=tab is provided, pass tab selection to template
-    active_tab = request.args.get('tab', 'recurring-rules')
-    if active_tab not in {'recurring-rules', 'general-settings'}:
-        active_tab = 'recurring-rules'
-    
+    budgets = {b.category or '': b.amount for b in household_budgets()}
+    editing = number_arg('edit')
+    tab = 'general-settings' if request.args.get('tab') == 'general-settings' else 'recurring-rules'
     return render_template(
         'expenses_recurring.html',
-        rules=rules,
-        config=config,
-        split_people=_split_people(config),
-        expense_settings=expense_settings,
-        budgets={b.category or '': b.amount for b in household_budgets()},
-        active_tab=active_tab,
-        today=today,
+        rules=RecurringExpense.query.order_by(RecurringExpense.timestamp.desc()).all(),
+        config=config, split_people=_split_people(config), settings=settings, budgets=budgets,
+        categories=choices, category_list=category_list(settings) if tab == 'general-settings' else [], renaming=request.args.get('rename'),
+        # A category that is no longer offered keeps its budget until it is emptied here
+        budget_categories=choices + [name for name in budgets if name and name not in choices],
+        tab=tab,
+        editing=editing, adding='add' in request.args, today=today, effective_from=_default_effective_date,
+        money=lambda value: money(value, settings),
     )
+
+
+def _default_effective_date(r: RecurringExpense, today: date) -> date:
+    """Today, kept inside the rule's own start and end."""
+    day = max(today, r.start_date) if r.start_date else today
+    return min(day, r.end_date) if r.end_date else day

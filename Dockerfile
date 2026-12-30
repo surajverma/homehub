@@ -1,3 +1,16 @@
+# The CSS, fonts and icons are the same on every processor, so they are built once on the build machine's own
+FROM --platform=$BUILDPLATFORM node:24-alpine AS assets
+
+WORKDIR /app
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+COPY scripts ./scripts
+COPY static/input.css ./static/
+COPY templates ./templates
+# Page scripts use Tailwind classes too, so Tailwind must see them when it builds the CSS
+COPY static/js ./static/js
+RUN npm run build:css
+
 FROM python:3.15-alpine AS builder
 
 WORKDIR /app
@@ -6,21 +19,11 @@ WORKDIR /app
 RUN apk add --no-cache \
     build-base \
     zlib-dev \
-    jpeg-dev \
-    nodejs \
-    npm
+    jpeg-dev
 
 COPY requirements.txt .
 # Installed under /install so the runtime stage can copy just the packages and their scripts
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
-
-# Copy package files and build Tailwind CSS
-COPY package.json tailwind.config.js ./
-COPY static/input.css ./static/
-COPY templates ./templates
-# Page scripts use Tailwind classes too, so Tailwind must see them when it builds the CSS
-COPY static/js ./static/js
-RUN npm install && npm run build:css
 
 FROM python:3.15-alpine
 
@@ -49,8 +52,9 @@ COPY . /app
 # Compile the translation catalogs (.po) into the .mo files the app reads
 RUN pybabel compile -d translations
 
-# Copy built Tailwind CSS from builder
-COPY --from=builder /app/static/output.css /app/static/output.css
+# Copy the built CSS, fonts, icons and htmx
+COPY --from=assets /app/static/output.css /app/static/output.css
+COPY --from=assets /app/static/vendor /app/static/vendor
 
 EXPOSE 5000
 

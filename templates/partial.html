@@ -1,0 +1,6 @@
+{# What htmx gets instead of base.html: the content of #page, and the sidebar's trash count #}
+<div id="page" class="page">
+    {% include "_messages.html" %}
+    {% block content %}{% endblock %}
+</div>
+{% with oob = true %}{% include "_trash_count.html" %}{% endwith %}

@@ -46,12 +46,15 @@ def get_admin_password_hash() -> str | None:
 
 
 def set_admin_password(password: str) -> None:
+    password_hash = generate_password_hash(password, method='pbkdf2:sha256')
     _ensure_app_setting_table()
     db.session.execute(
         db.text("INSERT INTO app_setting(key,value) VALUES(:k, :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value"),
-        {"k": ADMIN_PASSWORD_KEY, "v": generate_password_hash(password, method='pbkdf2:sha256')},
+        {"k": ADMIN_PASSWORD_KEY, "v": password_hash},
     )
     db.session.commit()
+    if has_request_context():
+        g._admin_password_hash = password_hash
 
 
 def clear_admin_password() -> None:
@@ -129,6 +132,11 @@ def try_unlock(password: str, client: str) -> bool:
         return True
     record_failed_attempt(client)
     return False
+
+
+def unlock_session() -> None:
+    """Unlock this session after its user chose the admin password."""
+    session[SESSION_KEY] = _fingerprint(get_admin_password_hash() or '')
 
 
 def lock() -> None:

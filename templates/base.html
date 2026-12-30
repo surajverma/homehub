@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ config.instance_name }} - HomeHub</title>
+    {% set page_heading %}{% block heading %}{% endblock %}{% endset -%}
+    <title>{% block title %}{{ page_heading|striptags ~ ' - ' if page_heading|striptags }}{{ config.instance_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset_url('vendor/base.css') }}">
+    {%- if language_font %}
+    <link rel="stylesheet" href="{{ asset_url('vendor/' ~ language_font|lower|replace(' ', '-') ~ '.css') }}">
+    {%- endif %}
     <link rel="stylesheet" href="{{ asset_url('output.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700{% if language_font %}&family={{ language_font|replace(' ', '+') }}:wght@400;600;700{% endif %}&display=swap" rel="stylesheet">
     {%- if language_font %}
     <!-- Inter has no glyphs for this language's script, so its font follows Inter in the stack -->
     <style>html, body { font-family: 'Inter', '{{ language_font }}', system-ui, -apple-system, 'Segoe UI', sans-serif; }</style>
@@ -34,30 +35,17 @@
     {% if pc|length == 6 %}
     <style>:root { --primary-rgb: {{ pc[0:2]|int(base=16) }}, {{ pc[2:4]|int(base=16) }}, {{ pc[4:6]|int(base=16) }}; }</style>
     {% endif %}
-    <style>
-    /* Sidebar collapse styles (desktop-only) + root hint to avoid flash */
-    @media (min-width: 768px){
-        .sidebar.collapsed,
-        .prefers-sidebar-collapsed .sidebar{ width: 4rem; }
-        .sidebar.collapsed .brand-name,
-        .prefers-sidebar-collapsed .sidebar .brand-name{ display:none; }
-        .sidebar.collapsed .nav-label,
-        .prefers-sidebar-collapsed .sidebar .nav-label{ display:none; }
-        .sidebar.collapsed #sidebarNav a,
-        .prefers-sidebar-collapsed .sidebar #sidebarNav a{ padding-left: 0; padding-right: 0; justify-content: center; }
-        .sidebar.collapsed .sidebar-brand,
-        .prefers-sidebar-collapsed .sidebar .sidebar-brand{ justify-content: center; padding-left: 0; padding-right: 0; }
-    }
-    </style>
-    <link rel="manifest" href="/manifest.webmanifest">
+    {# htmx: answers that are errors show a message (page.js) instead of replacing the page #}
+    <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"], "history": "reload", "includeIndicatorCSS": false, "morphIgnore": ["data-htmx-powered", "open"]}'>
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
     <meta name="theme-color" content="{{ config.theme.primary_color }}">
-    <!-- App icons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png">
+    <!-- App icons: only the house and heart where it is small -->
+    <link rel="icon" sizes="16x16 32x32 48x48" href="{{ asset_url('icons/favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset_url('icons/favicon.svg') }}">
     <!-- iOS PWA hints -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="{{ asset_url('icons/apple-touch-icon.png') }}">
     <script>window.I18N = {{ i18n_js | tojson }};</script>
     <script src="{{ asset_url('js/base/i18n.js') }}"></script>
     <script src="{{ asset_url('js/base/ui.js') }}"></script>
@@ -72,6 +60,14 @@
             needsPassword: function(name){ return this.passwordEnabled && !this.unlocked && this.isAdminName(name); },
             keepUserParam: {{ 'true' if keeps_user_param else 'false' }}
         };
+        // Someone who got another name on the settings page carries on under it in every browser
+        window.HomeHubAdmin.earlierNames = {{ earlier_names | tojson }};
+        try{
+            (function(){
+                var name = localStorage.getItem('username'), earlier = window.HomeHubAdmin.earlierNames;
+                if (Object.hasOwn(earlier, name)) localStorage.setItem('username', earlier[name]);
+            })();
+        }catch(e){}
         try{
             if (window.HomeHubAdmin.needsPassword(localStorage.getItem('username'))) { localStorage.removeItem('username'); }
         }catch(e){}
@@ -85,6 +81,7 @@
                 var wanted = (params.get('user') || '').trim().toLowerCase();
                 var users = [admin.names[0]].concat({{ config.family_members | tojson }});
                 var match = null;
+                Object.keys(admin.earlierNames).forEach(function(name){ if (name.toLowerCase() === wanted) match = admin.earlierNames[name]; });
                 for (var i = 0; i < users.length; i++){ if (String(users[i]).toLowerCase() === wanted){ match = users[i]; break; } }
                 if (!match) return;
                 if (!admin.keepUserParam){
@@ -101,26 +98,15 @@
                 localStorage.setItem('username', match);
             })();
         }catch(e){}
+        // The admin's links and tools are in every page; CSS shows them while the admin is the selected user
+        try{ document.documentElement.classList.toggle('is-admin', window.HomeHubAdmin.isAdminName(localStorage.getItem('username'))); }catch(e){}
     </script>
     <script>
         // Apply saved sidebar collapsed state ASAP to avoid flash before main JS runs
-        (function(){
-            try{
-                var saved = localStorage.getItem('ui:sidebarCollapsed');
-                var collapsed = (saved==='1' || saved==='true');
-                if(collapsed){
-                    document.documentElement.classList.add('prefers-sidebar-collapsed');
-                }
-                // Also set initial icon/title when DOM is ready, using the same preference
-                function setInitialIcon(){
-                    var icon = document.getElementById('collapseIcon');
-                    if(icon){ icon.className = 'fa-solid '+(collapsed ? 'fa-angles-right' : 'fa-angles-left'); }
-                    var btn = document.getElementById('toggleCollapse');
-                    if(btn){ btn.title = collapsed ? {{ _('Expand sidebar')|tojson }} : {{ _('Collapse sidebar')|tojson }}; }
-                }
-                document.addEventListener('DOMContentLoaded', setInitialIcon, { once: true });
-            }catch(e){}
-        })();
+        try{
+            var saved = localStorage.getItem('ui:sidebarCollapsed');
+            document.documentElement.classList.toggle('sidebar-collapsed', saved === '1' || saved === 'true');
+        }catch(e){}
     </script>
     <script>
         (function() {
@@ -131,8 +117,17 @@
         })();
     </script>
 </head>
-<body class="min-h-screen flex flex-col">
-    <div class="flex flex-1">
+<body class="min-h-dvh">
+    {# Tailwind 4 needs Safari 16.4, Chrome 111 or Firefox 128. Inline styles and old-style script on purpose:
+       this has to work in exactly the browsers where the stylesheet does not. #}
+    <div id="oldBrowserNotice" role="alert" style="display:none; padding:12px 16px; background:#fef3c7; color:#78350f; font-family:sans-serif; font-size:14px; text-align:center;">{{ _('This browser is too old to show HomeHub properly. Please update your browser.') }}</div>
+    <script>
+        (function(){
+            var ok = window.CSS && CSS.supports && CSS.registerProperty && CSS.supports('color', 'color-mix(in oklab, red, red)');
+            if (!ok) document.getElementById('oldBrowserNotice').style.display = 'block';
+        })();
+    </script>
+    <div class="app-shell">
         <!-- Global JSON data for client scripts -->
         <script id="familyData" type="application/json">{{ config.family_members | tojson }}</script>
         {%- if config.member_colors %}
@@ -143,87 +138,73 @@
         </style>
         <script id="memberColors" type="application/json">{{ config.member_colors | tojson }}</script>
         {%- endif %}
-        <!-- Sidebar -->
-        <aside id="sidebar" class="sidebar w-64 flex flex-col fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-200 z-40">
-            <div class="sidebar-brand h-16 px-5 flex items-center justify-between gap-2">
-                <span class="brand-name text-base font-bold tracking-tight truncate">{{ config.instance_name }}</span>
-                <div class="flex items-center gap-1">
-                    <button id="toggleCollapse" type="button" class="sidebar-icon-btn hidden md:inline-flex w-8 h-8 items-center justify-center rounded-md" title="{{ _('Collapse sidebar') }}" aria-label="{{ _('Collapse sidebar') }}">
-                        <i id="collapseIcon" class="fa-solid fa-angles-left" aria-hidden="true"></i>
-                    </button>
-                    <button id="closeSidebar" type="button" class="sidebar-icon-btn md:hidden inline-flex w-8 h-8 items-center justify-center rounded-md" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                </div>
+        {# Navigation only: every page checks for itself what the person may do #}
+        {% macro nav_link(href, icon, label) %}
+        <a href="{{ href }}" class="nav-link" title="{{ label }}" {% if request.path == href or (href != '/' and request.path.startswith(href ~ '/')) %}aria-current="page"{% endif %} {{ kwargs|xmlattr }}><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span class="nav-label">{{ label }}</span>{{ caller() if caller }}</a>
+        {% endmacro %}
+        {% set bare = hide_user_ui | default(false) %}
+        {% if not bare %}
+        <aside id="sidebar" class="sidebar" aria-label="{{ _('Menu') }}">
+            <div class="sidebar-brand">
+                <a href="/" class="brand">{% include '_logo.html' %}<span class="brand-name">{{ config.instance_name }}</span></a>
+                <button id="toggleCollapse" type="button" class="sidebar-icon-btn max-md:hidden" title="{{ _('Collapse sidebar') }}" aria-label="{{ _('Collapse sidebar') }}"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+                <button id="closeSidebar" type="button" class="sidebar-icon-btn md:hidden" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
-            {# Sidebar links; a feature that is switched off is left out #}
-            {% set ft = config.feature_toggles %}
-            {% set nav_links = [
-                ('/', 'fa-house', _('Welcome'), true),
-                ('/notes', 'fa-note-sticky', _('Shared Notes'), ft.get('notes')),
-                ('/upload', 'fa-cloud', _('Shared Cloud'), ft.get('shared_cloud')),
-                ('/shopping', 'fa-cart-shopping', _('Shopping List'), ft.get('shopping_list')),
-                ('/calendar', 'fa-calendar-days', _('Calendar'), ft.get('calendar', True)),
-                ('/chores', 'fa-list-check', _('To-Do/Chores'), ft.get('chores')),
-                ('/recipes', 'fa-utensils', _('Recipe Book'), ft.get('recipes')),
-                ('/expiry', 'fa-hourglass-half', _('Expiry Tracker'), ft.get('expiry_tracker')),
-                ('/shorten', 'fa-link', _('URL Shortener'), ft.get('url_shortener')),
-                ('/media', 'fa-download', _('Media Downloader'), ft.get('media_downloader')),
-                ('/pdfs', 'fa-file-pdf', _('PDF Compressor'), ft.get('pdf_compressor')),
-                ('/qr', 'fa-qrcode', _('QR Generator'), ft.get('qr_generator')),
-                ('/expenses', 'fa-wallet', _('Expense Tracker'), ft.get('expense_tracker', true)),
-                ('/trash', 'fa-trash-can', _('Trash'), true),
-            ] %}
-            <nav class="flex-1 p-3 overflow-y-auto" id="sidebarNav">
-                {% for href, icon, label, enabled in nav_links if enabled %}
-                <a href="{{ href }}" class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center"></i><span class="nav-label">{{ label }}</span></a>
+            <nav class="sidebar-nav" id="sidebarNav">
+                {% call nav_link(url_for('main.search'), 'fa-magnifying-glass', _('Search'), **{'data-search': true, 'aria-keyshortcuts': 'Control+K Meta+K'}) %}<kbd class="nav-count nav-label nav-key" aria-hidden="true">Ctrl / ⌘ + K</kbd>{% endcall %}
+                {% for group, links in nav_groups() %}
+                <p class="nav-group">{{ group }}</p>
+                {% for href, icon, label in links %}{{ nav_link(href, icon, label) }}{% endfor %}
                 {% endfor %}
-                {# Shown only while the admin is the selected user (app.js, like the Welcome page's Admin tools card).
-                   Navigation only: the pages check the admin themselves. app.js adds ?user= to the links. #}
-                <div id="sidebarAdmin" class="admin-only sidebar-admin" style="display:none" role="group" aria-labelledby="sidebarAdminLabel">
-                    <p id="sidebarAdminLabel" class="nav-label sidebar-admin-label">{{ _('Admin') }}</p>
-                    {% for href, icon, label in [('/admin/backups', 'fa-box-archive', _('Backups')), ('/admin/api', 'fa-key', _('API access'))] %}
-                    <a href="{{ href }}" data-user-link class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center" aria-hidden="true"></i><span class="nav-label">{{ label }}</span></a>
-                    {% endfor %}
+                <div id="sidebarAdmin" class="admin-only">
+                    <p class="nav-group">{{ _('Admin') }}</p>
+                    {{ nav_link('/admin/settings', 'fa-gear', _('Settings'), **{'data-user-link': true}) }}
+                    {{ nav_link('/admin/backups', 'fa-box-archive', _('Backups'), **{'data-user-link': true}) }}
+                    {{ nav_link('/admin/api', 'fa-key', _('API access'), **{'data-user-link': true}) }}
                 </div>
             </nav>
-            <script src="{{ asset_url('js/base/active_link.js') }}"></script>
+            <div class="sidebar-foot">
+                {% call nav_link('/trash', 'fa-trash-can', _('Trash')) %}{% include "_trash_count.html" %}{% endcall %}
+            </div>
         </aside>
         <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden" aria-hidden="true"></div>
-        <!-- Main Content; the footer sits under it so the sidebar runs the full height -->
-        <div class="flex-1 flex flex-col">
-        <main class="main-content flex-1 p-4 md:p-8 overflow-y-auto md:ml-0 ml-0">
-            <div class="max-w-none md:max-w-none mx-auto">
-                <div class="topbar sticky -top-4 md:-top-8 z-20 mb-4 -mx-4 md:-mx-8 -mt-4 md:-mt-8 px-4 md:px-8 py-3">
-                    <div class="flex items-center gap-2">
-                        <button id="openSidebar" type="button" class="md:hidden btn btn-secondary" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i> {{ _('Menu') }}</button>
-                        {% if not (hide_user_ui | default(false)) %}
-                        <div class="ml-auto flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
-                            <div id="welcome" class="hidden lg:block text-sm text-gray-500 truncate max-w-[40vw]"></div>
-                            <div class="user-chip" title="{{ _('Switch user') }}">
-                                <span id="userAvatar" class="user-chip-avatar" aria-hidden="true"></span>
-                                <select id="userSwitcher" class="user-chip-select" aria-label="{{ _('Current user') }}"></select>
-                                <i class="fa-solid fa-chevron-down user-chip-caret" aria-hidden="true"></i>
-                            </div>
-                            {% if is_authed %}
-                            <a href="/logout" class="btn btn-ghost btn-icon sm:w-auto sm:px-3" aria-label="{{ _('Log out') }}" title="{{ _('Log out') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span class="hidden sm:inline">{{ _('Logout') }}</span></a>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                    </div>
+        {% endif %}
+        {# What forms and links with hx-boost="true" do: update #page in place, one request at a time, and keep the address right #}
+        <div class="app-body" hx-target:inherited="#page" hx-swap:inherited="outerMorph transition:true show:none" hx-replace-url:inherited="true" hx-sync:inherited="#main:queue all" hx-disable:inherited="find button[type=submit]">
+        {% if not bare %}
+        <header class="topbar">
+            <button id="openSidebar" type="button" class="btn btn-ghost btn-icon md:hidden -ml-2" aria-controls="sidebar" aria-expanded="false" aria-label="{{ _('Menu') }}"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+            <div class="topbar-title">
+                <h1 class="page-title">{{ page_heading }}</h1>
+                {% block subheading %}{% endblock %}
+            </div>
+            <div class="topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+                <a href="{{ url_for('main.search') }}" data-search class="btn btn-ghost btn-icon" title="{{ _('Search') }}" aria-label="{{ _('Search') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a>
+                <div class="user-chip" title="{{ _('Switch user') }}">
+                    <span id="userAvatar" class="avatar" aria-hidden="true"></span>
+                    <select id="userSwitcher" class="user-chip-select" aria-label="{{ _('Current user') }}"></select>
+                    <i class="fa-solid fa-chevron-down user-chip-caret" aria-hidden="true"></i>
                 </div>
-                <div id="globalFlashWrap" class="hidden">{% include "_flash.html" %}</div>
-                {% with undo_offers = get_flashed_messages(category_filter=['undo']) %}{% if undo_offers %}
-                <script id="undoOffers" type="application/json">{{ undo_offers | map('from_json') | list | tojson }}</script>
-                {% endif %}{% endwith %}
+                {% if is_authed %}
+                <a href="/logout" class="btn btn-ghost btn-icon" aria-label="{{ _('Log out') }}" title="{{ _('Log out') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></a>
+                {% endif %}
+            </div>
+        </header>
+        {% endif %}
+        <main class="main-content" id="main">
+            <div id="page" class="page">
+                {% include "_messages.html" %}
                 {% block content %}{% endblock %}
             </div>
         </main>
-        <footer class="border-t text-center text-xs text-gray-500 px-4 py-3" style="border-color: var(--border-color); background-color: var(--background-color);">
+        <footer class="app-footer">
             {% set coffee_link %}<a href="https://ko-fi.com/skv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline" style="color: var(--primary-text);"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> {{ _('buying me a coffee') }}</a>{% endset -%}
             {{ _('If you found this useful, consider %(link)s')|html_params(link=coffee_link) }}
         </footer>
         </div>
     </div>
-    <script src="{{ asset_url('js/base/app.js') }}"></script>
+    {% if not bare and request.endpoint != 'main.search' %}{% include "_search_box.html" %}{% endif %}
     <!-- Admin password prompt -->
     <div id="adminPasswordModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50" style="z-index:60">
         <form id="adminPasswordForm" class="card w-full max-w-sm p-5 mx-4 shadow-xl" autocomplete="off">
@@ -254,8 +235,12 @@
             </div>
         </div>
     </div>
-    
+
+    <script src="{{ asset_url('js/base/app.js') }}"></script>
+    <script src="{{ asset_url('vendor/htmx.min.js') }}"></script>
+    <script src="{{ asset_url('js/base/page.js') }}"></script>
+    <script src="{{ asset_url('js/base/search.js') }}"></script>
+    {% block scripts %}{% endblock %}
+    <script src="{{ asset_url('js/base/sw_register.js') }}"></script>
 </body>
-<script src="{{ asset_url('js/reminders_api.js') }}"></script>
-<script src="{{ asset_url('js/base/sw_register.js') }}"></script>
 </html>

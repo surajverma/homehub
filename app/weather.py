@@ -1,6 +1,6 @@
-"""The household's weather, fetched from Open-Meteo for the place set in config.yml.
+"""The household's weather, fetched from Open-Meteo for the place in the settings.
 
-The Welcome page widget (through /api/weather) and the API (/api/v1/weather) both read it here,
+The Home page widget (through /api/weather) and the API (/api/v1/weather) both read it here,
 so they share one cache: Open-Meteo is asked again only when the cached data is 15 minutes old.
 """
 import threading
@@ -50,7 +50,7 @@ def is_enabled(config: dict) -> bool:
 
 
 def coordinates(config: dict) -> tuple | None:
-    """(latitude, longitude) from config.yml, or None when they are missing or not valid."""
+    """(latitude, longitude) from the settings, or None when they are missing or not valid."""
     weather = settings(config)
     try:
         lat = float(weather.get('latitude'))
@@ -134,7 +134,7 @@ def forecast(config: dict, now: datetime | None = None) -> tuple:
     entry = (data, now)
     with _lock:
         _cache[key] = entry
-        # Only a changed config.yml makes a new key; keep the few most recent
+        # Only changed settings make a new key; keep the few most recent
         for old in list(_cache)[:-5]:
             _cache.pop(old, None)
     return entry

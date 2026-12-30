@@ -13,6 +13,10 @@ It's one-way: you add and change reminders in HomeHub. Nothing is sent to, or re
 
 ## Turn it on
 
+The easy way: open **Admin > Settings > Calendar feed**, press **Switch on and make a link**, and copy the link. HomeHub shows it once. Continue with [Subscribe](#subscribe).
+
+If you keep your settings in `config.yml`:
+
 1. Make a long random token:
 
    ```bash
@@ -104,4 +108,4 @@ The feed asks apps to check for changes about every hour. Each app decides for i
 
 - Anyone who has the link can read your reminders, including their descriptions and who added them. Share it only with the devices that need it.
 - The full link, token included, appears in the logs of any proxy in front of HomeHub, and in HomeHub's own log (`docker logs homehub`) if you turned request logging on with `GUNICORN_CMD_ARGS=--access-logfile -`.
-- If the link leaks, change the token in `config.yml`. Old links stop working straight away, and each device needs the new link.
+- If the link leaks, make a new link under Settings, or change the token in `config.yml`. Old links stop working straight away, and each device needs the new link.

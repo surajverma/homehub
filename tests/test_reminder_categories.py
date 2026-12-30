@@ -1,6 +1,6 @@
 """A reminder's category is one of the keys in config.yml (reminders > categories), or nothing.
 
-The tests use config-example.yml, which has the keys health, bills and school.
+The tests use tests/household.yml, which has the keys health, bills and school.
 """
 import pytest
 

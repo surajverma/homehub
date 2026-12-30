@@ -1,0 +1,14 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('This feature is switched off') }}{% endblock %}
+
+{% block content %}
+{# Who is asking is known in the browser only, so both texts are here and CSS shows one #}
+{% set advice %}<span class="admin-only">{% if in_file %}{{ _('You can turn it on in config.yml. Everything saved in it is kept.') }}{% else %}{{ _('You can turn it on in the settings. Everything saved in it is kept.') }}{% endif %}</span><span class="not-admin">{{ _('Ask your admin to turn it on. Everything saved in it is kept.') }}</span>{% endset %}
+{% call ui.empty('fa-toggle-off', advice) %}
+<div class="form-actions justify-center">
+    {% if not in_file %}<a href="{{ url_for('main.settings_page', user=config.admin_name, _anchor='features') }}" class="btn btn-primary admin-only">{{ _('Open settings') }}</a>{% endif %}
+    <a href="/" class="btn btn-secondary">{{ _('Go to Home') }}</a>
+</div>
+{% endcall %}
+{% endblock %}

@@ -86,9 +86,10 @@ def test_presence_rejects_unknown_people_and_statuses(home, agent):
     assert home.put('/presence/Priya', agent, json={}).status_code == 400
 
 
-def test_web_who_is_home_unchanged(home):
-    resp = home.client.post('/whoishome', data={'name': 'Mom', 'status': 'Traveling'}, headers={'X-Requested-With': 'fetch'})
-    assert resp.get_json() == {'ok': True, 'who_statuses': {'Mom': 'Traveling'}, 'member_statuses': {}, 'result': 'updated'}
+def test_web_who_is_home_shows_in_the_api(home, agent):
+    home.client.post('/whoishome', data={'name': 'Mom', 'status': 'Traveling'})
+    people = home.get('/presence', agent).get_json()['people']
+    assert people[2]['name'] == 'Mom' and people[2]['label'] == 'Traveling'
 
 
 # --- Personal status ---

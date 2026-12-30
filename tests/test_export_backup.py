@@ -424,7 +424,7 @@ def test_restore_cli_round_trip(tmp_path, monkeypatch):
     assert 'docker compose restart homehub' in result.output
 
 
-def test_backup_cli(tmp_path, monkeypatch, example_config_path):
+def test_backup_cli(tmp_path, monkeypatch):
     base = make_data(tmp_path / 'home')
     monkeypatch.setattr(backup, 'BASE_DIR', str(base))
     runner = make_app().test_cli_runner()

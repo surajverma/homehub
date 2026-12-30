@@ -1,127 +1,107 @@
-{% extends "base.html" %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Backups') }}{% endblock %}
+
 {% block content %}
-<div class="max-w-5xl mx-auto space-y-6">
-  <div>
-    <h1 class="page-title">{{ _('Backups') }}</h1>
-    <p class="page-subtitle">{{ _('Backups are saved on the server in data/backups/. The flask backup command saves to the same folder, so its backups show up here too.') }}</p>
-  </div>
+{{ ui.page_lead(_('Backups are saved on the server in data/backups/. The flask backup command saves to the same folder, so its backups show up here too.')) }}
 
-  {% if needs_restart %}
-  <div class="card p-4 border-l-4" style="border-left-color: var(--primary-color);" role="status">
+{% if needs_restart %}
+<div class="notice-surface mb-4" role="status">
     <p class="font-semibold">{{ _('Data was restored. Restart HomeHub so everything uses it.') }}</p>
-    <p class="text-sm text-gray-500 mt-1">{{ _('On the server, run:') }} <code>docker compose restart homehub</code></p>
-  </div>
-  {% endif %}
+    <p>{{ _('On the server, run:') }} <code>docker compose restart homehub</code></p>
+</div>
+{% endif %}
 
-  {% if config_from_backup %}
-  <div class="card p-4 space-y-3" id="configFromBackup">
-    <h2 class="section-title"><i class="fa-solid fa-file-lines section-icon" aria-hidden="true"></i>{{ _('Config from the restored backup') }}</h2>
+{% if config_from_backup %}
+<section class="card add-card" id="configFromBackup">
+    <h2 class="section-title mb-2">{{ _('Config from the restored backup') }}</h2>
     <p class="text-sm">{{ _('This is the config.yml from the backup. HomeHub did not change your current config.yml. To bring back your custom settings, copy what you need from it into config.yml on the server and restart HomeHub.') }}</p>
-    <p class="text-sm text-gray-500">{{ _('Passwords and keys are hidden below. The full file is saved as %(path)s.', path=config_from_backup_path) }}</p>
-    <pre class="text-xs border rounded p-3 overflow-x-auto" style="max-height: 24rem;">{{ config_from_backup }}</pre>
-    <form method="POST" action="/admin/backups/config-from-backup/dismiss" data-confirm="{{ _('Delete the saved config from the backup?') }}">
-      <input type="hidden" name="user" value="{{ user }}">
-      <button type="submit" class="btn btn-secondary btn-sm">{{ _('Done, delete this copy') }}</button>
+    <p class="field-hint">{{ _('Passwords and keys are hidden below. The full file is saved as %(path)s.', path=config_from_backup_path) }}</p>
+    <pre class="code-block mt-3 max-h-96">{{ config_from_backup }}</pre>
+    <form method="POST" action="{{ url_for('main.dismiss_config_from_backup') }}" hx-boost="true" class="form-actions" data-confirm="{{ _('Delete the saved config from the backup?') }}">
+        <input type="hidden" name="user" value="{{ user }}">
+        <button type="submit" class="btn btn-secondary">{{ _('Done, delete this copy') }}</button>
     </form>
-  </div>
-  {% endif %}
+</section>
+{% endif %}
 
-  <!-- Running job -->
-  <div class="card p-4 {{ '' if job else 'hidden' }}" id="backupJob" data-running="{{ '1' if job else '' }}" data-status-url="/admin/backups/status?user={{ user|urlencode }}">
-    <p class="font-semibold" id="backupJobTitle">
-      {% if job and job.kind == 'restore' %}{{ _('Restoring backup…') }}{% else %}{{ _('Creating backup…') }}{% endif %}
-    </p>
-    <div class="w-full h-2 rounded mt-3 overflow-hidden" style="background: var(--hover-bg);">
-      <div id="backupJobBar" class="h-2" style="width: 0%; background: var(--primary-color);"></div>
+{% if job %}
+{# Only there while a backup or restore runs: asks for the page again until it is done #}
+<section class="card add-card" id="backupJob">
+    <span hidden data-quiet hx-get="{{ url_for('main.backups_page', user=user) }}" hx-trigger="every 2s" hx-swap="outerMorph"></span>
+    <h2 class="section-title mb-2">{{ _('Restoring backup…') if job.kind == 'restore' else _('Creating backup…') }}</h2>
+    <progress class="budget-bar" max="{{ job.total or 1 }}" value="{{ job.done or 0 }}" aria-label="{{ _('Progress') }}"></progress>
+    <p class="field-hint">{% if job.total %}{{ _('%(done)s of %(total)s', done=job.done|filesize, total=job.total|filesize) }}. {% endif %}{{ _('You can leave this page; the work carries on in the background.') }}</p>
+</section>
+{% endif %}
+
+<section class="card mb-4">
+    <div class="card-head">
+        <h2 class="section-title">{{ _('Saved backups') }}</h2>
+        {% if backups %}<span class="meta">{{ ngettext('%(num)s backup, %(size)s in total', '%(num)s backups, %(size)s in total', backups|length, size=total_size|filesize) }}</span>{% endif %}
     </div>
-    <p class="text-xs text-gray-500 mt-2">{{ _('You can leave this page; the work carries on in the background.') }} <span id="backupJobProgress"></span></p>
-  </div>
-
-  <!-- Create -->
-  <div class="card p-4 space-y-4">
-    <h2 class="section-title"><i class="fa-solid fa-box-archive section-icon" aria-hidden="true"></i>{{ _('Create a backup') }}</h2>
-    <form method="POST" action="/admin/backups/create" id="createBackupForm" class="space-y-3">
-      <input type="hidden" name="user" value="{{ user }}">
-      <fieldset class="space-y-2">
-        <legend class="text-sm text-gray-600 mb-1">{{ _('What to include') }}</legend>
-        {% for part in ['database', 'uploads', 'pdfs', 'media', 'config'] %}
-        <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="parts" value="{{ part }}" class="rounded backup-part" data-bytes="{{ sizes[part] }}"
-            {% if part in default_parts %}checked{% endif %} {% if part == 'database' %}disabled{% endif %}>
-          <span>{{ part_labels[part] }}</span>
-          <span class="text-gray-500 tabular-nums">({{ sizes[part]|filesize }})</span>
-        </label>
-        {% endfor %}
-        {# A disabled box is not submitted; the database always goes in anyway #}
-        <input type="hidden" name="parts" value="database">
-      </fieldset>
-      <p class="text-xs text-gray-500">{{ _('Backups that include config.yml may contain the site password in plain text. Keep them somewhere safe.') }}</p>
-      <p class="text-sm">{{ _('Total before compression:') }} <span class="font-semibold tabular-nums" id="backupTotal"></span></p>
-      <p class="text-sm text-amber-700 hidden" id="backupLargeWarning" role="alert" data-large-bytes="{{ large_bytes }}">
-        {{ _('This backup is large. It can take a long time to create and download, and needs that much free disk space on the server. For very large backups, the flask backup command on the server is quicker.') }}
-      </p>
-      <button type="submit" class="btn btn-primary" {% if job %}disabled{% endif %}><i class="fa-solid fa-box-archive" aria-hidden="true"></i>{{ _('Create backup') }}</button>
-    </form>
-  </div>
-
-  <!-- List -->
-  <div class="card p-4 space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="section-title"><i class="fa-solid fa-list section-icon" aria-hidden="true"></i>{{ _('Saved backups') }}</h2>
-      <span class="text-sm text-gray-500">{{ ngettext('%(num)s backup, %(size)s in total', '%(num)s backups, %(size)s in total', backups|length, size=total_size|filesize) }}</span>
-    </div>
-    <p class="text-xs text-gray-500">{{ _('A backup only protects you once it is copied to another device, such as a laptop, a USB drive or cloud storage. Download it after creating it; you can then delete it here to free up space on the server.') }}</p>
+    <p class="card-body field-hint !mt-0 !pb-3">{{ _('A backup only protects you once it is copied to another device, such as a laptop, a USB drive or cloud storage. Download it after creating it; you can then delete it here to free up space on the server.') }}</p>
     {% if backups %}
-    <ul class="border rounded-lg overflow-hidden">
-      {% for b in backups %}
-      <li class="list-row flex-wrap justify-between gap-3 text-sm">
-        <div class="min-w-0">
-          <div class="font-medium break-all">
-            {{ b.name }}
-            {% if b.kind == 'safety' %}<span class="ml-1 px-1.5 py-0.5 rounded text-xs font-normal bg-amber-100 text-amber-700 whitespace-nowrap">{{ _('Safety backup') }}</span>{% endif %}
-          </div>
-          <div class="text-xs text-gray-500">{{ (b.created_at or b.modified)|localtime }} · {{ b.size|filesize }}</div>
-          {% if b.kind == 'safety' %}
-          <div class="text-xs text-gray-500">{{ _('Made automatically before the restore at %(time)s. Restore it to undo that restore.', time=(b.created_at or b.modified)|localtime) }}</div>
-          {% endif %}
-          {% if b.error %}
-          <div class="text-xs text-red-600">{{ error_message(b.error) }}</div>
-          {% else %}
-          <div class="text-xs text-gray-500">
-            {% for part, info in b.parts.items() %}{{ part_labels[part] }} ({{ info.bytes|filesize }}){{ ', ' if not loop.last }}{% endfor %}
-          </div>
-          {% endif %}
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <a href="/admin/backups/download/{{ b.name }}?user={{ user|urlencode }}" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</a>
-          {# Only a safety backup restores from here (it undoes a restore); other backups are restored by uploading them #}
-          {% if b.kind == 'safety' and not b.error %}
-          <a href="/admin/backups/restore/{{ b.name }}?user={{ user|urlencode }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{ _('Restore') }}</a>
-          {% endif %}
-          <form method="POST" action="/admin/backups/delete/{{ b.name }}" data-confirm="{{ _('Delete backup %(name)s?', name=b.name) }}">
-            <input type="hidden" name="user" value="{{ user }}">
-            <button type="submit" class="btn btn-ghost btn-danger-text btn-sm">{{ _('Delete') }}</button>
-          </form>
-        </div>
-      </li>
-      {% endfor %}
+    <ul class="rows border-t" id="backups">
+        {% for b in backups %}
+        <li class="row max-sm:flex-wrap" id="backup-{{ b.name|replace('.', '-') }}">
+            <span class="icon-tile" aria-hidden="true"><i class="fa-solid fa-box-archive"></i></span>
+            <div class="row-main">
+                <p class="row-title">{{ (b.created_at or b.modified)|localtime }}{% if b.kind == 'safety' %} <span class="status status-out ml-1">{{ _('Safety backup') }}</span>{% endif %}</p>
+                <div class="row-meta"><span>{{ b.size|filesize }}</span>
+                    {%- if b.error %}<span class="is-late">{{ error_message(b.error) }}</span>{% else %}<span>{% for part in b.parts %}{{ part_labels[part] }}{{ ', ' if not loop.last }}{% endfor %}</span>{% endif %}<span class="break-all">{{ b.name }}</span></div>
+                {% if b.kind == 'safety' %}<p class="field-hint">{{ _('Made automatically before the restore at %(time)s. Restore it to undo that restore.', time=(b.created_at or b.modified)|localtime) }}</p>{% endif %}
+            </div>
+            <div class="row-actions max-sm:w-full max-sm:pl-11">
+                {# Only a safety backup restores from here (it undoes a restore); other backups are restored by uploading them #}
+                {% if b.kind == 'safety' and not b.error %}
+                <a href="{{ url_for('main.restore_preview', name=b.name, user=user) }}" class="btn btn-secondary btn-sm mr-1"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{ _('Restore') }}</a>
+                {% endif %}
+                <a href="{{ url_for('main.download_backup', name=b.name, user=user) }}" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</a>
+                <form method="POST" action="{{ url_for('main.delete_backup', name=b.name) }}" hx-boost="true" data-confirm="{{ _('Delete backup %(name)s?', name=b.name) }}">
+                    <input type="hidden" name="user" value="{{ user }}">
+                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=b.name) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
     </ul>
     {% else %}
-    <p class="text-sm text-gray-500">{{ _('No backups yet.') }}</p>
+    <p class="empty border-t">{{ _('No backups yet.') }}</p>
     {% endif %}
-  </div>
+</section>
 
-  <!-- Restore from a file: the upload goes straight to the restore page and is deleted afterwards -->
-  <div class="card p-4 space-y-3">
-    <h2 class="section-title"><i class="fa-solid fa-rotate-left section-icon" aria-hidden="true"></i>{{ _('Restore from a backup file') }}</h2>
-    <p class="text-sm text-gray-500">{{ _('Choose a HomeHub backup zip. Next you pick what to restore. The file is only kept on the server until the restore is done or cancelled.') }}</p>
-    <form method="POST" action="/admin/backups/upload" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="user" value="{{ user }}">
-      <input type="file" name="backup" accept=".zip,application/zip" required aria-label="{{ _('Backup zip') }}">
-      <button type="submit" class="btn btn-secondary btn-sm" {% if job %}disabled{% endif %}><i class="fa-solid fa-upload" aria-hidden="true"></i>{{ _('Continue') }}</button>
+<div class="settings-grid">
+    <form method="POST" action="{{ url_for('main.create_backup') }}" hx-boost="true" class="card add-card" id="createBackupForm">
+        <h2 class="section-title mb-3">{{ _('Create a backup') }}</h2>
+        <input type="hidden" name="user" value="{{ user }}">
+        {# A disabled box is not submitted; the database always goes in anyway #}
+        <input type="hidden" name="parts" value="database">
+        <fieldset>
+            <legend class="field-label">{{ _('What to include') }}</legend>
+            {% for part in ['database', 'uploads', 'pdfs', 'media', 'config'] if part != 'config' or config.has_file %}
+            <label class="option">
+                <input type="checkbox" name="parts" value="{{ part }}" class="backup-part" data-bytes="{{ sizes[part] }}" {% if part in default_parts %}checked{% endif %} {% if part == 'database' %}disabled{% endif %}>
+                <span>{{ part_labels[part] }} <span class="meta">{{ sizes[part]|filesize }}</span></span>
+            </label>
+            {% endfor %}
+        </fieldset>
+        <p class="field-hint">{{ _('Backups that include config.yml may contain the site password in plain text. Keep them somewhere safe.') }}</p>
+        <p class="mt-3 text-sm">{{ _('Total before compression:') }} <b id="backupTotal" hx-morph-skip></b></p>
+        <p class="is-soon text-sm" id="backupLargeWarning" role="alert" hidden data-large-bytes="{{ large_bytes }}">{{ _('This backup is large. It can take a long time to create and download, and needs that much free disk space on the server. For very large backups, the flask backup command on the server is quicker.') }}</p>
+        <div class="form-actions"><button type="submit" class="btn btn-primary" {% if job %}disabled{% endif %}><i class="fa-solid fa-box-archive" aria-hidden="true"></i>{{ _('Create backup') }}</button></div>
     </form>
-    <p class="text-xs text-gray-500">{{ _('Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore.') }}</p>
-  </div>
+
+    {# The upload goes straight to the restore page and is deleted afterwards #}
+    <form method="POST" action="{{ url_for('main.upload_backup') }}" enctype="multipart/form-data" class="card add-card" data-busy="{{ _('Uploading…') }}">
+        <h2 class="section-title mb-3">{{ _('Restore from a backup file') }}</h2>
+        <input type="hidden" name="user" value="{{ user }}">
+        <p class="mb-3 text-sm">{{ _('Choose a HomeHub backup zip. Next you pick what to restore. The file is only kept on the server until the restore is done or cancelled.') }}</p>
+        <input type="file" name="backup" accept=".zip,application/zip" required aria-label="{{ _('Backup zip') }}">
+        <p class="field-hint">{{ _('Larger than the upload limit? Raise it in the settings (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore.') }}</p>
+        <div class="form-actions"><button type="submit" class="btn btn-secondary" {% if job %}disabled{% endif %}><i class="fa-solid fa-upload" aria-hidden="true"></i>{{ _('Continue') }}</button></div>
+    </form>
 </div>
-<script src="{{ asset_url('js/pages/backups.js') }}"></script>
 {% endblock %}
+
+{% block scripts %}<script src="{{ asset_url('js/pages/backups.js') }}"></script>{% endblock %}

@@ -74,7 +74,6 @@ def zips(home):
 
 ROUTES = [
     ('get', '/admin/backups'),
-    ('get', '/admin/backups/status'),
     ('post', '/admin/backups/create'),
     ('get', '/admin/backups/download/x.zip'),
     ('post', '/admin/backups/delete/x.zip'),
@@ -113,15 +112,9 @@ def test_locked_admin_is_refused(client):
     assert client.get('/admin/backups?user=Administrator').status_code == 200
 
 
-def test_welcome_card_explains_admin_password(bare_client):
-    html = bare_client.get('/').get_data(as_text=True)
-    assert 'Set an admin password to use backups' in html
-    assert 'href="https://github.com/surajverma/homehub#backup-and-restore"' in html
-    assert 'action="/admin/backups"' not in html
-    set_password(bare_client)
-    html = bare_client.get('/').get_data(as_text=True)
-    assert 'action="/admin/backups"' in html
-    assert 'Set an admin password to use backups' not in html
+def test_backups_page_explains_the_admin_password(bare_client):
+    html = bare_client.get('/admin/backups?user=Administrator', follow_redirects=True).get_data(as_text=True)
+    assert 'docker exec -it homehub flask set-admin-password' in html
 
 
 def test_cross_site_create_is_blocked(client, home):
@@ -181,15 +174,17 @@ def test_status_while_running(client, home):
     try:
         # The job runs in its own thread; ask for its status only once it has reported progress
         assert reported.wait(5)
-        data = client.get('/admin/backups/status?user=Administrator').get_json()
-        assert data['running'] and data['kind'] == 'backup' and data['done'] == 5 and data['total'] == 10
+        page = client.get('/admin/backups?user=Administrator').get_data(as_text=True)
+        # The page asks for itself again until the job is done
+        assert 'Creating backup…' in page and 'max="10" value="5"' in page and 'hx-trigger="every 2s"' in page
         # Only one job at a time
         resp = client.post('/admin/backups/create', data={**ADMIN, 'parts': ['uploads']}, follow_redirects=True)
         assert 'already running' in resp.get_data(as_text=True)
     finally:
         release.set()
         backup.jobs.wait(5)
-    assert client.get('/admin/backups/status?user=Administrator').get_json()['running'] is False
+    page = client.get('/admin/backups?user=Administrator').get_data(as_text=True)
+    assert 'Backup x.zip is ready.' in page and 'hx-trigger="every' not in page
 
 
 def test_failed_backup_is_reported(client, home, monkeypatch):
@@ -250,7 +245,7 @@ def test_upload_goes_straight_to_its_restore_page(client, home, tmp_path):
     html = client.get(resp.headers['Location']).get_data(as_text=True)
     assert 'Database &amp; settings' in html and 'Admin password' in html
     # The file's own name is shown, without the path it came with
-    assert 'My Backup!.zip' in html and '../' not in html.split('page-subtitle')[1][:80]
+    assert 'My Backup!.zip' in html and '../' not in html.split('class="page-lead"')[1][:80]
     # The password is the confirmation: no extra dialog on this form
     start = html.index('<form method="POST" action="/admin/backups/restore-upload/')
     assert 'data-confirm' not in html[start:html.index('>', start)]
@@ -320,8 +315,8 @@ def test_restore_asks_password_again_and_counts_attempts(client, home, tmp_path)
     assert uploads_dir(home) == [name]
 
 
-def test_restore_from_page_round_trip(client, home, tmp_path, example_config_path):
-    with open(example_config_path, encoding='utf-8') as f:
+def test_restore_from_page_round_trip(client, home, tmp_path):
+    with open(backup.paths()['config'], encoding='utf-8') as f:
         config_before = f.read()
     name = upload(client, tmp_path, note='from-backup')
     resp = client.post(f'/admin/backups/restore-upload/{name}',
@@ -346,7 +341,7 @@ def test_restore_from_page_round_trip(client, home, tmp_path, example_config_pat
     assert 'site-pw-from-backup' in (home / 'data' / 'config-from-backup.yml').read_text(encoding='utf-8')
 
     # The config.yml the app reads is never touched
-    with open(example_config_path, encoding='utf-8') as f:
+    with open(backup.paths()['config'], encoding='utf-8') as f:
         assert f.read() == config_before
 
     client.post('/admin/backups/config-from-backup/dismiss', data=ADMIN)
@@ -414,6 +409,6 @@ def test_pruning_spares_the_backup_being_restored(home):
     assert len(names) == backup.KEEP_SAFETY_BACKUPS + 1
 
 
-def test_home_page_links_to_backups(client):
+def test_sidebar_links_to_backups(client):
     html = client.get('/').get_data(as_text=True)
-    assert 'action="/admin/backups"' in html
+    assert 'href="/admin/backups"' in html[html.index('id="sidebarAdmin" class="admin-only"'):]

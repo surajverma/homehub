@@ -11,10 +11,9 @@ api_token_cli = AppGroup('api-token', help='Manage tokens for the HomeHub API (/
 
 
 def _fresh_config():
-    """Read config.yml now, as every web request does, so the name rules see the current family."""
-    from flask import current_app
-    from ..config import load_config
-    current_app.config['HOMEHUB_CONFIG'] = load_config()
+    """Read the settings now, as every web request does, so the name rules see the current family."""
+    from .. import settings
+    settings.refresh()
 
 
 def _parse_tools(values) -> dict:
@@ -66,7 +65,7 @@ def create_command(name, tool_values, act_as_members, allow_delete):
                + ('; can move items to the trash' if token.allow_delete else '') + '.')
     disabled = [k for k in token.permission_map if not tokens.tool_enabled(k)]
     if disabled:
-        click.echo('Switched off in config.yml, so unreachable until turned on: ' + ', '.join(disabled) + '.')
+        click.echo('Switched off in the settings, so unreachable until turned on: ' + ', '.join(disabled) + '.')
     _print_token(secret)
 
 

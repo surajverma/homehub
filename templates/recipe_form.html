@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Edit recipe') if form.id else _('Add recipe') }}{% endblock %}
+{% block extra_head %}<link href="{{ asset_url('quill/quill.snow.css') }}" rel="stylesheet">{% endblock %}
+
+{# Not sent by htmx: the text editor needs a page of its own #}
+{% block content %}
+<form method="POST" action="{{ url_for('main.recipes') }}" class="card p-4 sm:p-5 grid gap-4" id="recipeForm">
+    <input type="hidden" name="recipe_id" value="{{ form.id }}">
+    {{ ui.user_field('creator') }}
+    <label><span class="field-label">{{ _('Recipe title') }}</span><input type="text" name="title" value="{{ form.title|plain }}" class="w-full" placeholder="{{ _('Chocolate Chip Cookies') }}" required {{ 'autofocus' if not form.id }}></label>
+    <div class="grid gap-4 md:grid-cols-2">
+        <label><span class="field-label">{{ _('Link (optional)') }}</span><input type="url" name="link" value="{{ form.link|plain }}" class="w-full" placeholder="https://example.com/recipe"></label>
+        <div><span class="field-label">{{ _('Tags') }}</span>{{ ui.tag_field('recipeTags', form.tags) }}</div>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2">
+        {% for name, label, text in [('ingredients', _('Ingredients'), form.ingredients), ('instructions', _('Instructions'), form.instructions)] %}
+        <div>
+            <label class="field-label" for="{{ name }}">{{ label }}</label>
+            <textarea name="{{ name }}" id="{{ name }}" rows="8" class="w-full" data-editor>{{ text }}</textarea>
+        </div>
+        {% endfor %}
+    </div>
+    <p id="recipeFormError" class="text-sm text-red-600" role="alert" hidden></p>
+    <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+        <a href="{{ url_for('main.recipes', open=form.id or none) }}" class="btn btn-ghost">{{ _('Cancel') }}</a>
+    </div>
+</form>
+{{ ui.known_tags(all_tags) }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('quill/quill.js') }}"></script>
+<script src="{{ asset_url('js/base/suggest.js') }}"></script>
+<script src="{{ asset_url('js/tag-input.js') }}"></script>
+<script src="{{ asset_url('js/pages/recipes.js') }}"></script>
+{% endblock %}

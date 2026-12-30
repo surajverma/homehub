@@ -1,0 +1,10 @@
+{# Search over the page that is open (js/base/search.js). Enter, or no JavaScript, leads to the search page #}
+<dialog id="searchBox" class="search-dialog" aria-label="{{ _('Search') }}">
+    <form method="GET" action="{{ url_for('main.search') }}" role="search" class="search-dialog-head">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" maxlength="100" autofocus autocomplete="off" enterkeyhint="search" aria-label="{{ _('Search') }}" placeholder="{{ _('What are you looking for?') }}"
+               hx-get="{{ url_for('main.search', box=1) }}" hx-trigger="input delay:250ms, refresh" hx-target="#searchBoxResults" hx-swap="innerHTML" hx-sync="this:replace">
+        <button type="button" class="btn btn-ghost btn-icon" id="closeSearch" title="{{ _('Close') }}" aria-label="{{ _('Close') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </form>
+    <div id="searchBoxResults" class="search-dialog-results"></div>
+</dialog>

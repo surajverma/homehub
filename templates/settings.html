@@ -1,0 +1,229 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_settings_fields.html" as fields with context %}
+{% block heading %}{{ _('Settings') }}{% endblock %}
+
+{# A card with one form. ``keys`` are the settings in it: when config.yml has them all there is nothing to save #}
+{% macro section(id, icon, title, keys, hint=none) %}
+{% set open = keys|reject('in', in_file)|list %}
+<section class="card settings-card" id="{{ id }}">
+    <h2 class="section-title"><i class="fa-solid {{ icon }}" aria-hidden="true"></i>{{ title }}{% if not open %} {{ fields.file_tag() }}{% endif %}</h2>
+    {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+    {% if problem_section == id and not renaming %}<p class="is-late mt-2 text-sm" role="alert">{{ problem }}</p>{% endif %}
+    <form method="POST" action="{{ url_for('main.save_settings', section=id) }}" hx-boost="true" class="mt-3"{% if id == 'family' %} data-confirm-title="{{ _('Remove from the family?') }}" data-confirm-action="{{ _('Remove') }}"{% endif %}>
+        <input type="hidden" name="user" value="{{ user }}">
+        {{ caller() }}
+        {% if open %}<div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>{% endif %}
+    </form>
+</section>
+{% endmacro %}
+{# One line under the names: how to change one, then what that does, then why it was refused. It has room for all
+   three, so nothing on the page moves #}
+{% macro rename_note(section, how) %}
+{% set active = renaming and renaming.section == section %}
+<p class="rename-note {{ 'is-late' if active and problem else 'field-hint' }}"{% if active %} id="renameNote"{% if problem %} role="alert"{% endif %}{% endif %}>
+    {%- if active and problem %}{{ problem }}
+    {%- elif active %}{{ _('Changes what is already saved too, after a backup. Text that people typed and tags stay as they are. If Home Assistant or another app uses this name, change it there as well.') }}
+    {%- else %}{{ how }}{% endif -%}
+</p>
+{% endmacro %}
+{% macro rename_url(name) %}{{ url_for('main.settings_page', user=user, rename=name) }}{% endmacro %}
+{% macro lock(key) %}{{ ' disabled' if key in in_file }}{% endmacro %}
+{# The name of a field, and whether config.yml decides it #}
+{% macro label(text, key) %}<span class="field-label">{{ text }}{% if key in in_file %} {{ fields.file_tag() }}{% endif %}</span>{% endmacro %}
+
+{% block content %}
+{% if renaming %}
+<form method="POST" action="{{ url_for('main.rename_member') }}" hx-boost="true" id="renameForm">
+    <input type="hidden" name="user" value="{{ user }}">
+    <input type="hidden" name="rename" value="{{ renaming.name }}">
+</form>
+{% endif %}
+{% call ui.page_lead(_('How HomeHub looks and works for the whole household.')) %}
+<a href="{{ guide_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm"><i class="fa-solid fa-book" aria-hidden="true"></i>{{ _('Guide') }}</a>
+{% endcall %}
+
+<div class="settings">
+{% if in_file %}
+<section class="card settings-card is-highlighted" id="file">
+    {% if copied %}
+    <h2 class="section-title"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ _('Your settings are saved in HomeHub') }}</h2>
+    <p class="mt-2 text-sm">{{ _('config.yml still takes priority while it is there. To change its settings here, run these commands on the server, in the HomeHub folder:') }}</p>
+    <pre class="code-block mt-2">docker compose down
+mv config.yml config.yml.old
+docker compose up -d</pre>
+    <p class="field-hint">{{ _('HomeHub then starts with the same settings, passwords included. Docker makes an empty folder called config.yml; leave it, or remove the config.yml line from compose.yml. To go back, stop HomeHub, delete that folder and give the file its old name.') }}</p>
+    {% else %}
+    <h2 class="section-title"><i class="fa-solid fa-file-lines" aria-hidden="true"></i>{{ _('These settings come from config.yml') }}</h2>
+    <p class="mt-2 text-sm">{{ _('config.yml always takes priority. To change these settings here, move them to HomeHub. Nothing changes until you take the file away afterwards.') }}</p>
+    <form method="POST" action="{{ url_for('main.move_settings') }}" hx-boost="true" class="form-actions">
+        <input type="hidden" name="user" value="{{ user }}">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-import" aria-hidden="true"></i>{{ _('Move my settings') }}</button>
+    </form>
+    {% endif %}
+</section>
+{% elif file_is_gone %}
+<section class="card settings-card is-highlighted" id="file">
+    <h2 class="section-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>{{ _('config.yml is missing') }}</h2>
+    <p class="mt-2 text-sm">{{ _('HomeHub used a config.yml before. It is gone, so standard settings are in use. Put the file back to return to yours, or change them here.') }}</p>
+</section>
+{% endif %}
+
+<nav class="chips" aria-label="{{ _('Settings') }}">
+    {% for id, name in [('household', _('Household')), ('family', _('Family members')), ('features', _('Features')), ('passwords', _('Passwords')), ('reminders', _('Calendar and reminders')), ('feed', _('Calendar feed')), ('weather', _('Weather')), ('uploads', _('Uploads')), ('colours', _('Colours'))] %}
+    <a href="#{{ id }}" class="chip">{{ name }}</a>
+    {% endfor %}
+</nav>
+
+{% call section('household', 'fa-house', _('Household'), ['instance_name', 'language', 'admin_name', 'admin_color']) %}
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <label>{{ label(_('Household name'), 'instance_name') }}<input type="text" name="instance_name" class="w-full" value="{{ values.instance_name }}" maxlength="{{ title_max }}" required{{ lock('instance_name') }}></label>
+    <label>{{ label(_('Language'), 'language') }}<select name="language" class="w-full"{{ lock('language') }}>
+        {% for code, name in languages.items() %}<option value="{{ code }}"{{ ' selected' if code == values.language }}>{{ name }}</option>{% endfor %}
+    </select></label>
+    <div>{{ label(_('Name of the admin'), 'admin_name') }}<span class="edit-row">
+        {%- if renaming and renaming.section == 'household' %}{{ fields.rename_field(renaming, name_max) }}
+        {%- else %}<input type="text" value="{{ config.admin_name }}" aria-label="{{ _('Name of the admin') }}" readonly{{ lock('admin_name') }}>{% if 'admin_name' not in in_file %}{{ fields.rename_link(rename_url(config.admin_name), config.admin_name) }}{% endif %}
+        {%- endif %}</span></div>
+    <div>{{ label(_("The admin's colour in charts"), 'admin_color') }}{{ fields.colour_input('admin_color', _("The admin's colour in charts"), values.admin_color, 'admin_color' in in_file) }}</div>
+</div>
+{% if 'admin_name' not in in_file %}{{ rename_note('household', _('Use the pencil to change the name of the admin, also on everything that is saved.')) }}{% endif %}
+{% endcall %}
+
+{% call section('family', 'fa-people-roof', _('Family members'), ['family_members'], _('To rename people here, move your settings to HomeHub first (at the top of the page).') if 'family_members' in in_file else none) %}
+{% set locked = 'family_members' in in_file %}
+{% for name in values.removed or [] %}<input type="hidden" name="removed" value="{{ name }}">{% endfor %}
+<ul class="edit-rows" id="memberRows">
+    {% for member in values.members %}{{ fields.row('member', 'member_name', _('Name'), member.name, member.color, limit=name_max, locked=locked, rename_url=rename_url(member.name) if not locked and member.name in config.family_members else none, removal=removal_questions.get(member.name) if not locked else none, renaming=renaming if renaming and renaming.name == member.name and renaming.section == 'family' else none) }}{% endfor %}
+</ul>
+{% if not locked %}
+{{ rename_note('family', _('Use the pencil to change a name, also on everything that is saved. Removing a person keeps what they added.')) }}
+<template id="memberRow">{{ fields.row('member', 'member_name', _('Name'), colour='', limit=name_max) }}</template>
+{{ fields.add_row('memberRow', _('Add a family member')) }}
+{% endif %}
+{% endcall %}
+
+{% set feature_keys = [] %}{% for feature in features %}{% set _ignored = feature_keys.append('feature_toggles.' ~ feature[0]) %}{% endfor %}
+{% call section('features', 'fa-toggle-on', _('Features'), feature_keys, _('A feature that is off leaves the menu. Everything saved in it is kept.')) %}
+{% set locked = [] %}{% for feature in features if 'feature_toggles.' ~ feature[0] in in_file %}{% set _ignored = locked.append(feature[0]) %}{% endfor %}
+{{ fields.feature_boxes(features, values.features, locked) }}
+{% endcall %}
+
+<section class="card settings-card" id="passwords">
+    <h2 class="section-title"><i class="fa-solid fa-key" aria-hidden="true"></i>{{ _('Passwords') }}</h2>
+    <h3 class="settings-part" id="site-password">{{ _('Site password') }}{% if 'password' in in_file %} {{ fields.file_tag() }}{% endif %}</h3>
+    <p class="field-hint">{% if values.site_password %}{{ _('HomeHub asks for the site password once in every browser.') }}{% else %}{{ _('There is no site password, so anyone on your network can open HomeHub.') }}{% endif %}</p>
+    {% if problem_section == 'site-password' %}<p class="is-late mt-2 text-sm" role="alert">{{ problem }}</p>{% endif %}
+    {% if 'password' not in in_file %}
+    <form method="POST" action="{{ url_for('main.save_site_password') }}" hx-boost="true" class="mt-2" autocomplete="off">
+        <input type="hidden" name="user" value="{{ user }}">
+        <div class="grid gap-3 sm:grid-cols-2">{{ fields.new_password('site_password', _('New site password'), password_min, required=true) }}</div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ _('Save site password') }}</button>
+            {% if values.site_password %}<button type="submit" form="removeSitePassword" class="btn btn-secondary">{{ _('Remove site password') }}</button>{% endif %}
+        </div>
+    </form>
+    {% if values.site_password %}
+    <form method="POST" action="{{ url_for('main.save_site_password') }}" hx-boost="true" id="removeSitePassword" data-confirm="{{ _('Remove the site password? Anyone on your network can then open HomeHub.') }}" data-confirm-action="{{ _('Remove') }}">
+        <input type="hidden" name="user" value="{{ user }}">
+        <input type="hidden" name="remove" value="1">
+    </form>
+    {% endif %}
+    {% endif %}
+
+    <h3 class="settings-part" id="admin-password">{{ _('Admin password') }}</h3>
+    <p class="field-hint">{{ _('Opens settings, budgets, backups and API access.') }}</p>
+    {% if problem_section == 'admin-password' %}<p class="is-late mt-2 text-sm" role="alert">{{ problem }}</p>{% endif %}
+    <form method="POST" action="{{ url_for('main.save_admin_password') }}" hx-boost="true" class="mt-2" autocomplete="off">
+        <input type="hidden" name="user" value="{{ user }}">
+        <div class="grid gap-3 sm:grid-cols-3">
+            <label><span class="field-label">{{ _('Current admin password') }}</span><input type="password" name="current_password" class="w-full" autocomplete="current-password" required></label>
+            {{ fields.new_password('admin_password', _('New admin password'), password_min, required=true) }}
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save admin password') }}</button></div>
+    </form>
+</section>
+
+{% call section('reminders', 'fa-calendar-days', _('Calendar and reminders'), ['reminders.time_format', 'reminders.calendar_start_day', 'reminders.categories']) %}
+<div class="grid gap-3 sm:grid-cols-2">
+    <label>{{ label(_('Times'), 'reminders.time_format') }}<select name="time_format" class="w-full"{{ lock('reminders.time_format') }}>
+        <option value="12h"{{ ' selected' if values.time_format == '12h' }}>5:30 pm</option>
+        <option value="24h"{{ ' selected' if values.time_format == '24h' }}>17:30</option>
+    </select></label>
+    <label>{{ label(_('The week starts on'), 'reminders.calendar_start_day') }}<select name="calendar_start_day" class="w-full"{{ lock('reminders.calendar_start_day') }}>
+        {% for day, name in weekdays %}<option value="{{ day }}"{{ ' selected' if day == values.calendar_start_day }}>{{ name }}</option>{% endfor %}
+    </select></label>
+</div>
+{% set locked = 'reminders.categories' in in_file %}
+<div class="mt-4">{{ label(_('Reminder categories'), 'reminders.categories') }}</div>
+<ul class="edit-rows" id="categoryRows">
+    {% for category in values.categories %}{{ fields.row('category', 'category_label', _('Category'), category.label or category.key, category.color, category.key, name_max, locked) }}{% endfor %}
+</ul>
+{% if not locked %}
+<template id="categoryRow">{{ fields.row('category', 'category_label', _('Category'), colour='', key='', limit=name_max) }}</template>
+{{ fields.add_row('categoryRow', _('Add a category')) }}
+{% endif %}
+{% endcall %}
+
+<section class="card settings-card{{ ' is-highlighted' if feed_link }}" id="feed">
+    {% set locked = 'calendar_feed.token' in in_file %}
+    <h2 class="section-title"><i class="fa-solid fa-rss" aria-hidden="true"></i>{{ _('Calendar feed') }}{% if locked %} {{ fields.file_tag() }}{% endif %}</h2>
+    <p class="field-hint">{{ _('Shows your reminders in the calendar app of a phone or computer, with alerts. Anyone who has the link can read them.') }}</p>
+    {% if feed_link %}
+    <p class="mt-3 text-sm font-semibold" role="status">{{ _('Copy this link now and add it to your calendar app as a subscription. HomeHub does not show it again.') }}</p>
+    <div class="copy-line"><code id="feedLink">{{ feed_link }}</code><button type="button" class="btn btn-primary" data-copy-from="feedLink"><i class="fa-solid fa-copy" aria-hidden="true"></i>{{ _('Copy') }}</button></div>
+    {% else %}
+    <p class="mt-3 text-sm">{{ _('The calendar feed is on.') if values.feed_on else _('The calendar feed is off.') }}</p>
+    {% endif %}
+    {% if not locked %}
+    <form method="POST" action="{{ url_for('main.new_feed_link') }}" hx-boost="true" class="form-actions"{% if values.feed_on %} data-confirm="{{ _('Links made before stop working. Continue?') }}" data-confirm-action="{{ _('Continue') }}" data-confirm-style="plain"{% endif %}>
+        <input type="hidden" name="user" value="{{ user }}">
+        <button type="submit" name="action" value="new" class="btn {{ 'btn-secondary' if values.feed_on else 'btn-primary' }}">{{ _('Make a new link') if values.feed_on else _('Switch on and make a link') }}</button>
+        {% if values.feed_on %}<button type="submit" name="action" value="off" class="btn btn-secondary">{{ _('Switch off') }}</button>{% endif %}
+    </form>
+    {% endif %}
+    {% if values.feed_on %}
+    <form method="POST" action="{{ url_for('main.new_feed_link') }}" hx-boost="true" class="mt-3">
+        <input type="hidden" name="user" value="{{ user }}">
+        <label class="option"><input type="checkbox" name="alerts" value="1"{{ ' checked' if values.alerts }}{{ lock('calendar_feed.alerts') }}><span>{{ _('Phone alerts for reminders') }}{% if 'calendar_feed.alerts' in in_file and not locked %} {{ fields.file_tag() }}{% endif %}</span></label>
+        {% if 'calendar_feed.alerts' not in in_file %}<div class="form-actions"><button type="submit" class="btn btn-primary">{{ _('Save') }}</button></div>{% endif %}
+    </form>
+    {% endif %}
+</section>
+
+{% set weather_keys = ['weather.enabled', 'weather.label', 'weather.latitude', 'weather.longitude', 'weather.timezone', 'weather.units', 'weather.view'] %}
+{% call section('weather', 'fa-cloud-sun', _('Weather'), weather_keys, _('From Open-Meteo, without an account. Without a place, HomeHub asks the browser where it is.')) %}
+{% set w = values.weather %}
+<label class="option"><input type="checkbox" name="enabled" value="1"{{ ' checked' if w.enabled }}{{ lock('weather.enabled') }}><span>{{ _('Show the weather on the Home page') }}{% if 'weather.enabled' in in_file %} {{ fields.file_tag() }}{% endif %}</span></label>
+<div class="mt-2 grid gap-3 sm:grid-cols-2">
+    <label>{{ label(_('Latitude'), 'weather.latitude') }}<input type="text" inputmode="text" name="latitude" class="w-full" value="{{ w.latitude }}" maxlength="20" placeholder="22.5726" autocomplete="off"{{ lock('weather.latitude') }}></label>
+    <label>{{ label(_('Longitude'), 'weather.longitude') }}<input type="text" inputmode="text" name="longitude" class="w-full" value="{{ w.longitude }}" maxlength="20" placeholder="88.3639" autocomplete="off"{{ lock('weather.longitude') }}></label>
+    <label>{{ label(_('Name of the place'), 'weather.label') }}<input type="text" name="label" class="w-full" value="{{ w.label }}" maxlength="{{ title_max }}" autocomplete="off"{{ lock('weather.label') }}></label>
+    <label>{{ label(_('Time zone'), 'weather.timezone') }}<input type="text" name="timezone" class="w-full" value="{{ w.timezone }}" maxlength="64" placeholder="{{ _('Found by itself') }}" autocomplete="off"{{ lock('weather.timezone') }}></label>
+    <label>{{ label(_('Units'), 'weather.units') }}<select name="units" class="w-full"{{ lock('weather.units') }}>
+        <option value="metric">{{ _('Celsius and kilometres') }}</option>
+        <option value="imperial"{{ ' selected' if w.units|string|lower == 'imperial' }}>{{ _('Fahrenheit and miles') }}</option>
+    </select></label>
+    <label>{{ label(_('Details'), 'weather.view') }}<select name="view" class="w-full"{{ lock('weather.view') }}>
+        <option value="compact">{{ _('The weather now') }}</option>
+        <option value="detailed"{{ ' selected' if w.view == 'detailed' }}>{{ _('Now and the forecast for today') }}</option>
+    </select></label>
+</div>
+{% endcall %}
+
+{% call section('uploads', 'fa-upload', _('Uploads'), ['max_upload_mb']) %}
+<label class="block sm:max-w-xs"><span class="field-label">{{ _('Largest upload in MB') }}</span><input type="number" name="max_upload_mb" class="w-full" value="{{ values.max_upload_mb }}" min="0" max="{{ max_upload }}" step="any" required{{ lock('max_upload_mb') }}></label>
+<p class="field-hint">{{ _('For Shared Cloud, PDFs and backups. 0 removes the limit.') }}</p>
+{% endcall %}
+
+{% set colour_keys = [] %}{% for colour in theme_colours %}{% set _ignored = colour_keys.append('theme.' ~ colour[0]) %}{% endfor %}
+{% call section('colours', 'fa-palette', _('Colours'), colour_keys, _('A colour name such as teal or a code such as #2563eb. Leave a field empty for the colour HomeHub comes with. Dark mode uses its own shades.')) %}
+<div class="grid gap-3 sm:grid-cols-2">
+    {% for line, name in theme_colours %}
+    <div>{{ label(name, 'theme.' ~ line) }}{{ fields.colour_input(line, name, values.theme[line] or '', 'theme.' ~ line in in_file) }}</div>
+    {% endfor %}
+</div>
+{% endcall %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset_url('js/pages/settings.js') }}"></script>{% endblock %}

@@ -1,0 +1,14 @@
+{# What a change answered. page.js shows these as toasts and then removes them; without JavaScript they stay as text. #}
+{% set offers = get_flashed_messages(category_filter=['undo']) %}
+{% set messages = get_flashed_messages(with_categories=true)|rejectattr(0, 'equalto', 'undo')|list %}
+{% if messages %}
+<script class="page-messages" type="application/json">{{ messages | tojson }}</script>
+<noscript>
+    {% for category, message in messages %}
+    <p class="notice notice-{{ category }}">{{ message }}</p>
+    {% endfor %}
+</noscript>
+{% endif %}
+{% if offers %}
+<script id="undoOffers" class="undo-offers" type="application/json">{{ offers | map('from_json') | list | tojson }}</script>
+{% endif %}

@@ -23,7 +23,7 @@ The examples use `http://homehub.local:5000`. Use the address your devices use t
 
 ### On the page
 
-Switch to the admin user, then open **Admin tools > API access** on the Welcome page. The page needs an admin password; set one on the server first if you haven't:
+Switch to the admin user, then open **Admin > API access** in the menu. The page needs an admin password; set one on the server first if you haven't:
 
 ```bash
 docker exec -it homehub flask set-admin-password
@@ -32,7 +32,7 @@ docker exec -it homehub flask set-admin-password
 On the page:
 
 1. Give the token a name, such as *Home Assistant* or *Hermes*. Things the token adds without acting as a family member show this name as who added them. It can't be the name of a family member, the admin or another token.
-2. Pick a preset or set each tool to **No access**, **Read** or **Read & write**. Only tools switched on in `config.yml` are listed.
+2. Pick a preset or set each tool to **No access**, **Read** or **Read & write**. Only features that are switched on are listed.
 3. Tick **Act as family members** if the client should make changes for a person (see [the `by` field](#who-a-change-is-made-as-the-by-field)). It is needed to set who is home or a person's status.
 4. Leave **Allow deleting** off unless you need it. It lets the token move items to the trash (reminders, shopping items, one-off chores, notes, recipes, expiry items and one-off expenses) in the tools it has with Read & write. Nothing is deleted for good: the Trash page in HomeHub can restore it for 7 days. Tokens made before this version, when Allow deleting covered only reminders, keep it for reminders only (the list says so); create a new token to let a client delete in other tools.
 5. Select **Create token** and copy the token straight away. HomeHub keeps only a fingerprint of it and can't show it again.
@@ -43,7 +43,7 @@ Records a token added keep the name it had then. After a rename, the token can't
 
 Each token's **Recent activity** shows its latest 20 changes. **View all** opens a page with every stored change (HomeHub keeps the newest 200 of each token), and **Download CSV** saves them as a spreadsheet file. Deleting a token deletes its changes too, so download them first if you want to keep a copy.
 
-If a family member added to `config.yml` later has the same name as a token, the token's changes would look like that person's. The list then flags the token, and changes made as the token itself (without `by`) are refused with `409` until you rename it.
+If a family member added later has the same name as a token, the token's changes would look like that person's. The list then flags the token, and changes made as the token itself (without `by`) are refused with `409` until you rename it.
 
 Presets:
 
@@ -81,7 +81,7 @@ docker exec -it homehub flask api-token activity "Home Assistant" --csv > activi
 
 ### Tools and features
 
-A tool whose feature is switched off in `config.yml` (under `feature_toggles`) disappears from the API, even for tokens that were given access: its endpoints answer `404`, and it's left out of the overview, the OpenAPI document and the MCP tool list. Switch the feature back on and the access returns.
+A tool whose feature is switched off (on the Settings page, or under `feature_toggles` in `config.yml`) disappears from the API, even for tokens that were given access: its endpoints answer `404`, and it's left out of the overview, the OpenAPI document and the MCP tool list. Switch the feature back on and the access returns.
 
 | Tool | Feature | Read | Read & write adds |
 |---|---|---|---|
@@ -142,7 +142,8 @@ curl -H "Authorization: Bearer hh_..." http://homehub.local:5000/api/v1/
 
 Every change accepts an optional `by` field in the JSON body: the family member the change is for. This lets one token (for example an AI assistant's) work for the whole family, with nobody in the family ever holding the token. The agent works out who messaged it and sends their name.
 
-- With **Act as family members**, `by` must be one of `family_members` from `config.yml` (any case; HomeHub stores the spelling from the config). Unknown names are refused. The admin can never be named, even if the admin is also listed as a family member.
+- With **Act as family members**, `by` must be one of the family members in the settings (any case; HomeHub stores the spelling from there). Unknown names are refused. The admin can never be named, even if the admin is also listed as a family member.
+- After the admin renames someone on the settings page, use the new name here; the earlier one is refused.
 - Without it, `by` is refused, and changes are made as the token's name.
 - Without `by`, changes are made as the token's name.
 
@@ -221,7 +222,7 @@ curl -H "$HH" http://homehub.local:5000/api/v1/presence
 curl -X PUT -H "$HH" -H "Content-Type: application/json" -d '{"status": "home"}' http://homehub.local:5000/api/v1/presence/Priya
 ```
 
-The name and the status are matched without regard to case. HomeHub stores the same values as the Welcome page (`Home` and `Away`), whatever the UI language, so automations don't depend on it. Needs a token with Act as family members.
+The name and the status are matched without regard to case. HomeHub stores the same values as the Home page (`Home` and `Away`), whatever the UI language, so automations don't depend on it. Needs a token with Act as family members.
 
 ### Personal status
 
@@ -253,7 +254,7 @@ curl -H "$HH" http://homehub.local:5000/api/v1/notice
 curl -H "$HH" http://homehub.local:5000/api/v1/weather
 ```
 
-The same weather as the Welcome page widget, for the place set under `weather` in `config.yml` (it needs `enabled: true` and a `latitude` and `longitude`). The answer (shortened here) has everything the widget can show, so a client can pick what it needs:
+The same weather as the Home page widget, for the place in the settings (the widget has to be on, with a latitude and longitude). The answer (shortened here) has everything the widget can show, so a client can pick what it needs:
 
 ```json
 {
@@ -268,8 +269,8 @@ The same weather as the Welcome page widget, for the place set under `weather` i
 
 - `hourly` covers the next 24 hours and `daily` the next 7 days, today first. `description` is in the household's language; `weather_code` is the [WMO code](https://open-meteo.com/en/docs) it comes from.
 - Times carry the UTC offset of the place. `fetched_at` is when HomeHub got the data from Open-Meteo, in UTC.
-- Units follow `units` in `config.yml`: `metric` or `imperial` (°F and mph; precipitation stays in mm). `units` says which apply.
-- HomeHub asks Open-Meteo at most every 15 minutes and shares the answer with the Welcome page, so polling the API doesn't add requests to Open-Meteo.
+- Units follow the settings: `metric` or `imperial` (°F and mph; precipitation stays in mm). `units` says which apply.
+- HomeHub asks Open-Meteo at most every 15 minutes and shares the answer with the Home page, so polling the API doesn't add requests to Open-Meteo.
 - The answer never includes the latitude, longitude, place name or time zone name, and the endpoint takes no location: it only answers for the home.
 - With `enabled: false` it answers `404`. Without a latitude and longitude it answers `409` (the widget then uses the browser's location, which the server doesn't know). If Open-Meteo can't be reached it answers `502`.
 
@@ -293,7 +294,7 @@ curl -H "$HH" "http://homehub.local:5000/api/v1/reminders?from=2026-11-01&to=202
 curl -X POST -H "$HH" -H "Content-Type: application/json" -d '{"title": "Dentist", "date": "2026-11-12", "time": "09:30", "category": "health", "by": "Priya"}' http://homehub.local:5000/api/v1/reminders
 ```
 
-`time`, `description` and `category` are optional. `category` must be a `key` from `reminders > categories` in `config.yml`. Recurring reminders are set up in HomeHub.
+`time`, `description` and `category` are optional. `category` must be the `key` of a reminder category. The answer to an unknown one lists the keys there are. Recurring reminders are set up in HomeHub.
 
 ```bash
 curl -X PUT -H "$HH" -H "Content-Type: application/json" -d '{"done": true, "by": "Priya"}' http://homehub.local:5000/api/v1/reminders/42/done

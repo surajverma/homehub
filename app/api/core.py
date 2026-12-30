@@ -125,7 +125,7 @@ def acting_name(token, by) -> tuple:
 def _token_as_author(token) -> str:
     """The token's name, unless a family member or the admin now has that name: then its changes would look like theirs."""
     if tokens.name_taken_by_person(token.name):
-        raise ApiError(409, 'conflict', _('This token is called %(name)s, the same as a person in HomeHub, so its changes would look like theirs. Ask the admin to rename the token under Admin tools > API access.', name=token.name))
+        raise ApiError(409, 'conflict', _('This token is called %(name)s, the same as a person in HomeHub, so its changes would look like theirs. Ask the admin to rename the token under Admin > API access.', name=token.name))
     return token.name
 
 

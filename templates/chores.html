@@ -1,142 +1,130 @@
-{% extends "base.html" %}
-{% from "_trash_link.html" import trash_link %}
-{% block content %}
-<div class="mx-auto max-w-5xl">
-    <div class="page-header flex items-start justify-between gap-4">
-        <div>
-            <h1 class="page-title">{{ _('To-Do / Chores') }}</h1>
-            <p class="page-subtitle">{% if chores|selectattr('done')|list %}{{ _('%(count)s open, %(done)s done', count=chores|rejectattr('done')|list|length, done=chores|selectattr('done')|list|length) }}{% else %}{{ _('%(count)s open', count=chores|rejectattr('done')|list|length) }}{% endif %}</p>
-        </div>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-        {{ trash_link('chores') }}
-        <form method="POST" action="/chores/settings" class="flex items-center gap-2 text-sm hidden" id="homepageToggleForm">
-            <input type="hidden" name="user" id="settingsUser">
-            <label class="inline-flex items-center gap-2 hidden" id="homepageToggleWrap">
-                <input type="checkbox" name="show_chores_on_homepage" class="rounded" {% if show_chores_on_homepage %}checked{% endif %}>
-                <span class="text-gray-600 dark:text-gray-300">{{ _('Show on welcome page') }}</span>
-            </label>
-            <button type="submit" class="btn btn-secondary hidden" id="homepageSaveBtn">{{ _('Save') }}</button>
-        </form>
-        </div>
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Chores and to-dos') }}{% endblock %}
+
+{# Due date and repeat, for the add and the edit form #}
+{% macro schedule(form, id) %}
+<div class="chore-schedule grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 items-end">
+    <label class="only-once"><span class="field-label">{{ _('Due date (optional)') }}</span><input type="date" name="due_date" value="{{ form.due_date or '' }}" class="w-full"></label>
+    <label class="inline-flex items-center gap-2 text-sm min-h-9.5"><input type="checkbox" name="is_recurring" {{ 'checked' if form.is_recurring }}>{{ _('Repeats') }}</label>
+    <div class="only-repeat col-span-full grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <label><span class="field-label">{{ _('Repeat this every') }}</span><input type="number" min="1" max="999" step="1" name="rec_interval" value="{{ form.interval }}" class="w-full"></label>
+        <label><span class="field-label">{{ _('Unit') }}</span>
+            <select name="rec_unit" class="w-full">
+                {% for value, label in [('day', _('day')), ('week', _('week')), ('month', _('month')), ('year', _('year'))] %}
+                <option value="{{ value }}" {{ 'selected' if form.unit == value }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label><span class="field-label">{{ _('Starting from') }}</span><input type="date" name="rec_start_date" value="{{ form.start_date or '' }}" class="w-full"></label>
+        <label><span class="field-label">{{ _('Till') }}</span><input type="date" name="rec_end_date" min="{{ today_date }}" value="{{ form.end_date or '' }}" class="w-full"></label>
     </div>
-    <form method="POST" action="/chores" id="choreForm" class="card p-4 mb-4">
-        <input type="hidden" name="chore_id" id="choreId" value="{{ form_chore_id if form_chore_id is defined else '' }}">
-        <input type="hidden" name="recurring_rule_id" id="recurringRuleId" value="{{ form_recurring_rule_id if form_recurring_rule_id is defined else '' }}">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div class="md:col-span-5">
-                <label for="choreInput" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Chore') }}</label>
-                <div class="relative h-10">
-                    <input type="text" name="description" id="choreInput" value="{{ form_description if form_description is defined else '' }}" class="w-full h-full" placeholder="{{ _('Add a chore') }}" required autocomplete="off">
-                    <div id="choreSuggestions" class="absolute left-0 right-0 z-10 mt-1 bg-white border rounded-lg shadow-lg hidden max-h-72 overflow-auto"></div>
-                </div>
-            </div>
-            <div class="md:col-span-4">
-                <label for="tagInput" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Tags (assignees, context)') }}</label>
-                <div class="flex flex-wrap gap-2 rounded items-start h-10" id="tagInputWrap">
-                    <input type="text" id="tagInput" class="flex-1 min-w-[140px] h-full" placeholder="{{ _('Add tag and press Enter') }}">
-                </div>
-                <input type="hidden" name="tags" id="tagsField" value="{{ form_tags if form_tags is defined else '[]' }}">
-                <div class="mt-2 flex flex-wrap gap-2 text-xs" id="tagLibrary"></div>
-            </div>
-            <div class="md:col-span-3">
-                <label class="hidden md:block text-sm mb-1 opacity-0" aria-hidden="true">Action</label>
-                <input type="hidden" name="creator" id="creator">
-                <input type="hidden" name="user" id="choreUser">
-                <div class="flex gap-2 h-10">
-                    <button type="submit" class="flex-1 btn btn-primary h-10">{% if form_chore_id is defined and form_chore_id %}{{ _('Update') }}{% else %}<i class="fa-solid fa-plus" aria-hidden="true"></i> {{ _('Add') }}{% endif %}</button>
-                    {% if form_chore_id is defined and form_chore_id %}
-                    <a href="/chores" class="btn btn-secondary h-10">{{ _('Cancel') }}</a>
-                    {% endif %}
-                </div>
-            </div>
-            <div class="md:col-span-12 flex justify-start pt-1">
-                <label class="inline-flex items-center gap-2 text-sm">
-                    <input type="checkbox" id="isRecurringChore" name="is_recurring" class="rounded" {% if form_is_recurring is defined and form_is_recurring %}checked{% endif %}>
-                    <span>{{ _('Recurring chore') }}</span>
-                </label>
-            </div>
-            <div class="md:col-span-12 hidden" id="recurringChoreControls">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end rounded-lg border p-3" style="background-color: var(--hover-bg);">
-                    <div class="md:col-span-3">
-                        <label for="chores-rec-interval" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Repeat this every') }}</label>
-                        <input id="chores-rec-interval" type="number" min="1" max="999" step="1" name="rec_interval" value="{{ form_rec_interval if form_rec_interval is defined else 1 }}" class="w-full h-10">
-                    </div>
-                    <div class="md:col-span-3">
-                        <label for="chores-rec-unit" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Unit') }}</label>
-                        <select id="chores-rec-unit" name="rec_unit" class="w-full h-10">
-                            <option value="day" {% if form_rec_unit is defined and form_rec_unit == 'day' %}selected{% endif %}>{{ _('day') }}</option>
-                            <option value="week" {% if form_rec_unit is defined and form_rec_unit == 'week' %}selected{% endif %}>{{ _('week') }}</option>
-                            <option value="month" {% if form_rec_unit is defined and form_rec_unit == 'month' %}selected{% endif %}>{{ _('month') }}</option>
-                            <option value="year" {% if form_rec_unit is defined and form_rec_unit == 'year' %}selected{% endif %}>{{ _('year') }}</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-3">
-                        <label for="chores-rec-start-date" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Starting from') }}</label>
-                        <input id="chores-rec-start-date" type="date" name="rec_start_date" value="{{ form_rec_start_date.strftime('%Y-%m-%d') if form_rec_start_date is defined and form_rec_start_date else '' }}" class="w-full h-10">
-                    </div>
-                    <div class="md:col-span-3">
-                        <label for="chores-rec-end-date" class="block text-sm font-medium text-gray-600 mb-1">{{ _('Till') }}</label>
-                        <input id="chores-rec-end-date" type="date" name="rec_end_date" value="{{ form_rec_end_date.strftime('%Y-%m-%d') if form_rec_end_date is defined and form_rec_end_date else '' }}" class="w-full h-10" aria-describedby="chores-rec-end-error">
-                    </div>
-                    <p id="chores-rec-end-error" class="md:col-span-12 text-sm text-red-600 hidden" role="alert"></p>
-                </div>
-            </div>
+</div>
+{% endmacro %}
+
+{% macro due(chore, ticked) %}
+{% if chore.recurring_id %}
+    {% set rule = rules.get(chore.recurring_id) %}
+    <span title="{{ _('Recurring chore') }}"><i class="fa-solid fa-repeat" aria-hidden="true"></i> {% if rule %}{{ rule|repeats }}{% else %}{{ _('Recurring chore') }}{% endif %}</span>
+{% endif %}
+{% if chore.recurring_id and chore.done %}
+    <span>{{ _('Completed. That was its last date.') }}</span>
+{% elif ticked %}
+    <span>{{ _('Done. Next due: %(date)s', date=chore.due_date|day_name) }}</span>
+{% elif chore.due_date and not chore.done %}
+    <span class="{{ 'is-late' if chore.due_date < today_date else 'is-soon' if chore.due_date == today_date }}" title="{{ chore.due_date }}">{% if chore.due_date < today_date %}{{ _('Overdue: %(date)s', date=chore.due_date|day_name) }}{% else %}{{ _('Due: %(date)s', date=chore.due_date|day_name) }}{% endif %}</span>
+{% endif %}
+{% endmacro %}
+
+{% macro row(chore) %}
+{% set name = chore.description|plain %}
+{% if chore.id == editing %}
+<li class="row-form" id="chore-{{ chore.id }}">
+    <form method="POST" action="/chores" hx-boost="true" id="edit-{{ chore.id }}" {% if edit_form.rule_id %}data-confirm-title="{{ _('Save changes to this recurring chore?') }}" data-confirm="{{ _('Its schedule and next due date are updated to match.') }}" data-confirm-action="{{ _('Save changes') }}" data-confirm-style="plain"{% endif %}>
+        {{ ui.user_field('creator') }}{{ ui.user_field() }}
+        <input type="hidden" name="chore_id" value="{{ chore.id }}">
+        <input type="hidden" name="recurring_rule_id" value="{{ edit_form.rule_id }}">
+        <div class="grid gap-2.5 md:grid-cols-[3fr_2fr] mb-2.5">
+            <input type="text" name="description" value="{{ edit_form.description|plain }}" aria-label="{{ _('Chore') }}" required autofocus>
+            {{ ui.tag_field('edit-tags-%s'|format(chore.id), edit_form.tags) }}
+        </div>
+        {{ schedule(edit_form, chore.id) }}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+            <a href="{{ url_for('main.chores', tag=tags) }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
         </div>
     </form>
-
-    <div class="mb-3 flex flex-wrap gap-2 items-center">
-        <span class="text-sm text-gray-500">{{ _('Filter by tag:') }}</span>
-        <div id="tagFilters" class="flex flex-wrap gap-2"></div>
-        <button id="clearTagFilters" class="btn btn-ghost btn-sm">{{ _('Clear') }}</button>
+</li>
+{% else %}
+{% set ticked = chore.done or chore.id in ticked_ids %}
+<li class="row" id="chore-{{ chore.id }}">
+    {{ ui.check(url_for('main.toggle_chore', chore_id=chore.id), ticked, _('Undo completed: %(item)s', item=name) if ticked else _('Mark completed: %(item)s', item=name)) }}
+    <div class="row-main">
+        <p class="row-title {{ 'is-done' if ticked }}">{{ name }}</p>
+        <div class="row-meta">{{ due(chore, chore.id in ticked_ids) }}{{ ui.added(chore.creator, chore.timestamp) }}{{ ui.tags(chore.tags) }}</div>
     </div>
+    <div class="row-actions">
+        {{ ui.edit_link(url_for('main.chores', tag=tags, edit=chore.id), chore.creator, _('Edit %(item)s', item=name)) }}
+        {% if chore.recurring_id %}
+        {{ ui.delete_form(url_for('main.delete_recurring_chore', rule_id=chore.recurring_id), chore.creator, _('Delete this recurring chore and its schedule?'), _('Delete %(item)s', item=name)) }}
+        {% else %}
+        {{ ui.delete_form(url_for('main.delete_chore', chore_id=chore.id), chore.creator, _('Delete this chore?'), _('Delete %(item)s', item=name)) }}
+        {% endif %}
+    </div>
+</li>
+{% endif %}
+{% endmacro %}
 
-    {% if not chores %}<div class="card list-empty">{{ _('No chores yet.') }}</div>{% endif %}
-    <ul id="choreList" class="card list-card {{ '' if chores else 'hidden' }}">
-        {% for chore in chores %}
-        {% set tags = (chore.tags or '[]') %}
-        <li class="list-row items-start" data-id="{{ chore.id }}" data-tags="{{ tags }}" data-done="{{ '1' if chore.done else '0' }}">
-            <form method="POST" action="/chores/toggle/{{ chore.id }}" class="pt-0.5">
-                {% set ticked = chore.done or chore.id in ticked_ids %}
-                <button type="submit" class="check-btn {{ 'is-checked' if ticked else '' }}" aria-pressed="{{ 'true' if ticked else 'false' }}" title="{{ _('Completed · Undo') if ticked else _('Mark Completed') }}" aria-label="{{ _('Undo completed: %(item)s', item=chore.description) if ticked else _('Mark completed: %(item)s', item=chore.description) }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-            </form>
-            <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap gap-2 items-center">
-                    <span class="flex-1 min-w-0 break-words font-medium {% if chore.done %}line-through text-gray-400{% endif %}">{{ chore.description }}</span>
-                    <div class="hidden md:flex flex-wrap gap-1.5 item-tags" data-id="{{ chore.id }}"></div>
-                </div>
-                <div class="meta mt-0.5">
-                    {{ _('By %(name)s at %(time)s', name=chore.creator, time=chore.timestamp|localtime) }}
-                    {% if chore.recurring_id %}
-                        · <span class="font-medium"><i class="fa-solid fa-repeat" aria-hidden="true"></i> {{ _('Recurring chore') }}</span>
-                        {% if chore.done %}
-                            · <span class="font-semibold">{{ _('Completed. That was its last date.') }}</span>
-                        {% elif chore.id in ticked_ids %}
-                            · <span class="font-semibold text-green-600">{{ _('Done. Next due on %(date)s', date=chore.due_date.strftime('%Y-%m-%d')) }}</span>
-                        {% elif chore.due_date %}
-                            {% set is_overdue = today_date and chore.due_date < today_date %}
-                            {% set is_today = today_date and chore.due_date == today_date %}
-                            · <span class="font-semibold {% if is_overdue %}text-red-600{% elif is_today %}text-amber-600{% else %}text-green-600{% endif %}">{{ _('Next due on %(date)s', date=chore.due_date.strftime('%Y-%m-%d')) }}</span>
-                        {% endif %}
-                    {% elif chore.due_date %}
-                        · {{ _('Due %(date)s', date=chore.due_date.strftime('%Y-%m-%d')) }}
-                    {% endif %}
-                </div>
-                <div class="md:hidden flex flex-wrap gap-1.5 mt-1.5 items-center item-tags empty:hidden" data-id="{{ chore.id }}"></div>
-            </div>
-            <div class="flex items-center gap-0.5 -my-1">
-                <a href="/chores/edit/{{ chore.id }}" class="btn btn-ghost btn-icon edit-btn" data-creator="{{ chore.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit %(item)s', item=chore.description) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                <form method="POST" action="{{ '/chores/recurring/delete/' ~ chore.recurring_id if chore.recurring_id else '/chores/delete/' ~ chore.id }}" class="delete-form" data-creator="{{ chore.creator }}" data-confirm="{{ _('Delete this recurring chore and its schedule?') if chore.recurring_id else _('Delete this chore?') }}">
-                    <input type="hidden" name="user">
-                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=chore.description) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-                </form>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
+{% block content %}
+{% set summary = _('%(count)s open, %(done)s done', count=open_chores|length, done=done_total) if done_total else _('%(count)s open', count=open_chores|length) %}
+{% call ui.page_lead(summary, trash='chores') %}
+<form method="POST" action="{{ url_for('main.chores_settings') }}" hx-boost="true" hx-trigger="change" class="admin-only" id="homepageToggleForm">
+    {{ ui.user_field() }}
+    <label class="inline-flex items-center gap-2 px-2"><input type="checkbox" name="show_chores_on_homepage" {{ 'checked' if show_chores_on_homepage }}>{{ _('Show on Home') }}</label>
+    <noscript><button type="submit" class="btn btn-secondary btn-sm">{{ _('Save') }}</button></noscript>
+</form>
+{% endcall %}
 
-<script src="{{ url_for('static', filename='js/tags.js') }}"></script>
-<script src="{{ url_for('static', filename='js/form_tags.js') }}"></script>
+<form method="POST" action="/chores" hx-boost="true" data-reset id="choreForm" class="card add-form">
+    {{ ui.user_field('creator') }}{{ ui.user_field() }}
+    <div class="add-main" id="choreText" hx-morph-skip>
+        <input type="text" name="description" id="choreInput" data-first value="{{ add_form.description|plain }}" aria-label="{{ _('Chore') }}" placeholder="{{ _('Add a chore') }}" required autocomplete="off">
+    </div>
+    <div class="add-extra">{{ ui.tag_field('choreTags', add_form.tags, placeholder=_('Tags: people, places')) }}</div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ _('Add') }}</button>
+    <details class="add-more" {{ 'open' if add_form.is_recurring }}>
+        <summary>{{ _('Due date or repeat') }}</summary>
+        <div class="pt-2.5">{{ schedule(add_form, 'new') }}</div>
+    </details>
+</form>
+
+{{ ui.known_tags(all_tags) }}
+{{ ui.tag_filter(all_tags, tags, 'main.chores') }}
+
+{% if not open_chores and not done_total %}
+{{ ui.empty('fa-list-check', _('Nothing with this tag.') if tags else _('No chores yet.')) }}
+{% else %}
+{% if open_chores %}
+<ul class="card rows" id="openChores">
+    {% for chore in open_chores %}{{ row(chore) }}{% endfor %}
+</ul>
+{% else %}
+{{ ui.empty('fa-check', _('Everything is done.')) }}
+{% endif %}
+{% if done %}
+<h2 class="group-label mt-3">{{ _('Done') }}</h2>
+<ul class="card rows" id="doneChores">
+    {% for chore in done %}{{ row(chore) }}{% endfor %}
+    {% if done_total > done|length %}
+    <li class="row-more"><a href="{{ url_for('main.chores', tag=tags, show=next_show) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show more') }}</a></li>
+    {% endif %}
+</ul>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('js/base/suggest.js') }}"></script>
+<script src="{{ asset_url('js/tag-input.js') }}"></script>
 <script src="{{ asset_url('js/pages/chores.js') }}"></script>
-<script src="{{ asset_url('js/pages/chores_suggestions.js') }}"></script>
 {% endblock %}

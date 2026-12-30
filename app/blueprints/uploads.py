@@ -1,15 +1,35 @@
 import os
-from flask import render_template, request, redirect, url_for, send_from_directory, current_app, make_response, flash
+from flask import render_template, request, send_from_directory, current_app, make_response, flash
 from flask_babel import gettext as _, ngettext
 from ..models import db, File
 from ..storage import safe_name, unique_name
 from ..blueprints import main_bp
 from ..admin import can_modify
+from ..pages import back_to
 from ..security import sanitize_text
 
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+
+FILE_ICONS = {
+    'fa-file-image': ('jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'ico'),
+    'fa-file-video': ('mp4', 'webm', 'mkv', 'mov', 'avi'),
+    'fa-file-audio': ('mp3', 'wav', 'ogg', 'm4a', 'flac', 'opus'),
+    'fa-file-pdf': ('pdf',),
+    'fa-file-word': ('doc', 'docx', 'odt'),
+    'fa-file-excel': ('xls', 'xlsx', 'ods', 'csv'),
+    'fa-file-powerpoint': ('ppt', 'pptx', 'odp'),
+    'fa-file-zipper': ('zip', '7z', 'rar', 'tar', 'gz'),
+    'fa-file-lines': ('txt', 'md'),
+}
+ICON_OF_EXTENSION = {ext: icon for icon, extensions in FILE_ICONS.items() for ext in extensions}
+
+
+@main_bp.app_template_filter('file_icon')
+def file_icon(filename) -> str:
+    """The icon for a kind of file, by its extension."""
+    return ICON_OF_EXTENSION.get(str(filename or '').rpartition('.')[2].lower(), 'fa-file')
 
 
 @main_bp.route('/upload', methods=['GET', 'POST'])
@@ -33,7 +53,7 @@ def upload():
             flash(ngettext('%(num)s file uploaded.', '%(num)s files uploaded.', saved), 'success')
         else:
             flash(_('No file selected.'), 'error')
-        return redirect(url_for('main.upload'))
+        return back_to('main.upload')
     files = File.query.order_by(File.upload_time.desc()).all()
     config = current_app.config['HOMEHUB_CONFIG']
     return render_template('upload.html', files=files, config=config)
@@ -86,4 +106,4 @@ def delete_file(file_id):
         flash(_('File deleted.'), 'success')
     else:
         flash(_('Not allowed to delete file.'), 'error')
-    return redirect(url_for('main.upload'))
+    return back_to('main.upload')

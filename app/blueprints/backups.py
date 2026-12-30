@@ -7,16 +7,18 @@ The whole page needs an admin password, and restore asks for it again.
 """
 import os
 
-from flask import abort, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
+from flask import abort, current_app, flash, redirect, render_template, request, send_file, url_for
 from flask_babel import gettext as _, ngettext
 
 from .. import admin
 from .. import backup
 from ..blueprints import main_bp
+from ..pages import back_to, leave_to
 from ..security import sanitize_text
 
 # Above this the page warns that the backup will take a while
 LARGE_BACKUP_BYTES = 1024 ** 3
+BACKUP_GUIDE_URL = 'https://github.com/surajverma/homehub#backup-and-restore'
 
 
 def _error_message(code: str) -> str:
@@ -62,22 +64,15 @@ def _require_admin():
     an admin password; picking the admin name is not enough.
     """
     if not admin.admin_password_enabled():
-        message = _('Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s',
-                    command='docker exec -it homehub flask set-admin-password',
-                    url='https://github.com/surajverma/homehub#backup-and-restore')
-        if request.path.endswith('/status'):
-            return jsonify({'ok': False, 'error': message}), 403
-        return message, 403, {'Content-Type': 'text/plain; charset=utf-8'}
+        return render_template('backups_locked.html', config=current_app.config['HOMEHUB_CONFIG'], guide_url=BACKUP_GUIDE_URL), 403
     if admin.is_admin(_user()):
         return None
-    if request.path.endswith('/status'):
-        return jsonify({'ok': False, 'error': _('Only admin can manage backups.')}), 403
     flash(_('Only admin can manage backups.'), 'error')
-    return redirect(url_for('main.index'))
+    return leave_to('main.index')
 
 
 def _back():
-    return redirect(url_for('main.backups_page', user=_user()))
+    return back_to('main.backups_page', user=_user())
 
 
 def _report_finished_job() -> None:
@@ -128,23 +123,6 @@ def backups_page():
         config_from_backup_path=os.path.join('data', backup.CONFIG_FROM_BACKUP),
         error_message=_error_message,
     )
-
-
-@main_bp.route('/admin/backups/status', methods=['GET'])
-def backups_status():
-    denied = _require_admin()
-    if denied:
-        return denied
-    state = backup.jobs.status()
-    if not state:
-        return jsonify({'ok': True, 'running': False})
-    return jsonify({
-        'ok': True,
-        'running': backup.jobs.running(),
-        'kind': state['kind'],
-        'done': state['done'],
-        'total': state['total'],
-    })
 
 
 @main_bp.route('/admin/backups/create', methods=['POST'])

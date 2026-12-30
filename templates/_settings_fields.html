@@ -1,0 +1,56 @@
+{# Fields shared by the setup screen and the settings page #}
+
+{# One person or category of a list whose rows can be added and removed (settings.js). A person who is saved
+   already has a ``rename_url``: their name is on records, so it is changed there and not typed over. ``removal`` is
+   what to know before they are removed; Save then asks first. ``renaming`` is set while their name is changed: the
+   field is then the one of the Rename form, and the list still sends the name they have #}
+{% macro row(kind, name, label, value='', colour=none, key=none, limit=40, locked=false, rename_url=none, removal=none, renaming=none) %}
+<li class="edit-row"{% if removal %} data-removal="{{ removal }}"{% endif %}>
+    {% if key is not none %}<input type="hidden" name="{{ kind }}_key" value="{{ key }}">{% endif %}
+    {% if renaming %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}"><input type="hidden" name="{{ kind }}_color" value="{{ colour }}">
+    {{ rename_field(renaming, limit) }}
+    {% else %}
+    <input type="text" name="{{ name }}" value="{{ value }}" maxlength="{{ limit }}" aria-label="{{ label }}" placeholder="{{ label }}" autocomplete="off"{{ ' disabled' if locked }}{{ ' readonly' if rename_url }}>
+    {% if rename_url %}{{ rename_link(rename_url, value) }}{% endif %}
+    {% if colour is not none %}{{ colour_input(kind ~ '_color', _('Colour'), colour, locked) }}{% endif %}
+    {% if not locked %}<button type="button" class="btn btn-ghost btn-icon btn-danger-text" data-remove-row title="{{ _('Remove') }}" aria-label="{{ _('Remove') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{% endif %}
+    {% endif %}
+</li>
+{% endmacro %}
+
+{# The name as a field, with Save and Cancel where the buttons of the row were. It belongs to #renameForm, so it can
+   stand inside another form #}
+{% macro rename_field(renaming, limit) %}
+<input type="text" form="renameForm" name="name" id="newName" value="{{ renaming.typed }}" maxlength="{{ limit }}" required autocomplete="off" autofocus aria-label="{{ _('New name for %(name)s', name=renaming.name) }}" aria-describedby="renameNote"{% if renaming.problem %} aria-invalid="true"{% endif %}>
+<span class="rename-actions"><button type="submit" form="renameForm" class="btn btn-primary">{{ _('Save') }}</button><a href="{{ renaming.cancel_url }}" hx-boost="true" class="btn btn-ghost" data-cancel-rename>{{ _('Cancel') }}</a></span>
+{% endmacro %}
+
+{# The colour as text (a name or #2563eb), with a picker beside it that writes there #}
+{% macro colour_input(name, label, value='', locked=false, id=none) %}
+<span class="colour-input"><input type="color" data-colour-picker tabindex="-1" aria-hidden="true"{{ ' disabled' if locked }}><input type="text" name="{{ name }}"{% if id %} id="{{ id }}"{% endif %} value="{{ value }}" maxlength="80" placeholder="{{ _('Default') }}" aria-label="{{ label }}" autocomplete="off" spellcheck="false"{{ ' disabled' if locked }}></span>
+{% endmacro %}
+
+{% macro rename_link(url, name) %}<a href="{{ url }}" hx-boost="true" class="btn btn-ghost btn-icon" title="{{ _('Rename') }}" aria-label="{{ _('Rename %(name)s', name=name) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% endmacro %}
+
+{% macro add_row(template, label) %}<button type="button" class="btn btn-secondary btn-sm mt-2" data-add-row="{{ template }}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{{ label }}</button>{% endmacro %}
+
+{# A checkbox per feature. ``locked`` are the ones config.yml decides; when that is all of them, the card says it #}
+{% macro feature_boxes(features, chosen, locked=[]) %}
+<div class="grid gap-x-6 sm:grid-cols-2">
+    {% for name, icon, label, about in features %}
+    <label class="option">
+        <input type="checkbox" name="feature" value="{{ name }}"{{ ' checked' if name in chosen }}{{ ' disabled' if name in locked }}>
+        <span><i class="fa-solid {{ icon }} option-icon" aria-hidden="true"></i>{{ label }}{% if name in locked and locked|length < features|length %} {{ file_tag() }}{% endif %}<span class="field-hint block">{{ about }}</span></span>
+    </label>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro file_tag() %}<span class="file-tag"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ _('Set in config.yml') }}</span>{% endmacro %}
+
+{# A new password, typed twice #}
+{% macro new_password(name, label, minimum, required=false, autocomplete='new-password') %}
+<label><span class="field-label">{{ label }}</span><input type="password" name="{{ name }}" class="w-full" minlength="{{ minimum }}" autocomplete="{{ autocomplete }}"{{ ' required' if required }}></label>
+<label><span class="field-label">{{ _('The same password again') }}</span><input type="password" name="{{ name }}_repeat" class="w-full" minlength="{{ minimum }}" autocomplete="{{ autocomplete }}"{{ ' required' if required }}></label>
+{% endmacro %}

@@ -1,31 +1,35 @@
-{% extends "base.html" %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Short links') }}{% endblock %}
+
 {% block content %}
-<div class="mx-auto max-w-4xl">
-    <div class="page-header">
-        <h1 class="page-title">{{ _('URL Shortener') }}</h1>
-        <p class="page-subtitle">{{ _('Turn a long link into a short one for the home network.') }}</p>
-    </div>
-    <form method="POST" class="card p-4 mb-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-        <input type="url" name="original_url" aria-label="{{ _('Long URL') }}" class="md:col-span-9 w-full" placeholder="{{ _('Paste a long URL') }}" required>
-        <input type="hidden" name="creator" id="creator">
-        <button type="submit" class="md:col-span-3 btn btn-primary"><i class="fa-solid fa-link" aria-hidden="true"></i> {{ _('Shorten') }}</button>
-    </form>
-    {% if not urls %}<div class="card list-empty">{{ _('No short links yet.') }}</div>{% endif %}
-    <ul class="card list-card {{ '' if urls else 'hidden' }}">
-        {% for url in urls %}
-        <li class="list-row flex-wrap">
-            <div class="flex-1 min-w-0">
-                <a href="/s/{{ url.short_code }}" class="font-medium hover:underline" style="color: var(--primary-text);">{{ (request.host_url ~ 's/' ~ url.short_code) }}</a>
-                <div class="text-sm text-gray-500 truncate" title="{{ url.original_url }}">{{ url.original_url }}</div>
-                <div class="meta mt-0.5">{{ _('By %(name)s at %(time)s', name=url.creator, time=url.timestamp|localtime) }}</div>
-            </div>
-            <form method="POST" action="/shorten/delete/{{ url.id }}" class="delete-form -my-1" data-creator="{{ url.creator }}" data-confirm="{{ _('Delete this short link?') }}">
-                <input type="hidden" name="user">
-                <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete short link') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-            </form>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-<script src="{{ asset_url('js/owner_controls.js') }}"></script>
+{{ ui.page_lead(_('Turn a long link into a short one for the home network.')) }}
+
+<form method="POST" action="{{ url_for('main.shorten') }}" hx-boost="true" data-reset id="shortenForm" class="card add-form add-form-short">
+    {{ ui.user_field('creator') }}
+    <div class="add-main"><input type="url" name="original_url" data-first aria-label="{{ _('Long URL') }}" placeholder="{{ _('Paste a long URL') }}" required></div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-link" aria-hidden="true"></i>{{ _('Shorten') }}</button>
+</form>
+
+{% if not urls %}
+{{ ui.empty('fa-link', _('No short links yet.')) }}
+{% else %}
+<ul class="card rows" id="links">
+    {% for url in urls %}
+    {% set short = url_for('main.redirect_short', short_code=url.short_code, _external=true) %}
+    <li class="row" id="link-{{ url.id }}">
+        <span class="icon-tile" aria-hidden="true"><i class="fa-solid fa-link"></i></span>
+        <div class="row-main">
+            <p class="row-title"><a href="{{ short }}" target="_blank" rel="noopener noreferrer">{{ short }}</a></p>
+            <p class="meta truncate" title="{{ url.original_url|plain }}">{{ url.original_url|plain }}</p>
+            <div class="row-meta">{{ ui.added(url.creator, url.timestamp) }}</div>
+        </div>
+        <div class="row-actions">
+            <button type="button" class="btn btn-ghost btn-icon" data-copy="{{ short }}" title="{{ _('Copy') }}" aria-label="{{ _('Copy the short link') }}"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+            {{ ui.delete_form(url_for('main.delete_short', url_id=url.id), url.creator, _('Delete this short link?'), _('Delete short link')) }}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

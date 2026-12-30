@@ -10,6 +10,7 @@ from flask_babel import gettext as _
 
 from .. import admin
 from ..blueprints import expenses as web
+from ..expense_view import grouped
 from ..models import ExpenseEntry, RecurringExpense, db
 from ..security import sanitize_text
 from .core import ApiError
@@ -26,8 +27,8 @@ def _settings() -> dict:
 def money(amount: float, settings: dict | None = None) -> str:
     settings = settings or _settings()
     precision = settings.get('fraction_precision', 2)
-    text = f'{amount:,.0f}' if float(amount).is_integer() else f'{amount:,.{precision}f}'
-    return f"{settings.get('currency', '')}{text}"
+    currency = settings.get('currency', '')
+    return currency + grouped(amount, currency, precision)
 
 
 def _number(value):
@@ -198,10 +199,11 @@ def _category(raw: str | None, settings: dict):
     if raw is None or not raw.strip():
         return None
     wanted = sanitize_text(raw).strip()
-    for cat in settings.get('categories') or []:
+    choices = web.category_choices(settings)
+    for cat in choices:
         if cat.casefold() == wanted.casefold():
             return cat
-    known = ', '.join(settings.get('categories') or []) or '-'
+    known = ', '.join(choices) or '-'
     raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use one set on the expenses page: %(keys)s.', name=wanted, keys=known))
 
 
@@ -215,7 +217,7 @@ def _category(raw: str | None, settings: dict):
                'amount': {'type': 'number', 'in': 'body', 'exclusiveMinimum': 0, 'maximum': MAX_NUMBER, 'description': 'The total. Leave out when sending unit_price and quantity.'},
                'unit_price': {'type': 'number', 'in': 'body', 'exclusiveMinimum': 0, 'maximum': MAX_NUMBER, 'description': 'Price of one unit.'},
                'quantity': {'type': 'number', 'in': 'body', 'exclusiveMinimum': 0, 'maximum': MAX_NUMBER, 'description': 'How many units.'},
-               'category': {'type': 'string', 'in': 'body', 'maxLength': 64, 'description': 'Optional category, one of those set on the expenses page.'},
+               'category': {'type': 'string', 'in': 'body', 'maxLength': 64, 'description': 'Optional category: one that the expenses page offers.'},
                'date': {'type': 'string', 'format': 'date', 'in': 'body', 'description': 'The day, YYYY-MM-DD (default today).'},
            },
            required=('title', 'by'), success_status=201)

@@ -1,0 +1,15 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Search') }}{% endblock %}
+
+{% block content %}
+{# Sent by page.js shortly after typing stops (data-live); Enter works without it #}
+<form method="GET" action="{{ url_for('main.search') }}" hx-boost="true" role="search" class="search-box" id="searchForm" data-live>
+    <div class="search-field" id="searchField" hx-morph-skip>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ query }}" maxlength="100" autofocus autocomplete="off" enterkeyhint="search" aria-label="{{ _('Search') }}" placeholder="{{ _('What are you looking for?') }}">
+    </div>
+</form>
+
+{% include "_search_results.html" %}
+{% endblock %}

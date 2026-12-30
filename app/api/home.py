@@ -1,10 +1,11 @@
-"""API operations for the Welcome page: who is home, personal status, the notice board and reminders."""
+"""API operations for the Home page: who is home, personal status, the notice board and reminders."""
 from datetime import date
 
 from flask_babel import gettext as _
 
 from .. import admin
 from ..blueprints import dashboard
+from ..blueprints import home as home_web
 from ..clock import utcnow
 from ..i18n import format_local_datetime
 from ..models import Notice, Reminder, db
@@ -58,7 +59,7 @@ def _presence_entry(name, stored):
            idempotent=True)
 def presence_list(ctx, args):
     family = [m for m in tokens.family_members() if not tokens.is_admin_name(m)]
-    statuses = dashboard.who_statuses_for(family)
+    statuses = home_web.who_statuses_for(family)
     return {'people': [_presence_entry(name, statuses.get(name)) for name in family]}
 
 
@@ -76,7 +77,7 @@ def presence_set(ctx, args):
     _require_act_as(ctx)
     name = _family_member(args['name'])
     stored = STATUS_KEYS[args['status']]
-    dashboard.set_home_status(name, stored)
+    home_web.set_home_status(name, stored)
     ctx.target = f'{name}: {stored}'
     summary = _('%(name)s is home.', name=name) if stored == 'Home' else _('%(name)s is away.', name=name)
     return {**_presence_entry(name, stored), 'summary': summary}
@@ -90,7 +91,7 @@ def presence_set(ctx, args):
            idempotent=True)
 def statuses_list(ctx, args):
     family = [m for m in tokens.family_members() if not tokens.is_admin_name(m)]
-    texts = dashboard.member_statuses_for(family)
+    texts = home_web.member_statuses_for(family)
     return {'statuses': [{'name': name, 'text': texts.get(name)} for name in family]}
 
 
@@ -106,10 +107,10 @@ def statuses_set(ctx, args):
     name = ctx.require_member()
     text = sanitize_text(args['text'])
     if text:
-        dashboard.save_member_status(name, text)
+        home_web.save_member_status(name, text)
         summary = _('Status for %(name)s: %(text)s', name=name, text=text)
     else:
-        dashboard.clear_member_status(name)
+        home_web.clear_member_status(name)
         summary = _('Status for %(name)s cleared.', name=name)
     ctx.target = f'{name}: {text}' if text else name
     return {'name': name, 'text': text or None, 'summary': summary}
@@ -119,7 +120,7 @@ def statuses_set(ctx, args):
 
 @operation('notice_get', tool='notice', level='read', method='GET', path='/notice',
            title='Notice board',
-           description='The notice on the Welcome page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.',
+           description='The notice on the Home page (simple HTML), who last changed it and when. Only the admin edits it, in HomeHub.',
            idempotent=True)
 def notice_get(ctx, args):
     n = Notice.query.order_by(Notice.updated_at.desc()).first()
@@ -202,7 +203,7 @@ def reminders_list(ctx, args):
                'time': {'type': 'string', 'format': 'time', 'in': 'body', 'description': 'Optional time, HH:MM (24-hour). Without it the reminder lasts all day.'},
                'description': {'type': 'string', 'in': 'body', 'maxLength': 5000, 'description': 'Optional details.'},
                'category': {'type': 'string', 'in': 'body', 'maxLength': 64,
-                            'description': 'Optional category key from config.yml (reminders > categories), for example health.'},
+                            'description': 'Optional category key from the settings (reminders > categories), for example health.'},
            },
            required=('title', 'date'), success_status=201)
 def reminders_add(ctx, args):
@@ -213,7 +214,7 @@ def reminders_add(ctx, args):
     if category is not None:
         category = category.strip()
         if category and category not in _categories():
-            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use a key from config.yml: %(keys)s.',
+            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use one of these keys: %(keys)s.',
                                                  name=category, keys=', '.join(_categories()) or '-'))
     start_t = args.get('time')
     r = dashboard.save_one_off_reminder(args['date'], start_t, None, None, not start_t, title,
@@ -258,13 +259,13 @@ def reminders_set_done(ctx, args):
     return {**_reminder(r), 'summary': summary}
 
 
-@operation('reminders_trash', tool='reminders', level='write', method='DELETE', path='/reminders/<int(signed=True):reminder_id>',
+@operation('reminders_delete', tool='reminders', level='write', method='DELETE', path='/reminders/<int(signed=True):reminder_id>',
            title='Move a reminder to the trash',
            description=('Move a reminder to the trash, where it can be restored from the Trash page for 7 days. Needs a '
                         'token with Allow deleting. Only whoever added the reminder may do this.'),
            properties={'reminder_id': ID_PROPERTY},
            required=('reminder_id',), idempotent=True, destructive=True)
-def reminders_trash(ctx, args):
+def reminders_delete(ctx, args):
     r = _stored_reminder(ctx, args['reminder_id'])
     reminder_id, title = r.id, r.title
     if dashboard.trash_reminder(r, ctx.deleted_by) is None:
@@ -291,7 +292,7 @@ def nothing_to_change():
                         'description': 'New time, HH:MM (24-hour), or null to make it all-day.'},
                'description': {'type': 'string', 'in': 'body', 'maxLength': 5000, 'description': 'New details (empty clears them).'},
                'category': {'type': 'string', 'in': 'body', 'maxLength': 64,
-                            'description': 'Category key from config.yml (reminders > categories); empty clears it.'},
+                            'description': 'Category key from the settings (reminders > categories); empty clears it.'},
            },
            required=('reminder_id',), idempotent=True)
 def reminders_edit(ctx, args):
@@ -322,7 +323,7 @@ def reminders_edit(ctx, args):
     if 'category' in args:
         category = args['category'].strip()
         if category and category not in _categories():
-            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use a key from config.yml: %(keys)s.',
+            raise ApiError(400, 'bad_request', _('Unknown category: %(name)s. Use one of these keys: %(keys)s.',
                                                  name=category, keys=', '.join(_categories()) or '-'))
         payload['category'] = category or None
     # The calendar's own edit logic; it keeps a time sent as null, so clearing it is done below

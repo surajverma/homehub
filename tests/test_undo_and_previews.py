@@ -1,9 +1,10 @@
 """Dry-run previews, undo, and edits that keep the past as it was."""
+import re
 from datetime import date, datetime, timedelta
 
 import pytest
 
-from app import create_app, db
+from app import config as config_module, create_app, db
 from app.clock import utcnow
 from app.models import Chore, ExpenseEntry, RecurringChore, RecurringExpense, RecurringReminder, UndoStash
 
@@ -74,18 +75,21 @@ def last_token(client):
 
 # --- Phase 1: effective-from default ---------------------------------------------------------
 
+def effective_from(client, rid):
+    html = client.get(f'/expenses/recurring?edit={rid}').get_data(as_text=True)
+    return date.fromisoformat(re.search(r'name="effective_from" id="rule-%d-effective-from" value="([^"]*)"' % rid, html).group(1))
+
+
 def test_effective_from_defaults_to_today(client):
     rid = make_rule(client)
-    html = client.get('/expenses/recurring').get_data(as_text=True)
-    assert f'id="rule-{rid}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{TODAY.isoformat()}"' in html
+    assert effective_from(client, rid) == TODAY
 
 
 def test_effective_from_default_is_clamped_to_rule_window(client):
     ended = make_rule(client, start=days_ago(20), end_date=days_ago(5))
     upcoming = make_rule(client, start=TODAY + timedelta(days=3))
-    html = client.get('/expenses/recurring').get_data(as_text=True)
-    assert f'id="rule-{ended}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{days_ago(5).isoformat()}"' in html
-    assert f'id="rule-{upcoming}-effective-from" type="date" name="effective_from" class="w-full border rounded p-2" value="{(TODAY + timedelta(days=3)).isoformat()}"' in html
+    assert effective_from(client, ended) == days_ago(5)
+    assert effective_from(client, upcoming) == TODAY + timedelta(days=3)
 
 
 # --- Phase 3: dry run ------------------------------------------------------------------------
@@ -531,12 +535,22 @@ def test_recurring_chore_delete_can_be_undone(client, route):
 
 # --- Phase 6: sidebar ------------------------------------------------------------------------
 
-def test_sidebar_is_one_flat_list_in_its_usual_order(client):
+def test_sidebar_groups_its_links(client, tmp_path, monkeypatch):
+    all_on = config_module.CONFIG_PATH
+    without_tools = tmp_path / 'config.yml'
+    without_tools.write_text('family_members: [Mom]\nfeature_toggles: {chores: true}\n', encoding='utf-8')
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(without_tools))
+    # A group without links is not shown
+    assert '<p class="nav-group">Tools</p>' not in client.get('/chores').get_data(as_text=True)
+    monkeypatch.setattr(config_module, 'CONFIG_PATH', all_on)
     html = client.get('/chores').get_data(as_text=True)
     nav = html.split('id="sidebarNav">')[1].split('</nav>')[0]
     hrefs = [part.split('"')[0] for part in nav.split('<a href="')[1:]]
-    # The example config leaves the URL shortener off, so its link is not there
+    groups = [part.split('</p>')[0] for part in nav.split('<p class="nav-group">')[1:]]
     # The admin's links (shown only to the admin, see test_api_admin_page.py) come after the usual list
-    assert hrefs == ['/', '/notes', '/upload', '/shopping', '/calendar', '/chores', '/recipes', '/expiry',
-                     '/media', '/pdfs', '/qr', '/expenses', '/trash', '/admin/backups', '/admin/api']
-    assert 'nav-group' not in nav
+    assert groups == ['Family', 'Lists', 'Money', 'Tools', 'Admin']
+    assert hrefs == ['/search', '/', '/calendar', '/notes', '/upload', '/shopping', '/chores', '/recipes', '/expiry',
+                     '/expenses', '/shorten', '/media', '/pdfs', '/qr',
+                     '/admin/settings', '/admin/backups', '/admin/api']
+    # Trash stays in sight below the list, however long that gets
+    assert 'href="/trash"' in html.split('class="sidebar-foot">')[1].split('</aside>')[0]

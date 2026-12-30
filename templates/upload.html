@@ -1,39 +1,33 @@
-{% extends "base.html" %}
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Shared Cloud') }}{% endblock %}
+
 {% block content %}
-<div class="mx-auto max-w-4xl">
-    <div class="page-header">
-        <h1 class="page-title">{{ _('Shared Cloud') }}</h1>
-        <p class="page-subtitle">{{ _('Files shared with everyone on the home network.') }}</p>
-    </div>
-    <form method="POST" enctype="multipart/form-data" class="mb-4 card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-        <input type="file" name="files" multiple required aria-label="{{ _('Files to upload') }}" class="flex-1">
-        <input type="hidden" name="creator" id="creator">
-        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> {{ _('Upload') }}</button>
-    </form>
-    {% if not files %}<div class="card list-empty">{{ _('No files yet.') }}</div>{% endif %}
-    <ul class="card list-card {{ '' if files else 'hidden' }}">
-        {% for file in files %}
-        <li class="list-row flex-wrap">
-            <i class="fa-regular fa-file text-gray-400" aria-hidden="true"></i>
-            <div class="flex-1 min-w-0">
-                <a href="/uploads/{{ file.disk_name }}" class="font-medium break-all hover:underline">{{ file.filename }}</a>
-                <div class="meta mt-0.5">{{ _('By %(name)s at %(time)s', name=file.creator, time=file.upload_time|localtime) }}</div>
-            </div>
-            <div class="flex items-center gap-1">
-                <a href="/uploads/preview/{{ file.disk_name }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="{{ _('Preview %(name)s in new tab', name=file.filename) }}">
-                    <i class="fa-solid fa-eye" aria-hidden="true"></i> {{ _('Preview') }}
-                </a>
-                <a href="/uploads/{{ file.disk_name }}" class="btn btn-secondary btn-sm" aria-label="{{ _('Download %(name)s', name=file.filename) }}">
-                    <i class="fa-solid fa-download" aria-hidden="true"></i> {{ _('Download') }}
-                </a>
-                <form method="POST" action="/upload/delete/{{ file.id }}" class="delete-form" data-creator="{{ file.creator }}" data-confirm="{{ _('Delete this file? It is removed from the server.') }}">
-                    <input type="hidden" name="user">
-                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=file.filename) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-                </form>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-<script src="{{ asset_url('js/owner_controls.js') }}"></script>
+{{ ui.page_lead(_('Files shared with everyone on the home network.')) }}
+
+<form method="POST" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" class="card file-form" data-busy="{{ _('Uploading…') }}">
+    {{ ui.user_field('creator') }}
+    <input type="file" name="files" multiple required aria-label="{{ _('Files to upload') }}">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>{{ _('Upload') }}</button>
+</form>
+
+{% if not files %}
+{{ ui.empty('fa-cloud', _('No files yet.')) }}
+{% else %}
+<ul class="card rows" id="files">
+    {% for file in files %}
+    <li class="row" id="file-{{ file.id }}">
+        <span class="icon-tile" aria-hidden="true"><i class="fa-solid {{ file.filename|file_icon }}"></i></span>
+        <div class="row-main">
+            <p class="row-title"><a href="{{ url_for('main.preview_file', filename=file.disk_name) }}" target="_blank" rel="noopener noreferrer">{{ file.filename }}</a></p>
+            <div class="row-meta">{{ ui.added(file.creator, file.upload_time) }}</div>
+        </div>
+        <div class="row-actions">
+            {{ ui.download_link(url_for('main.uploaded_file', filename=file.disk_name), file.filename) }}
+            {{ ui.delete_form(url_for('main.delete_file', file_id=file.id), file.creator, _('Delete this file? It is removed from the server.'), _('Delete %(item)s', item=file.filename)) }}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

@@ -11,6 +11,7 @@ BASE_CONFIG = {
     'feature_toggles': {
         'notes': True, 'shopping_list': True, 'calendar': True, 'chores': True, 'recipes': True,
         'expiry_tracker': True, 'expense_tracker': True, 'who_is_home': True, 'personal_status': True,
+        'url_shortener': True, 'media_downloader': True, 'pdf_compressor': True, 'qr_generator': True,
     },
     'reminders': {'categories': [{'key': 'health', 'label': 'Health', 'color': '#dc2626'}]},
 }

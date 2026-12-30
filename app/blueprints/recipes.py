@@ -3,8 +3,10 @@ from flask_babel import gettext as _
 from ..models import db, Recipe
 from ..blueprints import main_bp, json_error_response
 from ..admin import can_modify
-from ..security import sanitize_text, sanitize_html, is_http_url, sanitize_tags
+from ..pages import back_to, form_tags, number_arg, plain, selected_tags, stored_tags, tag_summary, with_any_tag
+from ..security import sanitize_text, sanitize_html, is_http_url
 from ..undo import row_restorer, trash_info, trash_row
+from types import SimpleNamespace
 import json
 
 
@@ -18,90 +20,61 @@ def recipe_has_body(ingredients, instructions) -> bool:
     return bool(ingredients and ingredients.strip()) or bool(instructions and instructions.strip())
 
 
+def _recipe_form(form: SimpleNamespace):
+    return render_template('recipe_form.html', form=form, all_tags=tag_summary(Recipe.query.all()),
+                           config=current_app.config['HOMEHUB_CONFIG'])
+
+
 @main_bp.route('/recipes', methods=['GET', 'POST'])
 def recipes():
     if request.method == 'POST':
-        recipe_id = request.form.get('recipe_id')
-        title = sanitize_text(request.form['title'])
-        link = sanitize_text(request.form.get('link'))
-        if not recipe_link_ok(link):
-            flash(_('Invalid link URL.'), 'error')
-            recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
-            config = current_app.config['HOMEHUB_CONFIG']
-            return render_template('recipes.html', recipes=recipes_list, config=config, form_title=title, form_link=link)
-        ingredients = sanitize_html(request.form.get('ingredients', ''))
-        instructions = sanitize_html(request.form.get('instructions', ''))
+        recipe_id = request.form.get('recipe_id', type=int)
+        form = SimpleNamespace(
+            id=recipe_id or '',
+            title=sanitize_text(request.form['title']),
+            link=sanitize_text(request.form.get('link')),
+            ingredients=sanitize_html(request.form.get('ingredients', '')),
+            instructions=sanitize_html(request.form.get('instructions', '')),
+            tags=form_tags(),
+        )
         creator = sanitize_text(request.form['creator'])
-        
-        # Handle tags (JSON array)
-        raw_tags = request.form.get('tags', '').strip()
-        tags_list = []
-        if raw_tags:
-            try:
-                tags_list = json.loads(raw_tags)
-                if not isinstance(tags_list, list):
-                    tags_list = []
-            except Exception:
-                tags_list = [t.strip() for t in raw_tags.split(',') if t.strip()]
-        tags_list = sanitize_tags(tags_list)
-        
-        if not recipe_has_body(ingredients, instructions):
+        if not recipe_link_ok(form.link):
+            flash(_('Invalid link URL.'), 'error')
+            return _recipe_form(form)
+        if not recipe_has_body(form.ingredients, form.instructions):
             flash(_('Please add ingredients or instructions (or both).'), 'error')
-            recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
-            config = current_app.config['HOMEHUB_CONFIG']
-            return render_template('recipes.html', recipes=recipes_list, config=config, form_title=title, form_link=link, form_ingredients=ingredients or '', form_instructions=instructions or '')
-        
+            return _recipe_form(form)
         if recipe_id:
-            rec = db.get_or_404(Recipe, int(recipe_id))
-            if can_modify(creator, rec.creator):
-                rec.title = title
-                rec.link = link
-                rec.ingredients = ingredients
-                rec.instructions = instructions
-                rec.tags = json.dumps(tags_list)
-                db.session.commit()
-                flash(_('Recipe updated.'), 'success')
-            return redirect(url_for('main.recipes'))
+            recipe = db.get_or_404(Recipe, recipe_id)
+            if not can_modify(creator, recipe.creator):
+                flash(_('Not allowed to edit recipe.'), 'error')
+                return redirect(url_for('main.recipes'))
+            message = _('Recipe updated.')
         else:
-            recipe = Recipe(title=title, link=link, ingredients=ingredients, instructions=instructions, creator=creator, tags=json.dumps(tags_list))
+            recipe = Recipe(creator=creator)
             db.session.add(recipe)
-            db.session.commit()
-            flash(_('Recipe added.'), 'success')
-            return redirect(url_for('main.recipes'))
-    
-    # Filter by tags if provided
-    filter_tags = request.args.get('tags')
+            message = _('Recipe added.')
+        recipe.title, recipe.link = form.title, form.link
+        recipe.ingredients, recipe.instructions = form.ingredients, form.instructions
+        recipe.tags = json.dumps(form.tags)
+        db.session.commit()
+        flash(message, 'success')
+        return redirect(url_for('main.recipes', open=recipe.id))
     recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
-    if filter_tags:
-        try:
-            selected = json.loads(filter_tags)
-            if isinstance(selected, list) and selected:
-                def match(item_tags):
-                    try:
-                        arr = json.loads(item_tags or '[]')
-                    except Exception:
-                        arr = []
-                    return any(t in arr for t in selected)
-                recipes_list = [r for r in recipes_list if match(r.tags)]
-        except Exception:
-            pass
-    
-    # Convert Recipe objects to dictionaries for JSON serialization in template
-    recipes_dicts = []
-    for r in recipes_list:
-        recipes_dicts.append({
-            'id': r.id,
-            'title': r.title,
-            'link': r.link,
-            'ingredients': r.ingredients,
-            'instructions': r.instructions,
-            'creator': r.creator,
-            'timestamp': r.timestamp.isoformat() if r.timestamp else None,
-            'tags': r.tags or '[]'
-        })
-    
-    config = current_app.config['HOMEHUB_CONFIG']
-    return render_template('recipes.html', recipes=recipes_list, recipes_json=recipes_dicts, config=config)
+    tags = selected_tags()
+    return render_template(
+        'recipes.html',
+        recipes=with_any_tag(recipes_list, tags),
+        all_tags=tag_summary(recipes_list),
+        tags=tags,
+        opened=number_arg('open'),
+        config=current_app.config['HOMEHUB_CONFIG'],
+    )
+
+
+@main_bp.route('/recipes/new')
+def new_recipe():
+    return _recipe_form(SimpleNamespace(id='', title='', link='', ingredients='', instructions='', tags=[]))
 
 
 @main_bp.route('/recipes/edit/<int:recipe_id>')
@@ -111,35 +84,8 @@ def edit_recipe(recipe_id):
     if not can_modify(user, rec.creator or ''):
         flash(_('Not allowed to edit recipe.'), 'error')
         return redirect(url_for('main.recipes'))
-    recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
-    
-    # Convert Recipe objects to dictionaries for JSON serialization
-    recipes_dicts = []
-    for r in recipes_list:
-        recipes_dicts.append({
-            'id': r.id,
-            'title': r.title,
-            'link': r.link,
-            'ingredients': r.ingredients,
-            'instructions': r.instructions,
-            'creator': r.creator,
-            'timestamp': r.timestamp.isoformat() if r.timestamp else None,
-            'tags': r.tags or '[]'
-        })
-    
-    config = current_app.config['HOMEHUB_CONFIG']
-    return render_template(
-        'recipes.html',
-        recipes=recipes_list,
-        recipes_json=recipes_dicts,
-        config=config,
-        form_title=rec.title,
-        form_link=rec.link,
-        form_ingredients=rec.ingredients,
-        form_instructions=rec.instructions,
-        form_recipe_id=rec.id,
-        form_tags=rec.tags or '[]',
-    )
+    return _recipe_form(SimpleNamespace(id=rec.id, title=rec.title, link=rec.link or '', ingredients=rec.ingredients or '',
+                                        instructions=rec.instructions or '', tags=stored_tags(rec.tags)))
 
 
 @main_bp.route('/recipes/delete/<int:recipe_id>', methods=['POST'])
@@ -147,10 +93,10 @@ def delete_recipe(recipe_id):
     recipe = db.get_or_404(Recipe, recipe_id)
     user = sanitize_text(request.form['user'])
     if can_modify(user, recipe.creator):
-        trash_recipe(recipe, user, _('%(title)s moved to the trash.', title=recipe.title))
+        trash_recipe(recipe, user, _('%(title)s moved to the trash.', title=plain(recipe.title)))
     else:
         flash(_('Not allowed to delete recipe.'), 'error')
-    return redirect(url_for('main.recipes'))
+    return back_to('main.recipes', 'tag')
 
 
 def trash_recipe(recipe: Recipe, deleted_by: str, message: str | None = None) -> str:

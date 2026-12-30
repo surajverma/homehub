@@ -1,0 +1,68 @@
+{# The charts of a month, drawn as HTML bars and an SVG; the numbers come from app/expense_view.py #}
+{% macro as_table(headers, rows) %}
+<details class="chart-table">
+    <summary class="quiet-summary">{{ _('Show as table') }}</summary>
+    <table><thead><tr>{% for name in headers %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+</details>
+{% endmacro %}
+
+{% macro bar(width, colour, hatched=false) %}<span class="chart-track"><span class="chart-bar {{ 'is-hatched' if hatched }}" style="width: {{ width }}%; --bar: {{ colour }}"></span></span>{% endmacro %}
+
+{% macro by_category(rows, money) %}
+<figure class="chart">
+    <figcaption>{{ _('Spending by category') }}</figcaption>
+    <ul class="chart-rows">
+        {% for name, value, width, colour in rows %}
+        <li class="chart-row"><span class="chart-name" title="{{ name|plain }}">{{ name|plain }}</span>{{ bar(width, colour) }}<span class="chart-amount">{{ money(value) }}</span></li>
+        {% endfor %}
+    </ul>
+</figure>
+{% endmacro %}
+
+{% macro by_person(rows, money) %}
+<figure class="chart">
+    <figcaption>{{ _('Paid and share by person') }}</figcaption>
+    <p class="chart-legend" aria-hidden="true"><span><i class="chart-swatch" style="--bar: var(--muted-text)"></i>{{ _('Paid') }}</span><span><i class="chart-swatch is-hatched" style="--bar: var(--muted-text)"></i>{{ _('Share after splits') }}</span></p>
+    <ul class="chart-rows">
+        {% for name, paid, paid_width, share, share_width in rows %}
+        <li class="chart-row chart-row-pair">
+            <span class="chart-name" title="{{ name|plain }}">{{ name|plain }}</span>
+            {{ bar(paid_width, person_colour(name)) }}<span class="chart-amount"><span class="sr-only">{{ _('Paid') }} </span>{{ money(paid) }}</span>
+            {{ bar(share_width, person_colour(name), true) }}<span class="chart-amount"><span class="sr-only">{{ _('Share after splits') }} </span>{{ money(share) }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</figure>
+{% endmacro %}
+
+{# One column for each day. Today and the highest day are full strength, a day without spending is a faint stub,
+   and a dashed line marks the daily part of the overall budget. #}
+{% macro by_day(chart, money) %}
+{% set width, plot, top = 300, 110, 14 %}
+{% set slot = width / chart.days|length %}
+{% set base = top + plot %}
+<figure class="chart">
+    <figcaption>{{ _('Spending by day') }}</figcaption>
+    <svg viewBox="0 0 {{ width }} {{ base + 24 }}" role="img" aria-label="{{ _('Spending by day') }}">
+        <text x="0" y="9">{{ _('Highest day: %(amount)s', amount=money(chart.most)) }}</text>
+        {% for d in chart.days %}
+        {% set h = [2, d.height * plot]|max %}
+        <g><title>{{ d.date|short_date }}{% if d.today %} ({{ _('today') }}){% endif %}: {{ money(d.value) }}</title>
+            <rect x="{{ loop.index0 * slot }}" y="{{ top }}" width="{{ slot }}" height="{{ plot }}" fill="transparent"/>
+            <rect class="{{ 'day-bar' if d.value else 'day-none' }} {{ 'is-strong' if d.strong }}" x="{{ loop.index0 * slot + 1 }}" y="{{ base - h }}" width="{{ slot - 2 }}" height="{{ h }}" rx="{{ 2 if d.value else 1 }}"/></g>
+        {% if d.today %}<path class="day-today" d="M {{ (loop.index0 + 0.5) * slot - 3 }} {{ base + 21 }} l 3 -4 l 3 4 z"/>{% endif %}
+        {% endfor %}
+        {% if chart.daily_budget %}
+        {% set y = base - chart.budget_height * plot %}
+        <line class="day-budget" x1="0" y1="{{ y }}" x2="{{ width }}" y2="{{ y }}"/>
+        <text class="day-budget-label" x="{{ width }}" y="{{ y - 3 }}" text-anchor="end">{{ _('Daily budget: %(amount)s', amount=money(chart.daily_budget)) }}</text>
+        {% endif %}
+        <line class="day-axis" x1="0" y1="{{ base }}" x2="{{ width }}" y2="{{ base }}"/>
+        {% for n in chart.ticks %}<text x="{{ (n - 0.5) * slot }}" y="{{ base + 13 }}" text-anchor="middle">{{ n }}</text>{% endfor %}
+    </svg>
+    {% set ns = namespace(rows=[]) %}
+    {% for d in chart.days if d.value %}{% set ns.rows = ns.rows + [(d.date|short_date, money(d.value))] %}{% endfor %}
+    {{ as_table([_('Date'), _('Amount')], ns.rows) }}
+</figure>
+{% endmacro %}

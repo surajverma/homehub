@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import re
 
@@ -26,7 +27,7 @@ def compiled_catalogs():
 
 def make_client(tmp_path, monkeypatch, language, password='secret'):
     cfg = tmp_path / 'config.yml'
-    lines = ['instance_name: "Test Hub"', f'password: "{password}"']
+    lines = ['instance_name: "Test Hub"', 'family_members: [Mom]', f'password: "{password}"', 'feature_toggles: {expiry_tracker: true}']
     if language is not None:
         lines.append(f'language: {language}')
     cfg.write_text('\n'.join(lines) + '\n', encoding='utf-8')
@@ -43,6 +44,11 @@ def make_client(tmp_path, monkeypatch, language, password='secret'):
     return app.test_client()
 
 
+def test_language_names_start_with_a_capital_and_keep_the_others():
+    names = i18n.available_languages()
+    assert names['vi'] == 'Tiếng Việt' and names['tr'] == 'Türkçe' and names['en'] == 'English'
+
+
 def test_login_page_in_hindi(tmp_path, monkeypatch):
     client = make_client(tmp_path, monkeypatch, 'hi')
     html = client.get('/login').get_data(as_text=True)
@@ -50,7 +56,7 @@ def test_login_page_in_hindi(tmp_path, monkeypatch):
     assert 'साइन इन करें' in html
     assert 'placeholder="पासवर्ड डालें"' in html
     assert 'Sign in' not in html
-    assert 'family=Noto+Sans+Devanagari:wght@400;600;700&display=swap' in html
+    assert '/static/vendor/noto-sans-devanagari.css' in html and "'Noto Sans Devanagari'" in html
     # Strings used by page scripts reach the browser as JSON
     assert '"lang": "hi"' in html
     assert '"Could not reach the server."' in html
@@ -64,22 +70,36 @@ def test_english_output_is_unchanged(tmp_path, monkeypatch, language):
     client = make_client(tmp_path, monkeypatch, language)
     html = client.get('/login').get_data(as_text=True)
     assert '<html lang="en">' in html
-    assert '<h1 class="page-title mb-1">Sign in</h1>' in html
-    assert '<p class="text-sm text-gray-500 mb-5">This instance requires a password to access.</p>' in html
-    assert '<input type="password" name="password" aria-label="Password" class="w-full" placeholder="Enter password" required>' in html
-    assert 'title="Welcome"><i class="fa-solid fa-house w-5 text-center"></i><span class="nav-label">Welcome</span></a>' in html
+    assert '<h1 class="page-title">Sign in</h1>' in html
+    assert '<p class="page-subtitle mb-4">This instance requires a password to access.</p>' in html
+    assert '<input type="password" name="password" aria-label="Password" class="w-full" placeholder="Enter password" autocomplete="current-password" required autofocus>' in html
     assert ('            If you found this useful, consider <a href="https://ko-fi.com/skv" target="_blank" '
             'rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline" '
             'style="color: var(--primary-text);"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> '
             'buying me a coffee</a>\n        </footer>') in html.replace('\r\n', '\n')
     assert '<p class="text-sm text-gray-600 mb-3">Enter the admin password to continue as Administrator.</p>' in html
-    assert '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">' in html
-    assert 'Noto Sans' not in html
+    assert '/static/vendor/base.css' in html
+    assert 'noto-sans' not in html.lower() and 'Noto Sans' not in html
     # English sends no dictionary: t() falls back to the key
     assert 'window.I18N = {"lang": "en", "messages": {}};' in html
 
     resp = client.post('/login', data={'password': 'wrong'})
     assert 'Invalid password' in resp.get_data(as_text=True)
+
+
+def test_every_language_font_is_bundled():
+    """Fonts come from the app itself: each family needs its npm package, which the CSS build copies."""
+    with open(os.path.join(i18n.BASE_DIR, 'package.json'), encoding='utf-8') as f:
+        packages = json.load(f)['devDependencies']
+    for family in i18n.LANGUAGE_FONTS.values():
+        assert '@fontsource-variable/' + family.lower().replace(' ', '-') in packages
+
+
+def test_pages_load_nothing_from_other_sites(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch, 'hi', password='')
+    for path in ('/', '/shopping', '/recipes', '/expenses'):
+        html = client.get(path).get_data(as_text=True)
+        assert not re.search(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', html), path
 
 
 def test_service_worker_cache_name_follows_language(tmp_path, monkeypatch):
@@ -104,7 +124,7 @@ def test_service_worker_precaches_the_urls_pages_load(tmp_path, monkeypatch):
     monkeypatch.setattr(os.path, 'getmtime', lambda path: 1000)
     sw = client.get('/sw.js').get_data(as_text=True)
     page = client.get('/').get_data(as_text=True)
-    assert '"/static/output.css?v=1000"' in sw and '"/static/js/reminders_api.js?v=1000"' in sw
+    assert '"/static/output.css?v=1000"' in sw and '"/static/js/base/page.js?v=1000"' in sw
     assert '/static/output.css?v=1000' in page
     assert "const CACHE_NAME = 'homehub-v9-en';" in sw
     # A rebuild with new files but the same version: new URLs to precache, same cache
@@ -123,15 +143,13 @@ def test_hindi_catalog_is_valid():
     assert [str(e) for m in catalog if m.id for e in m.check(catalog)] == []
 
 
-def test_home_page_sentence_with_instance_name(tmp_path, monkeypatch):
+def test_home_page_status_labels(tmp_path, monkeypatch):
     hindi = make_client(tmp_path, monkeypatch, 'hi', password='').get('/').get_data(as_text=True)
-    assert 'Test Hub में आपका स्वागत है</h1>' in hindi
     # Stored status values stay English; only the label is translated
-    assert '<option value="Home">घर पर</option>' in hindi
+    assert '<button type="submit" name="status" value="Home">घर पर</button>' in hindi
     english = make_client(tmp_path, monkeypatch, 'en', password='').get('/').get_data(as_text=True)
-    assert 'Welcome to Test Hub</h1>' in english
-    assert '<option value="Home">Home</option>' in english
-    assert '<span><span id="bulkCount">0</span> selected</span>' in english
+    assert '<button type="submit" name="status" value="Home">Home</button>' in english
+    assert '<title>Test Hub</title>' in english
 
 
 def test_page_script_strings_are_found_inside_template_literals():

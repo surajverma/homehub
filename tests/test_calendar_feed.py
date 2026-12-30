@@ -13,6 +13,7 @@ from app import create_app, db
 from app.blueprints import calendar_feed
 from app.models import Reminder, RecurringReminder
 
+HOUSEHOLD_CONFIG = os.path.join(os.path.dirname(__file__), 'household.yml')
 TOKEN = 'test-token-0123456789abcdefghij'
 # The feed window is counted from "today". Tests freeze it, so fixed dates such as
 # 2026-11-20 stay inside the window whatever the real date is.
@@ -24,7 +25,7 @@ _UNSET = object()
 
 
 def write_config(path, token=None, password=None, alerts=_UNSET):
-    with open(config_module.EXAMPLE_CONFIG_PATH, encoding='utf-8') as fh:
+    with open(HOUSEHOLD_CONFIG, encoding='utf-8') as fh:
         cfg = yaml.safe_load(fh)
     if token is not None:
         cfg['calendar_feed'] = {'token': token}

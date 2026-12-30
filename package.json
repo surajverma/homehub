@@ -2,14 +2,23 @@
   "name": "homehub",
   "version": "1.0.0",
   "description": "Family Home Hub - collaborative task and reminder management",
+  "private": true,
   "scripts": {
-    "build:css": "tailwindcss -i ./static/input.css -o ./static/output.css --minify",
-    "watch:css": "tailwindcss -i ./static/input.css -o ./static/output.css --watch"
+    "build:vendor": "node scripts/copy-vendor.mjs",
+    "build:css": "npm run build:vendor && tailwindcss -i ./static/input.css -o ./static/output.css --minify",
+    "watch:css": "npm run build:vendor && tailwindcss -i ./static/input.css -o ./static/output.css --watch"
   },
   "keywords": ["flask", "family", "hub"],
   "author": "surajverma",
   "license": "MIT",
   "devDependencies": {
-    "tailwindcss": "^3.4.19"
+    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/noto-sans-devanagari": "6.0.0",
+    "@fontsource-variable/noto-sans-sc": "6.0.0",
+    "@fontsource-variable/noto-sans-thai": "6.0.0",
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "htmx.org": "4.0.2",
+    "tailwindcss": "^4.3.5"
   }
 }

@@ -1,6 +1,6 @@
 from flask import Flask, session
 from flask_sqlalchemy import SQLAlchemy
-from .config import load_config, upload_limit_bytes
+from .config import CONFIG_PATH, load_config, upload_limit_bytes
 import logging
 import os
 import secrets
@@ -84,9 +84,8 @@ def create_app(test_config: dict | None = None):
     # Lax keeps the session cookie off requests that other sites make in the background.
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
-    # Load config.yml
+    # Load config.yml; what was saved in the app joins it below, once the database is ready
     app.config['HOMEHUB_CONFIG'] = load_config()
-    app.config['MAX_CONTENT_LENGTH'] = upload_limit_bytes(app.config['HOMEHUB_CONFIG'])
 
     # Allow tests to override configuration (database, testing flag, etc.)
     if test_config:
@@ -96,6 +95,12 @@ def create_app(test_config: dict | None = None):
 
     from . import i18n
     i18n.init_app(app)
+
+    from . import pages
+    pages.init_app(app)
+
+    from . import web_speed
+    web_speed.init_app(app)
 
     # Ensure models are imported before creating tables
     with app.app_context():
@@ -109,6 +114,14 @@ def create_app(test_config: dict | None = None):
         if not app.config.get('TESTING'):
             from . import migrations
             migrations.run(db_path, pdf_dir=pdfs_dir)
+        from . import settings
+        if 'HOMEHUB_CONFIG' not in (test_config or {}):
+            settings.refresh()
+            settings.remember_file(app.config['HOMEHUB_CONFIG'])
+            if settings.file_is_gone():
+                app.logger.warning('HomeHub used a config.yml before, and it is missing now (%s). '
+                                   'Put it back and restart.', CONFIG_PATH)
+        app.config['MAX_CONTENT_LENGTH'] = upload_limit_bytes(app.config['HOMEHUB_CONFIG'])
 
     from .blueprints import main_bp
     from . import undo  # noqa: F401 registers the /undo route
@@ -117,6 +130,8 @@ def create_app(test_config: dict | None = None):
     # Register modular route modules to attach endpoints to main_bp
     from .blueprints import auth  # noqa: F401
     from .blueprints import dashboard  # noqa: F401
+    from .blueprints import home  # noqa: F401
+    from .blueprints import calendar_page  # noqa: F401
     from .blueprints import notes  # noqa: F401
     from .blueprints import uploads  # noqa: F401
     from .blueprints import shortener  # noqa: F401
@@ -131,7 +146,10 @@ def create_app(test_config: dict | None = None):
     from .blueprints import weather  # noqa: F401
     from .blueprints import backups  # noqa: F401
     from .blueprints import calendar_feed  # noqa: F401
+    from .blueprints import search  # noqa: F401
     from .blueprints import api_admin  # noqa: F401
+    from .blueprints import setup  # noqa: F401
+    from .blueprints import settings as _settings_page  # noqa: F401
     app.register_blueprint(main_bp)
     from . import api as _api
     _api.init_app(app)
@@ -164,17 +182,20 @@ def create_app(test_config: dict | None = None):
     user_param_endpoints = {
         'main.backups_page', 'main.restore_preview', 'main.restore_upload_preview',
         'main.edit_chore', 'main.edit_recipe', 'main.api_access_page', 'main.api_access_activity',
+        'main.settings_page', 'main.save_settings', 'main.rename_member', 'main.new_feed_link',
     }
 
     @app.context_processor
     def inject_auth_state():
         from flask import request
-        from . import admin as _admin
+        from . import admin as _admin, settings as _settings
+        from .rename import earlier_names
         return {
-            'is_authed': bool(session.get('authed')),
+            'is_authed': _settings.is_signed_in(),
             'admin_password_enabled': _admin.admin_password_enabled(),
             'admin_unlocked': _admin.admin_unlocked(),
             'keeps_user_param': request.endpoint in user_param_endpoints,
+            'earlier_names': earlier_names(app.config['HOMEHUB_CONFIG']),
         }
 
     @app.cli.command('set-admin-password')

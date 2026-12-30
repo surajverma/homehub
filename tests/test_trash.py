@@ -145,8 +145,8 @@ def test_page_lists_newest_first_and_filters_by_module(home):
     assert body.index('Call plumber') < body.index('Eggs') < body.index('Milk')
     assert 'Deleted by Priya' in body and '7 days left' in body
     body = home.client.get('/trash?module=shopping').get_data(as_text=True)
-    assert 'Milk' in body and 'Shopping List · ' not in body and 'Eggs' in body and 'Call plumber' not in body
-    assert 'aria-current="page"' in body and 'Back to Shopping List' in body
+    assert 'Milk' in body and '<span>Shopping</span>' not in body and 'Eggs' in body and 'Call plumber' not in body
+    assert 'class="chip" aria-current="true"' in body and 'Back to Shopping' in body
     # An unknown module shows everything
     assert 'Call plumber' in home.client.get('/trash?module=nope').get_data(as_text=True)
 
@@ -157,13 +157,12 @@ def test_page_is_for_everyone_and_in_the_sidebar(home):
     assert 'Nothing here' in home.client.get('/trash').get_data(as_text=True)
 
 
-def test_trash_page_follows_a_user_switch():
-    """Switching user in the top bar fires user-switched; the page re-checks who may restore without a reload."""
-    import os
-    from app import config as config_module
-    with open(os.path.join(config_module.BASE_DIR, 'static', 'js', 'pages', 'trash.js'), encoding='utf-8') as f:
-        script = f.read()
-    assert "addEventListener('user-switched'" in script
+def test_trash_page_follows_a_user_switch(home):
+    """The page marks who may restore each entry (data-owner), which app.js applies again when the user changes."""
+    home.client.post(f'/shopping/delete/{add_shopping(home)}', data={'user': 'Priya'})
+    body = home.client.get('/trash').get_data(as_text=True)
+    assert re.search(r'trash-actions[^>]*data-owner="Priya"', body)
+    assert 'data-not-owner="Priya" hidden>Only Priya or the admin can restore this.' in body
 
 
 @pytest.mark.parametrize('page, module', [('/shopping', 'shopping'), ('/notes', 'notes'), ('/recipes', 'recipes'),
@@ -542,7 +541,7 @@ def test_reminders_trashed_before_the_upgrade_can_be_restored(tmp_path, monkeypa
         assert abs((entry.expires_at - (deleted + timedelta(days=7))).total_seconds()) < 1
         entry_id = entry.id
     body = client.get('/trash').get_data(as_text=True)
-    assert 'Deleted at ' in body and '5 days left' in body
+    assert 'Deleted ' in body and '5 days left' in body
     trash_action(client, entry_id, 'restore', {'user': 'Dad'})
     with app.app_context():
         r = db.session.get(Reminder, rid)

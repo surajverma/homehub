@@ -129,7 +129,7 @@ def test_mcp_lists_the_deletes_as_destructive(home, deleter):
     tools = {t['name']: t for t in home.post('/mcp', deleter, json=body, headers=headers).get_json()['result']['tools']}
     destructive = sorted(n for n, t in tools.items() if t['annotations'].get('destructiveHint'))
     assert destructive == ['chores_delete', 'expenses_delete', 'expiry_delete', 'notes_delete', 'recipes_delete',
-                           'reminders_trash', 'shopping_delete']
+                           'reminders_delete', 'shopping_delete']
     item = home.post('/shopping', deleter, json={'item': 'Milk', 'by': 'Priya'}).get_json()
     body = {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
             'params': {'name': 'shopping_delete', 'arguments': {'item_id': item['id'], 'by': 'Priya'}}}
@@ -175,7 +175,7 @@ def test_existing_tokens_keep_deleting_reminders_only(home, name):
     headers = {'Accept': 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18'}
     tools = home.post('/mcp', secret, json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, headers=headers).get_json()
     names = [t['name'] for t in tools['result']['tools']]
-    assert 'reminders_trash' in names and 'shopping_delete' not in names and 'notes_delete' not in names
+    assert 'reminders_delete' in names and 'shopping_delete' not in names and 'notes_delete' not in names
 
 
 def test_new_tokens_delete_in_every_tool_they_can_write(home, deleter):

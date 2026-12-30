@@ -163,7 +163,7 @@ def test_weather_switched_off(home, calls):
     secret = home.token('Hermes', weather='read', notice='read')
     home.set(weather={**PLACE, 'enabled': False})
     resp = home.get('/weather', secret)
-    assert resp.status_code == 404 and resp.get_json()['message'] == 'Weather is switched off in config.yml.'
+    assert resp.status_code == 404 and resp.get_json()['message'] == 'Weather is switched off in the settings.'
     assert 'weather' not in home.get('/', secret).get_json()['tools']
     assert calls == []
 

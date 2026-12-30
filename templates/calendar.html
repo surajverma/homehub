@@ -1,0 +1,192 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block heading %}{{ _('Calendar') }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('main.calendar_page', add=1) }}" hx-boost="true" class="btn btn-primary" id="addReminder"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ _('Add reminder') }}</span></a>
+{% endblock %}
+
+{# The colour of an event: its category's from config.yml, else the one for its kind #}
+{% macro colour(event) %}--kind: {{ (categories.get(event.category) or (none, none))[1] or 'var(--kind-%s)'|format(event.kind) }}{% endmacro %}
+
+{% macro times(event) %}
+{% set row = event.row %}
+{% if event.last_day and event.last_day > event.day %}
+<span>{{ event.day|day_name }}{% if event.time %}, {{ event.time|time_of_day }}{% endif %} – {{ event.last_day|day_name }}{% if row.end_time %}, {{ row.end_time|time_of_day }}{% endif %}</span>
+{% elif event.time %}
+<span>{{ event.time|time_of_day }}{% if not event.repeating and row.end_time %} – {{ row.end_time|time_of_day }}{% endif %}</span>
+{% elif event.kind == 'reminder' and not event.repeating %}
+<span>{{ _('All day') }}</span>
+{% endif %}
+{% endmacro %}
+
+{% macro row(event, group, done=false) %}
+{% set r = event.row %}
+{% set title = event.title|plain %}
+{% set id = '%s-%s%s'|format(event.kind, 'r' if event.repeating and event.kind == 'reminder' else '', r.id) %}
+<li class="row row-top" id="{{ group }}-{{ id }}" {% if event.kind == 'reminder' and not event.repeating and not done %}data-drag="{{ r.id }}" data-drag-owner="{{ event.owner }}"{% endif %}>
+    {% if event.kind == 'chore' and not event.ticked %}
+    {{ ui.check(url_for('main.toggle_chore', chore_id=r.id), false, _('Mark completed: %(item)s', item=title)) }}
+    {% elif event.repeating %}
+    <span class="row-dot" style="{{ colour(event) }}"></span>
+    {% elif selecting %}
+    <input type="checkbox" name="ids" value="{{ r.id }}" form="bulkDelete" class="row-select" data-owner="{{ event.owner }}" aria-label="{{ _('Select %(item)s', item=title) }}">
+    <span class="row-dot" style="{{ colour(event) }}" data-not-owner="{{ event.owner }}"></span>
+    {% else %}
+    <form method="POST" action="{{ url_for('main.toggle_reminder', reminder_id=r.id) }}" hx-boost="true" class="row-check" data-owner="{{ event.owner }}">
+        {{ ui.user_field() }}<input type="hidden" name="done" value="{{ 0 if done else 1 }}">
+        {{ ui.check_button(done, _('Undo completed: %(item)s', item=title) if done else _('Mark completed: %(item)s', item=title)) }}
+    </form>
+    <span class="row-dot" style="{{ colour(event) }}" data-not-owner="{{ event.owner }}"></span>
+    {% endif %}
+    <div class="row-main">
+        <p class="row-title {{ 'is-done' if done }}">{% if event.kind == 'chore' %}<a href="/chores">{{ title }}</a>{% else %}{{ title }}{% endif %}</p>
+        <div class="row-meta">
+            {%- if group in ('coming', 'found') and event.last_day <= event.day %}<span>{{ event.day|day_name }}</span>{% endif %}
+            {{- times(event) }}
+            {%- if event.kind == 'chore' %}<span>{{ _('Chore') }}</span>{% endif %}
+            {%- if event.repeating %}<span><i class="fa-solid fa-repeat" aria-hidden="true"></i> {% if event.kind == 'reminder' %}{{ r|repeats }}{% if r.end_date %}, {{ _('until %(date)s', date=r.end_date|day_name) }}{% endif %}{% else %}{{ _('Repeats') }}{% endif %}</span>{% endif %}
+            {%- if event.owner %}{{ ui.person(event.owner) }}{% endif %}
+            {%- if categories.get(event.category) %}<span class="category" style="{{ colour(event) }}"><i class="category-dot"></i>{{ categories[event.category][0] }}</span>{% endif %}
+        </div>
+        {% if event.kind == 'reminder' and r.description %}<p class="row-note">{{ r.description|plain }}</p>{% endif %}
+    </div>
+    {% if event.kind == 'reminder' and not selecting %}
+    <div class="row-actions">
+        {% if event.repeating %}
+        {% set ended = r.end_date and r.end_date < today %}
+        {{ ui.edit_link(address(rule=r.id), event.owner, _('Edit %(item)s', item=title)) }}
+        {{ ui.delete_form(url_for('main.delete_recurring_reminder', rule_id=r.id), event.owner,
+            _('This recurring reminder has already ended. Deleting it also removes its past dates from the calendar.') if ended
+            else _('Dates from today onwards are removed. Earlier dates stay on the calendar.') if r.start_date and r.start_date < today
+            else _('All its dates are removed.'), _('Delete %(item)s', item=title), title=_('Delete this recurring reminder?')) }}
+        {% else %}
+        {% if not done %}{{ ui.edit_link(address(edit=r.id), event.owner, _('Edit %(item)s', item=title)) }}{% endif %}
+        {{ ui.delete_form(url_for('main.delete_reminder', reminder_id=r.id), event.owner, _('Delete this reminder?'), _('Delete %(item)s', item=title)) }}
+        {% endif %}
+    </div>
+    {% endif %}
+</li>
+{% endmacro %}
+
+{% macro reminder_form() %}
+{% set editing = form.id or form.rule_id %}
+<form method="POST" action="/calendar" hx-boost="true" class="card add-card" id="reminderForm-{{ form.id or '' }}-{{ form.rule_id or '' }}" {% if editing %}data-owner="{{ form.owner or '' }}"{% endif %}
+    {%- if form.rule_id %} data-confirm-title="{{ _('Save changes to this recurring reminder?') }}" data-confirm-action="{{ _('Save changes') }}" data-confirm-style="plain"
+    data-confirm="{{ _('The changes apply from today. Earlier dates stay as they are.') if form.started else _('The changes apply to all its dates.') }}"
+    data-confirm-single="{{ _('The recurring reminder is removed with all its dates, past ones included. Only the single reminder stays.') }}"{% endif %}>
+    <h2 class="section-title mb-3">{{ _('Edit reminder') if editing else _('Add a reminder') }}</h2>
+    {{ ui.user_field() }}
+    <input type="hidden" name="id" value="{{ form.id or '' }}"><input type="hidden" name="rule_id" value="{{ form.rule_id or '' }}">
+    <div class="grid gap-2.5">
+        <label><span class="field-label">{{ _('Title') }}</span><input type="text" name="title" value="{{ form.title|plain }}" maxlength="250" required autofocus autocomplete="off" class="w-full"></label>
+        <div class="grid grid-cols-2 gap-2.5">
+            <label><span class="field-label">{{ _('Date') }}</span><input type="date" name="date" value="{{ form.date }}" required class="w-full"></label>
+            <label><span class="field-label">{{ _('Time (optional)') }}</span><input type="time" name="time" value="{{ form.time or '' }}" class="w-full"></label>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="repeats" value="1" {{ 'checked' if form.repeats }}>{{ _('Repeats') }}</label>
+        <div class="only-repeat grid grid-cols-2 gap-2.5">
+            <label><span class="field-label">{{ _('Repeat this every') }}</span><input type="number" name="interval" min="1" max="999" value="{{ form.interval }}" class="w-full"></label>
+            <label><span class="field-label">{{ _('Unit') }}</span><select name="unit" class="w-full">
+                {% for value, label in [('day', _('day')), ('week', _('week')), ('month', _('month')), ('year', _('year'))] %}<option value="{{ value }}" {{ 'selected' if form.unit == value }}>{{ label }}</option>{% endfor %}
+            </select></label>
+            <label class="col-span-2"><span class="field-label">{{ _('Last date (optional)') }}</span><input type="date" name="until" value="{{ form.until or '' }}" class="w-full"></label>
+        </div>
+        <details class="only-once" {{ 'open' if form.end_date or form.end_time }}>
+            <summary class="quiet-summary">{{ _('Add an end') }}</summary>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <label><span class="field-label">{{ _('End date') }}</span><input type="date" name="end_date" value="{{ form.end_date or '' }}" class="w-full"></label>
+                <label><span class="field-label">{{ _('End time') }}</span><input type="time" name="end_time" value="{{ form.end_time or '' }}" class="w-full"></label>
+            </div>
+        </details>
+        {% if categories %}
+        <label><span class="field-label">{{ _('Category') }}</span><select name="category" class="w-full"><option value="">{{ _('(No category)') }}</option>{% for key, (label, _colour) in categories.items() %}<option value="{{ key }}" {{ 'selected' if form.category == key }}>{{ label }}</option>{% endfor %}</select></label>
+        {% endif %}
+        <label><span class="field-label">{{ _('Description') }}</span><textarea name="description" rows="2" class="w-full">{{ form.description|plain }}</textarea></label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _('Save') if editing else _('Add') }}</button>
+        <a href="{{ address() }}" hx-boost="true" class="btn btn-ghost">{{ _('Cancel') }}</a>
+    </div>
+</form>
+{% endmacro %}
+
+{% block content %}
+<div class="calendar-grid">
+    <section class="card" aria-label="{{ month|month_name }}">
+        <div class="card-head month-nav">
+            <h2 class="section-title relative"><button type="button" id="calLabel" class="month-picker-label" data-month="{{ month }}" title="{{ _('Choose month and year') }}">{{ month|month_name }}</button></h2>
+            <a href="{{ address(date=none, month=none) }}" hx-boost="true" class="btn btn-secondary btn-sm" id="calToday">{{ _('Today') }}</a>
+            <a href="{{ address(date=none, month=previous_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" id="calPrev" aria-label="{{ _('Previous month') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+            <a href="{{ address(date=none, month=next_month) }}" hx-boost="true" class="btn btn-ghost btn-icon" id="calNext" aria-label="{{ _('Next month') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="month" id="calendar">
+            {% for name in weekdays %}<span class="month-weekday" aria-hidden="true">{{ name }}</span>{% endfor %}
+            {% for week in weeks %}{% for date in week %}
+            {% set events = events_on[date] %}
+            <a href="{{ address(date=date, month=month if date.month != month.month else none) }}" hx-boost="true" draggable="false" data-date="{{ date }}" class="month-day {{ 'is-other' if date.month != month.month }} {{ 'is-selected' if view == 'day' and date == day else 'is-in-view' if view == 'week' and view_start <= date <= view_end }}" {% if date == today %}aria-current="date"{% endif %} aria-label="{{ date|full_date }}{% if events %}, {{ ngettext('%(num)s entry', '%(num)s entries', events|length) }}{% endif %}">
+                <span class="month-number">{{ date.day }}</span>
+                {% for event in events[:3 if events|length <= 3 else 2] %}
+                <span class="month-event" style="{{ colour(event) }}" {% if event.kind == 'reminder' and not event.repeating %}data-drag="{{ event.row.id }}" data-drag-owner="{{ event.owner }}"{% endif %}><span>{{ event.title|plain }}</span></span>
+                {% endfor %}
+                {% if events|length > 3 %}<span class="month-more"><span>{{ _('+%(count)s more', count=events|length - 2) }}</span></span>{% endif %}
+            </a>
+            {% endfor %}{% endfor %}
+        </div>
+        <form method="POST" id="moveReminder" hx-boost="true" hidden>{{ ui.user_field() }}<input type="hidden" name="date"></form>
+    </section>
+
+    <div class="calendar-side">
+        {% if form %}{{ reminder_form() }}{% endif %}
+        <section class="card" id="agenda" aria-labelledby="agendaTitle">
+            <div class="card-head">
+                <h2 class="section-title" id="agendaTitle">{% if query %}{{ _('Results for “%(text)s”', text=query|plain) }}{% elif view == 'day' %}{{ day|day_name }}{% elif view == 'week' %}{{ view_start|short_date }} – {{ view_end|short_date }}{% else %}{{ month|month_name }}{% endif %}</h2>
+                <nav class="segmented" aria-label="{{ _('Show') }}">
+                    {% for key, label in [('day', _('Day')), ('week', _('Week')), ('month', _('Month'))] %}<a href="{{ address(view=key, q=none) }}" hx-boost="true" {% if key == view and not query %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+                </nav>
+            </div>
+            <div class="agenda-tools">
+                <form method="GET" action="/calendar" hx-boost="true" role="search" class="flex-1">
+                    <input type="hidden" name="date" value="{{ day }}">
+                    <input type="search" name="q" value="{{ query|plain }}" class="w-full" aria-label="{{ _('Search reminders') }}" placeholder="{{ _('Search reminders') }}">
+                </form>
+                <a href="{{ address(select=none if selecting else 1) }}" hx-boost="true" class="btn btn-ghost btn-icon" title="{{ _('Select several') }}" aria-label="{{ _('Select several') }}" {% if selecting %}aria-current="true"{% endif %}><i class="fa-solid fa-list-check" aria-hidden="true"></i></a>
+                <a href="{{ url_for('main.trash_page', module='reminders') }}" id="trashLink" class="btn btn-ghost btn-icon" title="{{ _('Trash') }}" aria-label="{{ _('Trash') }}"><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i></a>
+            </div>
+            {% if category or counts.values()|sum %}
+            <nav class="chips px-5" aria-label="{{ _('Filter by category') }}">
+                {% for key, (label, _colour) in categories.items() %}{% if counts[key] or key == category %}
+                <a href="{{ address(cat=none if key == category else key) }}" hx-boost="true" class="category category-link" style="--kind: {{ _colour or 'var(--kind-reminder)' }}" {% if key == category %}aria-current="true"{% endif %}><i class="category-dot"></i>{{ label }} <span class="tag-count">{{ counts[key] }}</span></a>
+                {% endif %}{% endfor %}
+            </nav>
+            {% endif %}
+            {% if selecting %}
+            <form method="POST" action="{{ url_for('main.delete_reminders_bulk') }}" hx-boost="true" id="bulkDelete" class="bulk-bar" data-confirm="{{ _('Move the selected reminders to the trash?') }}">
+                {{ ui.user_field() }}
+                <button type="submit" class="btn btn-danger btn-sm">{{ _('Delete selected') }}</button>
+                <a href="{{ address() }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Cancel') }}</a>
+            </form>
+            {% endif %}
+            {% for key, date, events in groups %}
+            {% if key != 'day' or view != 'day' %}
+            <h3 class="group-label">{% if key == 'repeating' %}{{ _('Repeating') }}{% elif key == 'coming' %}{{ _('Coming up') }}{% elif key == 'found' %}{{ _('Reminders') }}{% else %}{{ date|day_name }}{% endif %}</h3>
+            {% endif %}
+            <ul class="rows" id="agenda-{{ key }}{{ '-%s'|format(date) if date }}">{% for event in events %}{{ row(event, key) }}{% endfor %}</ul>
+            {% endfor %}
+            {% if not groups or (view == 'day' and not query and groups[0][0] == 'coming') %}
+            <div class="empty {{ 'order-first' if groups }}"><p>{{ _('No reminders') }}</p></div>
+            {% endif %}
+            {% if done %}
+            <details class="agenda-done">
+                <summary class="quiet-summary">{{ _('Completed (%(count)s)', count=done|length) }}</summary>
+                <ul class="rows" id="agenda-done">{% for event in done %}{{ row(event, 'done', done=true) }}{% endfor %}</ul>
+            </details>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('js/month-picker.js') }}"></script>
+<script src="{{ asset_url('js/pages/calendar.js') }}"></script>
+{% endblock %}

@@ -2,20 +2,20 @@
 
 This file is for anyone changing HomeHub, people and coding agents alike. Read it before you open a pull request.
 
-HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja templates and Tailwind 3, shipped as a Docker image. It runs on a home network for one household, and people upgrade by pulling a new image over their existing data. Most rules below exist to keep those upgrades safe.
+HomeHub is a self-hosted family app: Flask, SQLAlchemy on SQLite, Jinja templates and Tailwind 4, shipped as a Docker image. It runs on a home network for one household, and people upgrade by pulling a new image over their existing data. Most rules below exist to keep those upgrades safe.
 
 ## Layout
 
-- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `admin.py` and `i18n.py`.
+- `app/` holds the application: `blueprints/` for the pages, `api/` for the token-protected JSON API under `/api/v1` (including the MCP endpoint), `models.py`, `migrations.py`, `security.py`, `pages.py` (what every page shares), `admin.py`, `settings.py` (with `config.py`: the household's settings) and `i18n.py`.
 - `templates/` holds the Jinja pages and `static/js/` the page scripts.
 - `translations/` holds one `messages.po` per language and the `messages.pot` template.
-- `docs/` holds the API guide (`api.md`), the generated `openapi.json` and the calendar feed guide.
+- `docs/` holds the design rules (`design-rules.md`), the API guide (`api.md`), the generated `openapi.json` and the calendar feed guide.
 - `tests/` holds the pytest suite.
 
 ## Running it
 
-- `config.yml` is gitignored. Without it, `python run.py` runs on the defaults from `config-example.yml`, and the tests always use their own temporary copy of `config-example.yml`. Copy `config-example.yml` to `config.yml` when you want to customise a local instance.
-- With Docker: copy `config-example.yml` to `config.yml` **before** the first `docker compose up -d`. Compose mounts that path, and if the file is missing Docker creates a folder named `config.yml` in its place. If that happened, stop the container, delete the folder, copy the file and start again.
+- `config.yml` is optional and gitignored. Without it, a new `python run.py` starts with the setup screen. The tests run on `tests/household.yml`, never on your own file.
+- With Docker, a `config.yml` has to be there **before** `docker compose up -d`. If it is missing, Docker creates a folder of that name, which HomeHub treats as no file. After adding or removing the file, run `docker compose down` and `up -d`: a `restart` fails, because a container cannot swap a file for a folder.
 - To try local code changes in Docker, build the image from the checkout with a `compose.override.yml` next to `compose.yml` (it is gitignored, and Compose reads it automatically):
 
   ```yaml
@@ -48,13 +48,17 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 - Migrations must be additive and safe to run again. Do not rename, drop or change the type of a column. A column the code no longer needs stays in the table; leave a comment on its model field saying it is unused or what it is still kept for (see `Reminder.deleted_at`).
 - One exception: a table may be rebuilt to change what SQLite cannot `ALTER`, such as `AUTOINCREMENT`. Do it only through `use_autoincrement`-style code in `app/migrations.py`: one transaction per table; every column, value, default, index and foreign key kept; skipped when already done; and a test in `tests/test_migrations.py` that upgrades an old database, runs it twice, and makes the rebuild fail part way.
 - Deleting something a person made (a reminder, an item, a note, an expense...) goes through the shared trash (`app/undo.py`, `app/trash.py`), so it can be undone and restored for 7 days. The API and MCP never delete for good. A new module with deletable records joins the trash, and its table uses `AUTOINCREMENT` (`__table_args__ = TRASHABLE` in `app/models.py`), so an id is never handed out twice.
-- A new `config.yml` key needs a default in code and an entry in `config-example.yml`. An existing `config.yml` without the key must keep working.
+- A new setting needs a default in `app/config.py`, a field on the settings page (`app/blueprints/settings.py`) and a line in `config-example.yml`, commented out with one `#` (`##` is for explanation). An existing `config.yml` without the key must keep working.
+- Settings go through `app/settings.py`, one by one: `config.yml`, then what the settings page saved, then the default. The file always wins, and the page shows its settings as read-only.
+- A column that holds a person's name (who added it, who paid, whose status) goes in `NAME_COLUMNS` in `app/rename.py`, so renaming that person changes it too. Any other new text column goes in the list in `tests/test_rename.py`, which fails until every text column is in one of the two. Typed text and tags are never changed by a rename.
+- The setup screen appears only when there are no saved settings, no data and no `config.yml` that lists `family_members`. It asks for what the file does not set, after the site password if that is in the file. An install that loses its `config.yml` must never see it, and stays locked if the site password was in that file (`settings.is_locked`). `NO_FILE_SETTINGS` in `app/config.py` is what old installs without a file run on; do not change it.
 
 ## Text and translations
 
 - Every piece of text a user sees is translatable. In Python and templates wrap it in `_()`, or `ngettext()` for counts. In `static/js` use `t('text', {params})`, `th()` when the result goes into an HTML string, `tn(one, other, count)` for counts and `tc('context', 'text')` when one English word needs different translations.
 - A sentence with a name, number or link in it is one string with a placeholder, never pieces glued together, so each language can put the value where its grammar needs it.
 - After adding or changing text, run `flask translations update` to refresh `messages.pot` and every `messages.po`. Leave new `msgstr` entries empty unless you are a translator for that language; untranslated text falls back to English. The maintainer fills in the Hindi before each release; the tests only check that existing translations keep their placeholders.
+- Do not reword existing text just for style: every changed text drops out of all the translations. When only its capitals, punctuation or placeholder format must change, carry the existing translations over to the new text in every `messages.po`, adjusted the same way. When the meaning or the wording changes, leave them empty for the translators.
 - The compiled `.mo` files are build output and are not committed.
 - What people type into HomeHub (notes, chores, names) is never translated.
 
@@ -63,8 +67,8 @@ The goal: people upgrade by pulling the new image and starting it. Nothing else,
 These follow the rules in issue #81:
 
 - Comment on #81 with your language before starting, so two people do not translate the same one.
-- The PR changes only `translations/<code>/LC_MESSAGES/messages.po`, adds that language's row to the Supported languages table in the README, and, only for a script that is not Latin, Cyrillic or Greek, adds one line to `LANGUAGE_FONTS` in `app/i18n.py`.
-- Do not edit `config-example.yml` or the config sample in the README.
+- The PR changes only `translations/<code>/LC_MESSAGES/messages.po`, adds that language's row to the Supported languages table in the README, and, only for a script that is not Latin, Cyrillic or Greek, adds one line to `LANGUAGE_FONTS` in `app/i18n.py` and the matching `@fontsource-variable/...` package to `package.json`.
+- Do not edit `config-example.yml` or `docs/config.md`.
 - Write "Part of #81" in the description, not "Closes #81".
 - Keep placeholders such as `%(name)s` and `{count}` exactly as they are, and add no links or HTML. `tests/test_i18n.py` checks both. One exception: a plural form may leave out the number (`%(num)s`, `%(num)d` or `{count}`) when the wording already says it, as in "one day left". Every other placeholder must stay.
 - Partial translations are welcome. Right-to-left languages are not supported yet.
@@ -98,13 +102,15 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Front end
 
-- Tailwind 3. Dark mode is switched on by `data-theme="dark"` on `<html>` (`darkMode: ['selector', '[data-theme="dark"]']` in `tailwind.config.js`), not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
-- `static/output.css` is built by `npm run build:css` and is not committed.
+- [docs/design-rules.md](docs/design-rules.md) says how pages are built and how they update without a reload (htmx). Follow it for every new or changed page.
+- Tailwind 4, set up in `static/input.css` (there is no `tailwind.config.js`). Dark mode is switched on by `data-theme="dark"` on `<html>`, not by a `dark` class. New UI needs `dark:` variants matching the markup around it and must work at phone width.
+- `npm run build:css` builds `static/output.css` and copies the fonts, icons and htmx from npm packages to `static/vendor/` (`scripts/copy-vendor.mjs`). Neither is committed. Pages load nothing from other sites.
+- Link static files with `asset_url(...)`, never `url_for('static', ...)`: browsers keep versioned files for good, so a plain URL would go stale or be fetched again each time.
 
 ## Files that must not be committed
 
 - `compose.yml` is the published config and points at `ghcr.io/surajverma/homehub:latest`. Do not commit a switch to a local build (such as uncommenting `build: .`) or other local edits to it; local settings go in the gitignored `compose.override.yml`.
-- `config.yml`, `.env`, `data/`, `uploads/`, `media/`, `pdfs/`, compiled `.mo` files and `static/output.css` are local data or build output.
+- `config.yml`, `.env`, `data/`, `uploads/`, `media/`, `pdfs/`, compiled `.mo` files, `static/output.css` and `static/vendor/` are local data or build output.
 
 ## Reviewing a change
 

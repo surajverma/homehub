@@ -143,9 +143,9 @@ def test_old_javascript_recipe_link_is_not_shown(app, client):
         db.session.add(Recipe(title='Old', link='JavaScript:alert(1)', ingredients='x', instructions='y', creator='Alice'))
         db.session.add(Recipe(title='Good', link='https://example.com/soup', ingredients='x', instructions='y', creator='Alice'))
         db.session.commit()
-    page = client.get('/recipes').get_data(as_text=True)
-    assert 'alert(1)' not in page
-    assert 'https://example.com/soup' in page
+    pages = [client.get(f'/recipes?open={rid}').get_data(as_text=True) for rid in (1, 2)]
+    assert 'Old' in pages[0] and 'alert(1)' not in ''.join(pages)
+    assert 'https://example.com/soup' in pages[1]
 
 
 @pytest.mark.parametrize('url', ['https://example.com/clip.mp4', 'https://tinyurl.com/abc123'])

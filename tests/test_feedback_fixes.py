@@ -122,8 +122,7 @@ def entry_count(client):
     ({'amount': '', 'quantity': '2', 'unit_price': '0'}, 'Amount must be greater than zero.'),
 ])
 def test_expense_with_zero_amount_or_quantity_is_rejected(client, fields, message):
-    add_expense(client, **fields)
-    assert flashes(client) == [message]
+    assert message in add_expense(client, **fields).text
     assert entry_count(client) == 0
 
 
@@ -142,10 +141,10 @@ def test_editing_an_expense_to_zero_is_rejected_and_old_zero_rows_can_be_fixed(c
     # It still shows up
     month = client.get(f'/api/expenses/month?year={TODAY.year}&month={TODAY.month}').get_json()
     assert month['by_date'][TODAY.isoformat()]['entries'][0]['title'] == 'Old'
-    client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '0'})
-    assert flashes(client) == ['Quantity must be greater than zero.']
-    client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '1'})
-    assert flashes(client) == ['Amount must be greater than zero.']
+    resp = client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '0'})
+    assert 'Quantity must be greater than zero.' in resp.text
+    resp = client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Old', 'amount': '0', 'quantity': '1'})
+    assert 'Amount must be greater than zero.' in resp.text
     client.post(f'/expenses/edit/{eid}', data={'user': 'Mom', 'title': 'Fixed', 'amount': '12', 'quantity': '1'})
     with client.application.app_context():
         entry = db.session.get(ExpenseEntry, eid)
@@ -201,12 +200,12 @@ def test_ticking_a_recurring_chore_again_takes_the_tick_back(client):
     client.post(f'/chores/toggle/{cid}')
     assert state(client) == (TODAY + timedelta(days=1), False)
     page = client.get('/chores').get_data(as_text=True)
-    assert 'Done. Next due on ' + (TODAY + timedelta(days=1)).isoformat() in page
+    assert 'Done. Next due: Tomorrow' in page
     assert 'class="check-btn is-checked"' in page
     flashes(client)
     # A second tap does not move it another day ahead
     client.post(f'/chores/toggle/{cid}')
-    assert flashes(client) == [f'Water plants is open again. Due on {TODAY.isoformat()}.']
+    assert flashes(client) == [f'Water plants is open again. Due: Today.']
     assert state(client) == (TODAY, False)
     assert 'class="check-btn "' in client.get('/chores').get_data(as_text=True)
 
@@ -235,13 +234,13 @@ def test_last_date_of_a_recurring_chore_shows_as_completed(client):
     assert state(client) == (TODAY, True)
     page = client.get('/chores').get_data(as_text=True)
     assert 'Completed. That was its last date.' in page
-    assert 'Next due on' not in page
+    assert 'Next due' not in page
     # Still completed on a later load
     assert state(client) == (TODAY, True)
     # Tapping it again opens it up
     client.post(f'/chores/toggle/{cid}')
     assert state(client) == (TODAY, False)
-    assert 'Next due on ' + TODAY.isoformat() in client.get('/chores').get_data(as_text=True)
+    assert 'Due: Today' in client.get('/chores').get_data(as_text=True)
 
 
 def test_ended_recurring_chore_cannot_be_reopened(client):

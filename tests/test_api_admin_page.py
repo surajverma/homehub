@@ -37,7 +37,7 @@ def create(home, name='Home Assistant', act_as=False, allow_delete=False, **perm
 
 
 def shown_secret(resp):
-    match = re.search(r'value="(hh_[A-Za-z0-9_-]+)"', resp.get_data(as_text=True))
+    match = re.search(r'id="newTokenValue">(hh_[A-Za-z0-9_-]+)<', resp.get_data(as_text=True))
     return match.group(1) if match else None
 
 
@@ -71,14 +71,14 @@ def test_page_loads_for_admin_with_no_store(home):
     assert resp.status_code == 200
     assert resp.headers['Cache-Control'] == 'no-store'
     body = resp.get_data(as_text=True)
-    assert 'Create a token' in body and 'No tokens yet' in body
+    assert 'Create a token' in body and 'The API is off until you create a token' in body
     assert 'docs/api.md' in body
 
 
-def test_admin_tools_card_links_to_the_page(home):
+def test_sidebar_links_to_the_page_for_the_admin(home):
     body = home.client.get('/').get_data(as_text=True)
-    assert 'action="/admin/api"' in body
-    assert "Back up HomeHub&#39;s data, and manage tokens for the API." in body
+    admin = body[body.index('id="sidebarAdmin" class="admin-only"'):]
+    assert 'href="/admin/api"' in admin
 
 
 # --- Create, shown once ---
@@ -129,9 +129,8 @@ def test_revoke(home):
 def test_regenerate_and_revoke_ask_first(home):
     create(home, notice='read')
     body = home.client.get('/admin/api?user=Administrator').get_data(as_text=True)
-    assert re.search(r'regenerate"\s+data-confirm="Make a new token', body)
-    assert re.search(r'revoke"\s+data-confirm="Revoke', body)
-    assert 'class="btn btn-danger btn-sm"' in body
+    assert re.search(r'regenerate" hx-boost="true"\s+data-confirm="Make a new token', body)
+    assert re.search(r'revoke" hx-boost="true"\s+data-confirm="Revoke', body)
 
 
 @pytest.mark.parametrize('name, message', [
@@ -141,7 +140,7 @@ def test_regenerate_and_revoke_ask_first(home):
 ])
 def test_name_rules(home, name, message):
     resp = create(home, name=name, notice='read')
-    assert resp.status_code == 400
+    assert resp.status_code == 200
     assert message in resp.get_data(as_text=True)
     assert shown_secret(resp) is None
 
@@ -149,17 +148,17 @@ def test_name_rules(home, name, message):
 def test_duplicate_name(home):
     create(home, name='Hermes', notice='read')
     resp = create(home, name='HERMES', notice='read')
-    assert resp.status_code == 400 and 'already exists' in resp.get_data(as_text=True)
+    assert shown_secret(resp) is None and 'already exists' in resp.get_data(as_text=True)
 
 
 def test_needs_at_least_one_tool(home):
     resp = create(home, name='Empty')
-    assert resp.status_code == 400 and 'at least one tool' in resp.get_data(as_text=True)
+    assert shown_secret(resp) is None and 'at least one tool' in resp.get_data(as_text=True)
 
 
 def test_write_on_presence_needs_act_as(home):
     resp = create(home, name='X', presence='write')
-    assert resp.status_code == 400 and 'Act as family members' in resp.get_data(as_text=True)
+    assert shown_secret(resp) is None and 'Act as family members' in resp.get_data(as_text=True)
 
 
 def test_allow_delete_needs_write_on_a_tool_with_a_trash(home):
@@ -170,6 +169,7 @@ def test_allow_delete_needs_write_on_a_tool_with_a_trash(home):
         assert tokens.find_by_name('B').allow_delete is True
     body = home.client.get('/admin/api?user=Administrator').get_data(as_text=True)
     assert body.count('Can move items to the trash') == 1
+    body = home.client.get('/admin/api?user=Administrator&add=1').get_data(as_text=True)
     assert 'reminders, shopping items, one-off chores, notes, recipes, expiry items and expenses' in body
 
 
@@ -204,7 +204,7 @@ def test_table_lists_tools_in_order_with_dash_for_missing_levels(home):
 def test_access_summary_follows_table_order(home):
     create(home, name='Mixed', expenses='read', presence='read', notes='write')
     body = home.client.get('/admin/api?user=Administrator').get_data(as_text=True)
-    summary = body.split('class="text-xs mt-0.5 token-access"')[1].split('</div>')[0]
+    summary = body.split('class="row-meta token-access"')[1].split('</div>')[0]
     assert summary.index('Who is home') < summary.index('Notes') < summary.index('Expenses')
 
 
@@ -286,8 +286,8 @@ def test_every_row_has_actions_in_the_same_place(home):
     create(home, name='Short', notice='read')
     create(home, name='Long', **{t.key: 'read' for t in tokens.TOOLS})
     body = home.client.get('/admin/api?user=Administrator').get_data(as_text=True)
-    assert body.count('class="flex flex-wrap items-center gap-2 token-actions"') == 2
-    assert body.count('>Rename</button>') == 2
+    assert body.count('token-actions') == 2
+    assert body.count('>Rename</a>') == 2
 
 
 def test_delete_on_the_page(home):
@@ -300,7 +300,7 @@ def test_delete_on_the_page(home):
     assert 'Revoke the token before deleting it' in resp.get_data(as_text=True)
     home.client.post(f'/admin/api/{token_id}/revoke', data={'user': ADMIN})
     body = home.client.get('/admin/api?user=Administrator').get_data(as_text=True)
-    assert re.search(r'delete"\s+data-confirm="Delete Hermes\? Its activity history is deleted too\."', body)
+    assert re.search(r'delete" hx-boost="true"\s+data-confirm="Delete Hermes\? Its activity history is deleted too\."', body)
     home.client.post(f'/admin/api/{token_id}/delete', data={'user': ADMIN})
     with home.ctx():
         assert ApiToken.query.count() == 0
@@ -345,12 +345,13 @@ def sidebar_admin(body):
 @pytest.mark.parametrize('path', ['/', '/notes', '/shopping'])
 def test_sidebar_has_the_admin_group(bare, path):
     body = bare.client.get(path).get_data(as_text=True)
-    assert 'id="sidebarAdmin" class="admin-only sidebar-admin" style="display:none"' in body
+    # Hidden by the stylesheet until the admin is the selected user; the pages check for themselves
+    assert 'id="sidebarAdmin" class="admin-only"' in body
     group = sidebar_admin(body)
-    assert 'href="/admin/backups" data-user-link' in group and 'fa-box-archive' in group
-    assert 'href="/admin/api" data-user-link' in group and 'fa-key' in group
+    assert 'href="/admin/backups" class="nav-link"' in group and 'fa-box-archive' in group
+    assert 'href="/admin/api" class="nav-link"' in group and 'fa-key' in group
     assert 'title="Backups"' in group and 'title="API access"' in group
-    assert group.count('class="flex items-center gap-3 py-2 px-3 sidebar-link"') == 2
+    assert group.count('data-user-link') == 3
     # Inside the sidebar nav, after the other links
     nav = body.split('id="sidebarNav"')[1].split('</nav>')[0]
     assert 'id="sidebarAdmin"' in nav

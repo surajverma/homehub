@@ -125,7 +125,6 @@ def test_homepage_chores_toggle_shows_widget(client):
 
     page = client.get('/')
     assert page.status_code == 200
-    assert b'Open full list' in page.data
     assert b'Wipe table' in page.data
 
 
@@ -145,7 +144,7 @@ def test_edit_form_posts_to_chores_route(client):
     # The edit page is only served to the chore's owner (or admin)
     page = client.get(f'/chores/edit/{cid}?user=Alice')
     assert page.status_code == 200
-    assert b'form method="POST" action="/chores" id="choreForm"' in page.data
+    assert f'<form method="POST" action="/chores" hx-boost="true" id="edit-{cid}"' in page.get_data(as_text=True)
 
 
 def test_delete_recurring_chore_from_instance_deletes_rule(client):
@@ -306,5 +305,7 @@ def test_delete_recurring_endpoint_removes_completed_chores(client):
 
 def test_homepage_chores_toggle_is_admin_only(client):
     client.post('/chores', data={'description': 'Wipe table', 'creator': 'Bob', 'tags': '[]'})
-    client.post('/chores/settings', data={'user': 'Bob', 'show_chores_on_homepage': 'on'})
-    assert b'Open full list' not in client.get('/').data
+    client.post('/chores/settings', data={'user': 'Bob'})
+    assert b'Wipe table' in client.get('/').data
+    client.post('/chores/settings', data={'user': 'Administrator'})
+    assert b'Wipe table' not in client.get('/').data

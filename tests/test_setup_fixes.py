@@ -1,4 +1,4 @@
-"""Health check, SQLite settings, config fallback, upload names, PDF/QR storage and the site login."""
+"""Health check, SQLite settings, upload names, PDF/QR storage and the site login."""
 import io
 import os
 import sqlite3
@@ -31,6 +31,9 @@ def client():
 
 def use_config(tmp_path, monkeypatch, text):
     path = tmp_path / 'config.yml'
+    if 'family_members' not in text:
+        # A file that lists the family, or the setup screen would come first
+        text += 'family_members: [Mom]\n'
     path.write_text(text, encoding='utf-8')
     monkeypatch.setattr(config_module, 'CONFIG_PATH', str(path))
     monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
@@ -64,36 +67,6 @@ def test_sqlite_runs_in_wal_mode_with_a_busy_timeout(tmp_path):
         assert db.session.execute(db.text('PRAGMA busy_timeout')).scalar() == 5000
         db.session.remove()
         db.engine.dispose()
-
-
-# --- config.yml missing ------------------------------------------------------------------------
-
-@pytest.mark.parametrize('as_folder', [False, True])
-def test_missing_config_falls_back_to_the_example(tmp_path, monkeypatch, caplog, as_folder):
-    path = tmp_path / 'config.yml'
-    if as_folder:
-        path.mkdir()
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(path))
-    monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
-    monkeypatch.setattr(config_module, '_warned', set())
-    with caplog.at_level('WARNING'):
-        client = make_client()
-        assert client.get('/').status_code == 200
-        client.get('/')
-    cfg = config_module.load_config()
-    assert cfg['admin_name'] == 'Administrator' and cfg['family_members']
-    warnings = [r.getMessage() for r in caplog.records if 'config.yml' in r.getMessage()]
-    # Said once, not on every request
-    assert len(warnings) == 1
-    assert ('is a folder' if as_folder else 'is missing') in warnings[0]
-
-
-def test_config_and_example_both_missing_still_starts(tmp_path, monkeypatch):
-    monkeypatch.setattr(config_module, 'CONFIG_PATH', str(tmp_path / 'config.yml'))
-    monkeypatch.setattr(config_module, 'EXAMPLE_CONFIG_PATH', str(tmp_path / 'config-example.yml'))
-    monkeypatch.setattr(config_module, '_cache', {'key': None, 'config': None})
-    monkeypatch.setattr(config_module, '_warned', set())
-    assert make_client().get('/').status_code == 200
 
 
 # --- Shared Cloud ------------------------------------------------------------------------------
@@ -212,13 +185,13 @@ def test_qr_history_is_served_from_the_stored_text(client, tmp_path, monkeypatch
     static_dir = tmp_path / 'static'
     static_dir.mkdir()
     monkeypatch.setattr(qr, 'STATIC_DIR', str(static_dir))
-    page = client.post('/qr', data={'qrtext': 'https://example.com', 'creator': 'Alice'}).get_data(as_text=True)
+    page = client.post('/qr', data={'qrtext': 'https://example.com', 'creator': 'Alice'}, follow_redirects=True).get_data(as_text=True)
     with client.application.app_context():
         rec = QRCode.query.one()
         assert rec.filename == ''
     # Nothing is written next to the app's own static files any more
     assert os.listdir(static_dir) == []
-    assert f'href="/qr/image/{rec.id}.png"' in page
+    assert f'src="/qr/image/{rec.id}.png"' in page
     view = client.get(f'/qr/image/{rec.id}.png')
     assert view.status_code == 200 and view.mimetype == 'image/png' and view.data.startswith(b'\x89PNG')
     assert 'attachment' not in view.headers.get('Content-Disposition', '')
@@ -335,7 +308,8 @@ def test_session_cookie_is_samesite_lax(tmp_path, monkeypatch):
 
 # --- URL shortener toggle ----------------------------------------------------------------------
 
-def test_shortener_is_off_for_new_configs_but_links_still_resolve(client):
+def test_shortener_is_off_when_it_is_not_in_the_file_but_links_still_resolve(client, tmp_path, monkeypatch):
+    use_config(tmp_path, monkeypatch, 'feature_toggles:\n  notes: true\n')
     from app.models import ShortURL
     assert 'href="/shorten"' not in client.get('/').get_data(as_text=True)
     with client.application.app_context():

@@ -17,7 +17,7 @@
 
 # 🏡 HomeHub: Your All-In-One Family Dashboard
 
-Ever wanted a simple, private spot on your home network for your family's daily stuff? That's HomeHub. It's a lightweight, self-hosted web app that turns any computer (even a Raspberry Pi!) into a central hub for shared notes, shopping lists, chores, a media downloader, and even a family expense tracker.
+Ever wanted a simple, private spot on your home network for your family's daily stuff? That's HomeHub. It's a lightweight, self-hosted web app that turns any computer (even a Raspberry Pi!) into a central hub for shared notes, shopping lists, chores, a calendar, and even a family expense tracker.
 
 It’s designed to be easy to use for everyone in the family, with a clean interface that works great on any device.
 
@@ -32,15 +32,16 @@ HomeHub is packed with useful tools to make family life a little more organized:
 * **🗓️ Calendar & Reminders**: A shared calendar to keep track of important dates.
 * **👋 Who's Home?**: See at a glance who is currently home.
 * **💰 Expense Tracker**: A powerful tool to track family spending, with support for recurring bills like newspapers, milk, or subscriptions. Set monthly budgets (overall and per category) and see charts of spending by category, by person and by day. Export a month or a date range as a CSV file for Excel or Google Sheets, and import expenses from a CSV file (HomeHub's own export or a bank or UPI statement) with a preview that flags likely duplicates. Anyone can record an expense paid by anyone, but only the person who added it (or the admin) can edit or delete it.
-* **🎬 Media Downloader**: Save videos or music from popular sites directly to your server.
 * **🗑️ Trash**: Deleted reminders, shopping items, chores, notes, recipes, expiry items and expenses wait in a shared Trash for 7 days, so anything removed by mistake (in HomeHub or through the API) can be restored.
-* ...and more, including a **Recipe Book**, **Expiry Tracker**, **URL Shortener**, **PDF Compressor**, **Weather Updates** and **QR Code Generator**!
+* **🔎 Search**: One box (Ctrl+K or ⌘+K on any page) that looks through reminders, notes, shared file names, shopping, chores, recipes, expiry items and expenses, and opens what you pick.
+* ...and more, including a **Recipe Book**, **Expiry Tracker** and **Weather Updates**!
+* **🧰 Extra tools**, off until you turn them on in the settings: a **Media Downloader**, **PDF Compressor**, **URL Shortener** and **QR Code Generator**.
 
 ## Salient Features
 * **Private & Self-Hosted**: All your data stays on your network. No cloud, no tracking.
 * **Simple & Lightweight**: Runs smoothly on minimal hardware.
 * **Family-Focused**: Designed to be intuitive for users of all technical skill levels.
-* **Customizable**: Toggle features on or off and even change the color theme right from the `config.yml` file.
+* **Customizable**: Toggle features on or off and even change the color theme, on the Settings page or in a `config.yml` file.
 * **Forgiving**: Deleted reminders, shopping items, chores, notes, recipes, expiry items and expenses go to a shared **Trash** for 7 days, so a slip of the finger can be undone.
 
 <picture>
@@ -52,138 +53,9 @@ HomeHub is packed with useful tools to make family life a little more organized:
 
 The best way to run HomeHub is with Docker. It's quick and keeps everything tidy
 
-1. First, copy the `config-example.yml` to `config.yml`. This is where you'll name your hub, add family members and choose which features to show. The settings at the bottom (site password, upload limit, colours, reminders, calendar feed, weather, theme) are optional: delete any you don't need and HomeHub uses its defaults.
-<details>
-  <summary>Click to see an example config.yml</summary>
+**1. Run it with Docker Compose**
 
-
-
-```yaml
-# HomeHub settings
-#
-# Copy this file to config.yml and edit it. Changes are usually picked up on the next
-# page load; if one is not, restart HomeHub (docker compose restart homehub).
-# Quotes are optional, also around hex colours such as #2563eb.
-# Everything below "OPTIONAL" can be deleted: HomeHub uses the default shown for it.
-
-# ---------------------------------------------------------------------------
-# BASICS
-# ---------------------------------------------------------------------------
-
-instance_name: "My Home Hub" # shown in the sidebar and the browser tab
-
-# UI language for the whole household: a code from "Supported languages" in the README.
-# Anything else falls back to English.
-language: en
-
-# The admin manages settings, budgets and backups. To protect it with a password, run:
-#   docker exec -it homehub flask set-admin-password
-admin_name: "Administrator"
-
-# Everyone in the household, as they appear in the user picker, splits and chores.
-# To give someone their own chart colour, see "Colours" under OPTIONAL.
-family_members:
-  - Mom
-  - Dad
-  - Dipanshu
-  - Vivek
-  - India
-
-# ---------------------------------------------------------------------------
-# FEATURES
-# ---------------------------------------------------------------------------
-
-# true shows a feature, false hides it. Keep every line: for most features a missing
-# line counts as false (calendar, expense_tracker, who_is_home and personal_status are
-# the exceptions and stay on).
-feature_toggles:
-  notes: true
-  shared_cloud: true # shared file uploads
-  shopping_list: true
-  calendar: true
-  chores: true # to-do list and chores
-  recipes: true
-  expiry_tracker: true
-  url_shortener: false
-  media_downloader: true
-  pdf_compressor: true
-  qr_generator: true
-  expense_tracker: true
-  who_is_home: true # Welcome page: who is home right now
-  personal_status: true # Welcome page: a short status per person
-
-# ---------------------------------------------------------------------------
-# OPTIONAL: delete any block you do not need
-# ---------------------------------------------------------------------------
-
-# Site password, asked once per browser. Without it (or left empty) anyone on your
-# network can open HomeHub.
-password: ""
-
-# Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
-max_upload_mb: 1024
-
-# Colours for people in the expense charts: a colour name (teal, red) or hex.
-# Without one, each person gets a colour from the default palette by their place in
-# family_members, and the admin comes after the family. To pick one, write that person
-# in family_members as a name with a colour:
-#   family_members:
-#     - Mom
-#     - name: Dad
-#       color: "#7c3aed"
-# admin_color: "#0d9488"
-
-# Reminders and calendar. Without this block: 12-hour times, weeks starting on Sunday,
-# and reminders without categories.
-reminders:
-  time_format: 12h # 12h or 24h
-  calendar_start_day: sunday # a weekday name (sunday to saturday) or 0-6, where 0 is Sunday
-  # Categories to pick from when adding a reminder. key: short id (lowercase, no spaces),
-  # label: the name shown, color: a colour name or hex.
-  categories:
-    - key: health
-      label: Health
-      color: "#dc2626"
-    - key: bills
-      label: Bills
-      color: "#0d9488"
-    - key: school
-      label: School
-      color: "#7c3aed"
-    - key: family
-      label: Family
-      color: "#2563eb"
-
-# Calendar subscription feed: HomeHub reminders, with alerts, in the calendar app on your
-# phone or computer. Read-only. Off while the token is empty. Make a token (16+ characters):
-#   python -c "import secrets; print(secrets.token_urlsafe(32))"
-# and subscribe to http://<your-homehub>/calendar.ics?token=<token>. Anyone with the link
-# can read your reminders; change the token to revoke it (no restart needed).
-calendar_feed:
-  token: ""
-  alerts: true # false = events without phone alerts
-
-# Weather widget on the Welcome page (Open-Meteo, no account needed). Off unless enabled.
-weather:
-  enabled: false
-  label: "" # place name shown on the widget; empty hides it
-  latitude: "" # empty: use the browser's location
-  longitude: "" # empty: use the browser's location
-  timezone: "" # e.g. "Asia/Kolkata" or "America/New_York"; empty: detected automatically
-  units: metric # metric or imperial
-  view: compact # compact, or detailed (adds today's sunrise, sunset, UV, rain chance, high and low)
-
-# Colours of the app. Without this block HomeHub uses its default blue look.
-# The README "Theming" section lists every key.
-theme:
-  primary_color: "#1d4ed8"
-```
-
-</details>
-
-**2. Run with Docker Compose**
-
-Use the provided `compose.yml` file to get started in seconds:
+Make a folder for HomeHub and save this in it as `compose.yml`:
 
 ```yaml
 # compose.yml
@@ -199,7 +71,7 @@ services:
       - ./media:/app/media
       - ./pdfs:/app/pdfs
       - ./data:/app/data
-      - ./config.yml:/app/config.yml:ro
+      # - ./config.yml:/app/config.yml:ro # only if you keep your settings in a config.yml
     environment:
       - SECRET_KEY=${SECRET_KEY:-} # optional, from .env; left empty, a key is generated once and kept in data/secret_key
       # - TZ=Asia/Kolkata # optional; see "Timezone" below
@@ -208,26 +80,46 @@ services:
 ```bash
 docker compose up -d
 ```
-That's it! Open your browser and head to [http://localhost:5000](http://localhost:5000)
+
+**2. Set it up in your browser**
+
+Open [http://localhost:5000](http://localhost:5000). HomeHub asks for the name of your household, the language, the family members, an admin password, an optional site password and the features you want. That's it! Do this right after the first start: until it is done, anyone on your network can open the setup screen.
+
+You can change all of it later under **Admin > Settings**. Upgrading from an earlier version? Nothing changes: your `config.yml` keeps working, see [Settings](#settings).
+
+HomeHub needs a recent browser: Safari 16.4, Chrome or Edge 111, Firefox 128, or newer. That matters mostly for old tablets on a wall.
 
 `docker logs homehub` shows errors and HomeHub's own messages. To also log every request, add `- GUNICORN_CMD_ARGS=--access-logfile -` under `environment:` in `compose.yml` and run `docker compose up -d`.
 
+## Settings
+
+The admin changes the household's settings under **Admin > Settings**: name, language, family members, features, passwords, calendar and reminders, weather, upload limit and colours. The page needs an [admin password](#admin-password-optional).
+
+Settings can also be in a file, `config.yml`, next to `compose.yml`. It is optional:
+
+- **`config.yml` always wins.** A setting in the file is read-only on the page. A setting that is missing from the file, or empty, can be changed on the page.
+- **Already using a `config.yml`?** Keep it, or press **Move my settings** on the page to copy everything into HomeHub. The page then shows the three commands that take the file away.
+- **Starting with a file?** Copy [`config-example.yml`](config-example.yml) to `config.yml` *before* the first `docker compose up -d`, and take the `#` off the `config.yml` line in `compose.yml`. Every setting is in it, switched off by a `#`; uncomment the ones you want to set there. The setup screen asks for the rest, unless the file lists your family members.
+
+How the file and the page work together, moving between the two and renaming people: [docs/config.md](docs/config.md).
+
 ## Admin password (optional)
 
-By default anyone can pick the admin user from the user switcher. To protect it, the server owner can set an admin password from the host:
+The setup screen of a new install asks for an admin password. If you skipped it, with a `config.yml` that lists the family, anyone can pick the admin user from the user switcher until you set one on the server:
 
 ```bash
 docker exec -it homehub flask set-admin-password
 ```
 
 - You are asked to type the password twice. Only a salted hash is stored, in `data/app.db`; nothing is written to `config.yml`.
+- Knowing the current one, you can also change it under **Admin > Settings**.
 - Once set, switching to the admin user asks for the password. Family members keep switching freely.
-- The [Backups page](#backup-and-restore) is only available once an admin password is set.
+- The [Settings](#settings), [Backups](#backup-and-restore) and API access pages are only available once an admin password is set.
 - Run the same command again to change it. A forgotten password is fixed the same way.
 - `docker exec -it homehub flask set-admin-password --clear` removes it and restores the default behaviour.
 - Not using Docker? Run `flask set-admin-password` from the project folder.
 
-The `password` in `config.yml` is separate: it protects the whole site and keeps working as before. You write it in `config.yml` as plain text; HomeHub only keeps a salted hash of it in memory, and after 5 wrong attempts the login form makes that device wait a minute, like the admin password prompt.
+The site password is separate: it protects the whole of HomeHub. Set it under **Admin > Settings**, which stores only a salted hash, or as `password` in `config.yml`, where it is plain text. Changing or removing it signs every browser out, except the one it was changed in on the page. After 5 wrong attempts the login form makes that device wait a minute, like the admin password prompt.
 
 Logins and admin unlocks survive a restart: if `SECRET_KEY` is not set, HomeHub generates one on first start and keeps it in `data/secret_key`.
 
@@ -251,14 +143,14 @@ The restore takes the reference in the first column of `flask trash list` (it st
 
 Backups are zip files kept on the server in `data/backups/` (on the host through the `./data` volume). The Backups page and the `flask backup` command save to the same folder and see the same list. A backup only protects you once it is copied to another device, so download it or copy it off the machine.
 
-**From the browser:** set an [admin password](#admin-password-optional) first; backups hold everyone's data and may contain the site password, so the Backups page stays off without one. Then, as the unlocked admin, open **Manage backups** on the Welcome page.
+**From the browser:** set an [admin password](#admin-password-optional) first; backups hold everyone's data and may contain the site password, so the Backups page stays off without one. Then, as the unlocked admin, open **Admin > Backups** in the menu.
 
 - **Create a backup:** tick what to include. Each part shows its size, with a running total. The database and settings are always included. Downloaded media is off by default because it can be very large, and the page warns above about 1 GB. The backup is built in the background, so you can leave the page.
 - **Download** any backup in the list (an interrupted download can resume), then **delete** it to free up space on the server.
-- **Restore from a backup file:** choose a backup zip and you go straight to the restore page. It asks for the admin password again; you see what the backup holds and can untick parts. The uploaded zip is deleted from the server once the restore is done or cancelled. Uploads are limited by `max_upload_mb` (and by any reverse proxy in front of HomeHub); raise that for a bigger backup, or use `flask restore` below.
+- **Restore from a backup file:** choose a backup zip and you go straight to the restore page. It asks for the admin password again; you see what the backup holds and can untick parts. The uploaded zip is deleted from the server once the restore is done or cancelled. Uploads are limited by the upload limit in the settings (and by any reverse proxy in front of HomeHub); raise that for a bigger backup, or use `flask restore` below.
 - **Safety backups:** before a restore replaces anything, the current data is saved as a safety backup in the list. It is the undo for that restore, so it is the one kind of backup with a **Restore** button there. The newest 3 are kept; older ones are deleted automatically.
 - Restart HomeHub after a restore (`docker compose restart homehub`).
-- `config.yml` is never overwritten, because it is mounted read-only. After a restore, the page shows the backup's config (passwords hidden) and saves it as `data/config-from-backup.yml`; copy the settings you want into `config.yml` yourself.
+- Settings saved in HomeHub are part of the database, so they are backed up and restored with it. `config.yml` is never overwritten, because it is mounted read-only. After a restore of a backup that holds one, the page shows the backup's config (passwords hidden) and saves it as `data/config-from-backup.yml`; copy the settings you want into `config.yml` yourself.
 
 Backups that include `config.yml` may contain the site password in plain text. Keep them somewhere safe.
 
@@ -290,7 +182,9 @@ Use a name from the [tz database](https://en.wikipedia.org/wiki/List_of_tz_datab
 
 HomeHub reminders can show up in the calendar app on your phone or computer, with alerts, and stay up to date. It's one-way: you add and change reminders in HomeHub.
 
-**Turn it on.** Make a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and add it to `config.yml` (no restart needed):
+**Turn it on.** Open **Admin > Settings > Calendar feed** and press **Switch on and make a link**. HomeHub shows the link once; subscribe to it (not import) in your calendar app.
+
+With a `config.yml`, make a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and add it there instead (no restart needed):
 
 ```yaml
 calendar_feed:
@@ -298,7 +192,7 @@ calendar_feed:
   alerts: true                    # false = events without phone alerts
 ```
 
-Then subscribe (not import) to `http://<your-homehub-address>:<port>/calendar.ics?token=<token>`.
+Then the link is `http://<your-homehub-address>:<port>/calendar.ics?token=<token>`.
 
 | App | On your home network | Needs HomeHub reachable from the internet |
 |---|:---:|:---:|
@@ -313,13 +207,13 @@ Google Calendar and Outlook fetch the feed from Google's or Microsoft's servers,
 Step-by-step setup for each app, turning on alerts on iPhone, and how times work: [docs/calendar-feed.md](docs/calendar-feed.md).
 
 **Keep the link secret:** anyone who has it can read your reminders.
-If it leaks, change the token in `config.yml`; old links stop working straight away.
+If it leaks, make a new one under Settings (or change the token in `config.yml`); old links stop working straight away.
 
 ## API, Home Assistant and AI agents (optional)
 
 HomeHub has a token-protected JSON API at `/api/v1/` and a built-in [MCP](https://modelcontextprotocol.io) endpoint at `/api/v1/mcp`, so Home Assistant, phone shortcuts, NFC tags, Node-RED, scripts and AI agents (such as Hermes or Claude) can read and update who is home, reminders, the shopping list, chores, notes, recipes, the expiry tracker and expenses, and read the notice board and the weather.
 
-The API is off until you create a token. Switch to the admin user and open **Admin tools > API access** on the Welcome page (it needs an [admin password](#admin-password-optional)), or use the command line:
+The API is off until you create a token. Switch to the admin user and open **Admin > API access** in the menu (it needs an [admin password](#admin-password-optional)), or use the command line:
 
 ```bash
 docker exec -it homehub flask api-token create "Home Assistant" --tool presence=write --tool reminders=read --act-as-members
@@ -331,7 +225,7 @@ Endpoints, curl examples, Home Assistant YAML, phone shortcuts and setting up AI
 
 ## Language
 
-HomeHub can show its interface in another language. Set it for the whole household in `config.yml`:
+HomeHub can show its interface in another language. Set it for the whole household under **Admin > Settings**, or in `config.yml`:
 
 ```yaml
 language: hi # a code from the table below
@@ -343,10 +237,10 @@ The change applies on the next page load, no restart needed. A missing or unknow
 
 | Code | Language | Extra font |
 | --- | --- | --- |
+| `zh` | Chinese, Simplified (简体中文) | Noto Sans SC |
 | `en` | English (default) | |
 | `hi` | Hindi (हिन्दी) | Noto Sans Devanagari |
 | `th` | Thai (ไทย) | Noto Sans Thai |
-| `zh` | Chinese, Simplified (简体中文) | Noto Sans SC |
 | `tr` | Turkish (Türkçe) | |
 | `vi` | Vietnamese (Tiếng Việt) | |
 
@@ -361,9 +255,9 @@ Each language is one file, `translations/<code>/LC_MESSAGES/messages.po`, coveri
    pybabel init -i translations/messages.pot -d translations -l mr --no-wrap
    ```
 2. Fill in each `msgstr` in `translations/mr/LC_MESSAGES/messages.po`. Any text editor works; [Poedit](https://poedit.net/) makes it easier. Keep placeholders such as `%(name)s` and `{count}` exactly as they are.
-3. Set `language: mr` in `config.yml` and rebuild with `docker compose up -d --build`.
-4. Add a row for the language to the [Supported languages](#supported-languages) table.
-5. Only if the language is not written in Latin, Cyrillic or Greek script (which the Inter font already covers), add its Noto font from [Google Fonts](https://fonts.google.com/noto) to `LANGUAGE_FONTS` in `app/i18n.py`, for example `'mr': 'Noto Sans Devanagari'`, and name it in the table's Extra font column. French, German, Spanish or Russian need nothing here; Devanagari, Chinese, Japanese, Korean, Thai, Tamil or Bengali do. The font loads only when that language is selected.
+3. Rebuild with `docker compose up -d --build` and choose the language under **Admin > Settings** (or set `language: mr` in `config.yml`).
+4. Add a row for the language to the [Supported languages](#supported-languages) table, which is in alphabetical order by English name.
+5. Only if the language is not written in Latin, Cyrillic or Greek script (which the Inter font already covers), add its Noto font from [Google Fonts](https://fonts.google.com/noto) to `LANGUAGE_FONTS` in `app/i18n.py`, for example `'mr': 'Noto Sans Devanagari'`, and name it in the table's Extra font column. HomeHub serves its fonts itself, so also add the matching package to `devDependencies` in `package.json`, for example `"@fontsource-variable/noto-sans-devanagari": "6.0.0"` (skip this if it is already there). French, German, Spanish or Russian need nothing here; Devanagari, Chinese, Japanese, Korean, Thai, Tamil or Bengali do. The font loads only when that language is selected.
 
 Good to know:
 - Anything left untranslated shows in English, so a partial translation is welcome.
@@ -371,7 +265,7 @@ Good to know:
 - Right-to-left languages are not supported yet: the text would translate, but the layout is not mirrored.
 - Translations are built into the Docker image; the compiled `.mo` files are not kept in git.
 
-Sending a translation: a pull request for a language should only change that language's file under `translations/`, add its row to the Supported languages table and, if step 5 applies, add the font line. There is no need to touch `config-example.yml` or the config sample above. The tests check that placeholders are intact and that nothing like links or HTML has been added. A review from a second native speaker is very welcome.
+Sending a translation: a pull request for a language should only change that language's file under `translations/`, add its row to the Supported languages table and, if step 5 applies, add the font line and its package. There is no need to touch `config-example.yml`. The tests check that placeholders are intact and that nothing like links or HTML has been added. A review from a second native speaker is very welcome.
 
 <details>
   <summary>For developers: marking and updating text</summary>
@@ -389,7 +283,7 @@ flask translations compile
 
 ## Theming
 
-HomeHub follows your system dark/light mode. You can customize colors via `config.yml > theme`.
+HomeHub follows your system dark/light mode. You can change its colours under **Admin > Settings > Colours**, or in `config.yml` under `theme`.
 
 Configurable keys (all optional):
 
@@ -419,7 +313,7 @@ Tips:
 
 ### Colours for people in the expense charts
 
-Each person gets a chart colour from a fixed palette, by their position in `family_members` (the admin comes after the family). To pick a colour yourself, write that person as a `name` with a `color`; plain names keep working, and the admin's colour goes in `admin_color`:
+Each person gets a chart colour from a fixed palette, by their position in `family_members` (the admin comes after the family). To pick a colour yourself, use the settings page, or in `config.yml` write that person as a `name` with a `color`; plain names keep working, and the admin's colour goes in `admin_color`:
 
 ```yaml
 admin_name: "Administrator"
@@ -437,13 +331,13 @@ family_members:
 - People without a colour keep the one they had, so picking a colour for one person never changes anyone else's.
 - HomeHub adjusts a colour only when it would be hard to see: a very pale one is darkened a little on the light cards, a very dark one is lightened a little on the dark cards. Everything else is used as written.
 - Nothing stops two people from looking alike: if you pick a colour close to someone else's default (blue for Dad while Mom is blue by position), give Mom a colour too.
-- Restart HomeHub (or save `config.yml`; it is re-read when it changes) and reload the page.
+- Reload the page.
 
 ## Weather Widget
 
-HomeHub includes an optional weather widget powered by [Open-Meteo](https://open-meteo.com/), a free weather API. The widget displays current weather conditions and optionally today's forecast on your dashboard.
+HomeHub includes an optional weather widget powered by [Open-Meteo](https://open-meteo.com/), a free weather API. The Home page shows the temperature at the top; tap it for the current conditions and, if you like, today's forecast.
 
-**By default, the weather widget is hidden.** You can enable it through `config.yml`:
+**By default, the weather widget is hidden.** Switch it on under **Admin > Settings > Weather**, or in `config.yml`:
 
 ```yaml
 weather:
@@ -460,7 +354,7 @@ weather:
 - **Two view modes:**
   - `compact`: Shows current temperature, weather condition, feels like, wind (with direction and gusts), humidity, and recent precipitation
   - `detailed`: Adds today's forecast with sunrise/sunset times, UV index, precipitation probability, and daily high/low temperatures
-- **Smart caching:** Weather data is cached for 15 minutes to respect API rate limits and improve performance. With coordinates in `config.yml`, the server fetches it and shares that cache with the [API](docs/api.md#weather)
+- **Smart caching:** Weather data is cached for 15 minutes to respect API rate limits and improve performance. With coordinates in the settings, the server fetches it and shares that cache with the [API](docs/api.md#weather)
 - **Flexible location:** Use configured coordinates or browser geolocation
 - **Timezone support:** Displays times in your configured timezone, or uses automatic detection
 - **Unit selection:** Choose between metric (°C, km/h, mm) or imperial (°F, mph, mm) units
@@ -485,7 +379,7 @@ pip install -r requirements-dev.txt  # the app's packages plus pytest
 ```
 
 ### 3. Configuration
-- Copy `config-example.yml` to `config.yml` and edit as needed for your family, features, and theme.
+- Nothing to do: the first page you open sets HomeHub up. To work with a file instead, copy `config-example.yml` to `config.yml` and uncomment what you want to set.
 
 ### 4. CSS Build (Tailwind + Custom Styles)
 ```bash
@@ -507,13 +401,15 @@ npm run watch:css
   ```bash
   python run.py
   ```
-  (Ensure you have built CSS and set up your config.) Set `FLASK_DEBUG=1` to get auto-reload and Flask's debugger; it is off by default.
+  (Ensure you have built the CSS.) Set `FLASK_DEBUG=1` to get auto-reload and Flask's debugger; it is off by default.
 
 ### 6. Troubleshooting
 - If you see missing dependency errors, ensure you have run both `pip install -r requirements-dev.txt` and `npm install`.
-- If port 5000 is in use, stop the conflicting service or change the port in `compose.yml` and `config.yml`.
+- If port 5000 is in use, stop the conflicting service or change the port in `compose.yml`.
 - For Docker issues, try `docker compose down` then `docker compose up -d`.
-- If the log says `config.yml is missing` or `config.yml is a folder`, HomeHub is running on the defaults from `config-example.yml`. Docker creates an empty `config.yml` folder when the file is not there at first start: remove that folder, copy `config-example.yml` to `config.yml`, and start the container again.
+- **"HomeHub is locked"**: the site password was in a `config.yml` that is no longer there. Put the file back, check that `compose.yml` has the `config.yml` line, then run `docker compose down` and `docker compose up -d`.
+- **There is a folder called `config.yml`**: Docker makes it when `compose.yml` mentions the file and it is not there. HomeHub treats it as no file. To use a file after all: `docker compose down`, delete the folder, put the file in its place, `docker compose up -d`.
+- **"not a directory" when the container starts**: `config.yml` was taken away while the container existed. `docker compose down` and then `docker compose up -d` makes a new one.
 - `docker ps` shows the container as `healthy` once the app answers on `/healthz`.
 - The database runs in SQLite's WAL mode. If `data/` sits on a network share (NFS, SMB) and you see `database is locked` or disk I/O errors, add `- SQLITE_JOURNAL_MODE=DELETE` under `environment:` to go back to the previous mode.
 
@@ -544,7 +440,7 @@ It is **not designed or hardened to be safely exposed to the public internet.** 
 ### 🌤️ Weather Data & Third-Party Services
 
 The optional weather widget uses [Open-Meteo](https://open-meteo.com/), a free weather API service. When the weather widget is enabled:
-- With `latitude` and `longitude` in `config.yml`, the HomeHub server fetches the weather from Open-Meteo; without them, your browser uses its own location and the server passes that request on
+- With a latitude and longitude in the settings, the HomeHub server fetches the weather from Open-Meteo; without them, your browser uses its own location and the server passes that request on
 - Location coordinates (latitude/longitude) are sent to their API
 - Open-Meteo has its own [privacy policy](https://open-meteo.com/en/terms) and terms of service
 
