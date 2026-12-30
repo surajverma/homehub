@@ -72,7 +72,10 @@ def setup():
         return redirect(url_for('main.index'))
     g.setup_language = None
     # Whoever set it up knows both passwords
-    session['authed'] = bool(site_password) or not asked('password')
+    if site_password or not asked('password'):
+        settings.sign_in()
+    else:
+        session.pop('authed', None)
     admin.unlock_session()
     flash(_('HomeHub is ready. Choose who you are to begin.'), 'success')
     return redirect(url_for('main.index'))

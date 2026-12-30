@@ -188,10 +188,10 @@ def create_app(test_config: dict | None = None):
     @app.context_processor
     def inject_auth_state():
         from flask import request
-        from . import admin as _admin
+        from . import admin as _admin, settings as _settings
         from .rename import earlier_names
         return {
-            'is_authed': bool(session.get('authed')),
+            'is_authed': _settings.is_signed_in(),
             'admin_password_enabled': _admin.admin_password_enabled(),
             'admin_unlocked': _admin.admin_unlocked(),
             'keeps_user_param': request.endpoint in user_param_endpoints,

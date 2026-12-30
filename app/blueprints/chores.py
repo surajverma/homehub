@@ -1,4 +1,4 @@
-from flask import render_template, request, current_app, jsonify, flash, session
+from flask import render_template, request, current_app, jsonify, flash
 from flask_babel import gettext as _
 from datetime import datetime, date, timedelta
 from ..models import db, Chore, RecurringChore
@@ -345,7 +345,7 @@ def edit_chore(chore_id):
 
 @main_bp.route('/chores/settings', methods=['POST'])
 def chores_settings():
-    if current_app.config['HOMEHUB_CONFIG'].get('password_hash') and not session.get('authed'):
+    if current_app.config['HOMEHUB_CONFIG'].get('password_hash') and not settings.is_signed_in():
         flash(_('Only admin can update chore settings.'), 'error')
         return back_to('main.chores', *_VIEW)
     if not is_admin(sanitize_text(request.form.get('user', ''))):

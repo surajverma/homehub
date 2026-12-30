@@ -188,6 +188,7 @@ def test_a_long_note_shows_the_part_that_was_found(home):
 
 def test_searching_changes_nothing(home):
     add(home, *one_of_each())
+    home.client.get('/')  # the first page of a new version notes a few things once
     written = []
     with home.ctx():
         event.listen(db.engine, 'before_cursor_execute',

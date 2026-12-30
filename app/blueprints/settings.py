@@ -5,7 +5,7 @@ Like Backups, the page needs an admin password; the site password is never shown
 """
 import secrets
 
-from flask import abort, current_app, flash, make_response, redirect, render_template, request, session, url_for
+from flask import abort, current_app, flash, make_response, redirect, render_template, request, url_for
 from flask_babel import get_locale, gettext as _
 
 from .. import admin, settings, settings_form as form
@@ -328,7 +328,7 @@ def save_site_password():
         return _render(str(problem), 'site-password')
     settings.set_site_password(password)
     # Whoever chose it has not to log in with it
-    session['authed'] = True
+    settings.sign_in()
     flash(_('Site password saved.'), 'success')
     return _back('passwords')
 

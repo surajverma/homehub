@@ -119,7 +119,7 @@ docker exec -it homehub flask set-admin-password
 - `docker exec -it homehub flask set-admin-password --clear` removes it and restores the default behaviour.
 - Not using Docker? Run `flask set-admin-password` from the project folder.
 
-The site password is separate: it protects the whole of HomeHub. Set it under **Admin > Settings**, which stores only a salted hash, or as `password` in `config.yml`, where it is plain text. After 5 wrong attempts the login form makes that device wait a minute, like the admin password prompt.
+The site password is separate: it protects the whole of HomeHub. Set it under **Admin > Settings**, which stores only a salted hash, or as `password` in `config.yml`, where it is plain text. Changing or removing it signs every browser out, except the one it was changed in on the page. After 5 wrong attempts the login form makes that device wait a minute, like the admin password prompt.
 
 Logins and admin unlocks survive a restart: if `SECRET_KEY` is not set, HomeHub generates one on first start and keeps it in `data/secret_key`.
 

@@ -437,6 +437,140 @@ def test_a_password_saved_in_the_app_outlives_the_file(install):
     assert install.start().client.get('/').location == '/login'
 
 
+# --- Who stays signed in when the site password changes ---
+
+NEW_PASSWORD = 'site-pass-2'
+
+
+def signed_in(install, password=SITE_PASSWORD):
+    client = install.app.test_client()
+    assert client.post('/login', data={'password': password}).location == '/'
+    assert client.get('/').status_code == 200
+    return client
+
+
+def is_in(client):
+    return client.get('/').status_code == 200
+
+
+def set_site_password(install, client, password):
+    data = {'site_password': password, 'site_password_repeat': password} if password else {'remove': '1'}
+    assert install.save('site-password', client, **data).status_code == 302
+
+
+@pytest.fixture
+def protected(ready):
+    set_site_password(ready, ready.client, SITE_PASSWORD)
+    return ready
+
+
+def test_a_new_site_password_signs_every_other_browser_out(protected):
+    one, two = protected.client, signed_in(protected)
+    assert is_in(one)
+    set_site_password(protected, one, NEW_PASSWORD)
+    assert is_in(one) and two.get('/').location == '/login'
+    assert two.get('/notes', headers={'HX-Request': 'true'}).headers['HX-Redirect'] == '/login'
+    assert not is_in(two)
+    two.post('/login', data={'password': SITE_PASSWORD})
+    assert not is_in(two)
+    two.post('/login', data={'password': NEW_PASSWORD})
+    assert is_in(one) and is_in(two)
+    protected.start()
+    assert not is_in(protected.client) and is_in(signed_in(protected, NEW_PASSWORD))
+
+
+def test_a_login_does_not_count_again_after_the_password_was_removed(protected):
+    one, two = protected.client, signed_in(protected)
+    set_site_password(protected, one, None)
+    assert is_in(one) and is_in(two) and is_in(protected.app.test_client())
+    # Even the same password again is a new one
+    set_site_password(protected, one, SITE_PASSWORD)
+    assert is_in(one) and not is_in(two)
+
+
+@pytest.mark.parametrize('in_file', [True, False])
+def test_an_upgrade_signs_nobody_out(protected, in_file):
+    """Sessions from before hold True, and there is no note about the password yet."""
+    if in_file:
+        protected.write(**OURS, password=SITE_PASSWORD)
+    with protected.app.app_context():
+        db.session.execute(db.text("DELETE FROM app_setting WHERE key = 'site_login'"))
+        db.session.commit()
+    protected.start()
+    clients = [protected.app.test_client() for _ in range(2)]
+    for client in clients:
+        with client.session_transaction() as sess:
+            sess['authed'] = True
+        assert is_in(client)
+    assert is_in(signed_in(protected))
+    # A restart reads config.yml again, which makes another hash of the same password
+    cookie = clients[0].get_cookie('session').value
+    protected.start().client.set_cookie('session', cookie)
+    assert is_in(protected.client)
+    if in_file:
+        protected.write(**OURS, password=SITE_PASSWORD, language='hi')
+        assert is_in(protected.client)
+        protected.write(**OURS, password=NEW_PASSWORD)
+    else:
+        set_site_password(protected, protected.as_admin(), NEW_PASSWORD)
+    assert not is_in(protected.client) and is_in(signed_in(protected, NEW_PASSWORD))
+
+
+def test_a_password_taken_out_of_the_file_and_put_back_needs_a_new_login(install):
+    install.write(**OURS, password=SITE_PASSWORD)
+    install.start()
+    browser = signed_in(install)
+    install.write(**OURS)
+    assert is_in(browser) and is_in(install.app.test_client())
+    install.write(**OURS, password=SITE_PASSWORD)
+    assert not is_in(browser) and is_in(signed_in(install))
+
+
+def test_a_file_that_is_missing_for_a_while_signs_nobody_out(install):
+    install.write(**OURS, password=SITE_PASSWORD)
+    install.start()
+    browser = signed_in(install)
+    install.path.unlink()
+    assert browser.get('/').status_code == 503
+    install.write(**OURS, password=SITE_PASSWORD)
+    assert is_in(browser)
+
+
+def test_moving_the_settings_signs_nobody_out(install):
+    install.write(**OURS, password=SITE_PASSWORD)
+    install.start()
+    browser = signed_in(install)
+    assert install.save('move', install.as_admin()).status_code == 302
+    install.path.unlink()
+    assert is_in(browser) and not is_in(install.app.test_client())
+
+
+def test_a_request_from_before_the_change_does_not_undo_it(protected):
+    """It still holds the earlier settings when it looks who is signed in."""
+    before = protected.config()
+    one, two = protected.client, signed_in(protected)
+    set_site_password(protected, one, NEW_PASSWORD)
+    with protected.app.app_context():
+        settings.note_site_password(before)
+    assert is_in(one) and not is_in(two)
+
+
+def test_a_restore_does_not_bring_earlier_logins_back(protected, tmp_path, monkeypatch):
+    real = backup.paths
+    monkeypatch.setattr(backup, 'paths', lambda base_dir=None: {**real(str(tmp_path)), 'db': str(tmp_path / 'app.db')})
+    old = signed_in(protected)
+    path = backup.create_backup(parts=['database'])
+    set_site_password(protected, protected.client, NEW_PASSWORD)
+    now = signed_in(protected, NEW_PASSWORD)
+    backup.restore_backup(path)
+    protected.start()
+    for client in (old, now):
+        protected.client.set_cookie('session', client.get_cookie('session').value)
+        assert not is_in(protected.client)
+    # The backup's settings hold the password of then
+    assert is_in(signed_in(protected))
+
+
 # --- Move my settings ---
 
 def test_moving_the_settings_changes_nothing_but_where_they_are(install):

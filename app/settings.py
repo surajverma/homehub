@@ -10,10 +10,11 @@ instead of opening to everyone.
 """
 import json
 import logging
+import secrets
 import threading
 
-from flask import current_app
-from werkzeug.security import generate_password_hash
+from flask import current_app, session
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import admin, config as config_module, db
 
@@ -24,9 +25,13 @@ SAVED_KEY = 'household_settings'
 FILE_KEY = 'config_file'
 # In the saved settings: what config.yml looked like when it was copied, to tell that it has not changed since
 COPIED_KEY = 'copied_from'
+# Which browsers are signed in with the site password: {"hash": the password this counts for, "revision": ...}.
+# Every change of the password makes a new revision, and a browser stays signed in only as long as its own is the
+# current one. Until the first change there is none, and what earlier versions wrote (True) counts.
+SITE_LOGIN_KEY = 'site_login'
 # Rows of app_setting that a brand-new database can already have: startup writes one, and the other is made with
 # "flask set-admin-password", which someone may run before they open HomeHub for the first time
-_NOT_DATA = (admin.ADMIN_PASSWORD_KEY, 'added_categories')
+_NOT_DATA = (admin.ADMIN_PASSWORD_KEY, 'added_categories', SITE_LOGIN_KEY)
 
 # One process with threads: a change reads the saved settings, edits them and writes them back
 _lock = threading.Lock()
@@ -138,6 +143,7 @@ def set_site_password(password: str | None) -> None:
     change(edit)
     if not password and not config_module.has_config_file() and _file_note():
         _write(FILE_KEY, {'password': False})
+    note_site_password(current_app.config['HOMEHUB_CONFIG'])
 
 
 def copy_from_file() -> bool:
@@ -151,7 +157,10 @@ def copy_from_file() -> bool:
         values = saved()
         merged = config_module.merge_settings(in_file, values)[0]
         if password:
-            merged['password_hash'] = generate_password_hash(str(password), method='pbkdf2:sha256')
+            # The hash that is known already when it is the same password, so nobody has to log in again
+            known = _site_login().get('hash')
+            merged['password_hash'] = (known if known and check_password_hash(known, str(password))
+                                       else generate_password_hash(str(password), method='pbkdf2:sha256'))
         merged[config_module.COMPLETE_KEY] = True
         merged[COPIED_KEY] = stamp
         _write(SAVED_KEY, merged)
@@ -163,6 +172,51 @@ def is_copied() -> bool:
     """True when config.yml has not changed since its settings were copied, so it can go."""
     stamp = config_module.file_stamp()
     return stamp is not None and saved().get(COPIED_KEY) == stamp
+
+
+# --- Who is signed in with the site password ---
+
+def _site_login() -> dict:
+    return json.loads(_read(SITE_LOGIN_KEY) or '{}')
+
+
+def _is_same_password(known: str | None, config: dict) -> bool:
+    now = config.get('password_hash')
+    if known == now or not known or not now:
+        return known == now
+    # The hash of one in config.yml is made anew each time the file is read
+    typed = (config_module.read_config_file() or {}).get('password')
+    return bool(typed) and check_password_hash(known, str(typed))
+
+
+def note_site_password(config: dict) -> None:
+    """Sign every browser out when the site password is another one than before, wherever it was changed, or gone."""
+    if is_new(config) or is_locked(config):
+        return
+    state = current_app.extensions.setdefault('homehub_settings', {})
+    if state.get('site_login') == (config.get('password_hash'), _read(SITE_LOGIN_KEY)):
+        return
+    with _lock:
+        # Read again: another request may have changed the password since this one began
+        config = load()
+        if not _read(SITE_LOGIN_KEY):
+            _write(SITE_LOGIN_KEY, {'hash': config.get('password_hash')})
+        elif not _is_same_password(_site_login().get('hash'), config):
+            _write(SITE_LOGIN_KEY, {'hash': config.get('password_hash'), 'revision': secrets.token_hex(8)})
+        state['site_login'] = (config.get('password_hash'), _read(SITE_LOGIN_KEY))
+
+
+def login_mark():
+    """What the session of a signed-in browser holds as long as the site password stays the same."""
+    return _site_login().get('revision') or True
+
+
+def sign_in(mark=None) -> None:
+    session['authed'] = mark or login_mark()
+
+
+def is_signed_in() -> bool:
+    return bool(session.get('authed')) and session['authed'] == login_mark()
 
 
 # --- A brand-new install ---
@@ -204,4 +258,5 @@ def finish_setup(values: dict, admin_password: str | None, site_password: str | 
             admin.set_admin_password(admin_password)
         _write(SAVED_KEY, values)
     refresh()
+    note_site_password(current_app.config['HOMEHUB_CONFIG'])
     return True

@@ -43,10 +43,11 @@ def _is_cross_site_write() -> bool:
 def _remember_config_file(cfg) -> None:
     try:
         settings.remember_file(cfg)
+        settings.note_site_password(cfg)
     except Exception:
         # Tried again with the next request
         db.session.rollback()
-        current_app.logger.exception('Could not note that there is a config.yml')
+        current_app.logger.exception('Could not note what is in config.yml')
 
 
 def _locked_response():
@@ -80,7 +81,7 @@ def reload_config_and_auth():
     if settings.is_locked(cfg):
         return _locked_response()
     if cfg.get('password_hash'):
-        if not session.get('authed') and not endpoint.startswith('static') and endpoint not in _OPEN_ENDPOINTS:
+        if not settings.is_signed_in() and not endpoint.startswith('static') and endpoint not in _OPEN_ENDPOINTS:
             # /api/v1 (app/api): a valid token gets through, anything else gets the API's own 401.
             # Every other page logs in as before; a token opens nothing outside /api/v1.
             if api.is_api_request():
@@ -115,12 +116,14 @@ def login():
     # Same lockout as the admin password, counted separately for the site login
     client = 'login:' + (request.remote_addr or 'unknown')
     if request.method == 'POST':
+        # Before the check, so a password that is changed meanwhile does not let this browser in
+        mark = settings.login_mark()
         if admin.unlock_wait_seconds(client):
             # Still locked: the form below says so and counts down
             pass
         elif check_password_hash(config.get('password_hash'), request.form.get('password', '')):
             admin.clear_failed_attempts(client)
-            session['authed'] = True
+            settings.sign_in(mark)
             flash(_('Logged in successfully.'), 'success')
             return redirect(url_for('main.index'))
         else:
