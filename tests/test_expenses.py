@@ -589,6 +589,59 @@ def test_renaming_onto_another_category_merges_the_two(client):
     assert settings_of(client)['added_categories'] == ['Grocery', 'Fun']
 
 
+def spend(client, category):
+    client.post('/expenses', data={'user': 'Alice', 'title': 'x', 'amount': '7', 'date': TODAY.isoformat(), 'category': category})
+
+
+def lists_of(client):
+    settings = settings_of(client)
+    return settings['categories'], settings['added_categories']
+
+
+def test_undoing_a_category_rename_keeps_what_others_did_since(client):
+    set_settings(client, categories='Rent, Food, Bills', added_categories='["Fun"]')
+    add_entries(client, 'Food')
+    rename(client, 'Food', 'Groceries')
+    spend(client, 'Travel')
+    undo(client)
+    assert lists_of(client) == (['Rent', 'Food', 'Bills'], ['Fun', 'Travel'])
+    assert categories_in_use(client) == ['Food', 'Travel']
+    # An expense that got the new name in between keeps it, and it stays on offer
+    rename(client, 'Food', 'Groceries')
+    spend(client, 'Groceries')
+    undo(client)
+    assert lists_of(client) == (['Rent', 'Food', 'Bills'], ['Fun', 'Travel', 'Groceries'])
+    assert categories_in_use(client) == ['Food', 'Groceries', 'Travel']
+
+
+def test_undoing_a_merge_or_a_removal_keeps_what_others_added_since(client):
+    set_settings(client, categories='Food', added_categories='["Groceries", "Fun"]')
+    add_entries(client, 'Food', 'Groceries')
+    rename(client, 'Food', 'Groceries')
+    assert lists_of(client) == (['Groceries'], ['Fun'])
+    spend(client, 'Travel')
+    undo(client)
+    assert lists_of(client) == (['Food'], ['Groceries', 'Fun', 'Travel'])
+    assert categories_in_use(client) == ['Food', 'Groceries', 'Travel']
+    client.post('/expenses/categories/remove', data={'user': 'Administrator', 'name': 'Fun'})
+    spend(client, 'Pets')
+    undo(client)
+    assert lists_of(client) == (['Food'], ['Groceries', 'Fun', 'Travel', 'Pets'])
+
+
+def test_undoing_a_category_rename_leaves_a_later_budget_alone(client):
+    set_settings(client, categories='Food')
+    with client.application.app_context():
+        db.session.add(ExpenseBudget(category='Food', amount=500))
+        db.session.commit()
+    rename(client, 'Food', 'Groceries')
+    with client.application.app_context():
+        ExpenseBudget.query.delete()
+        db.session.commit()
+    undo(client)
+    assert budgets_of(client) == {}
+
+
 @pytest.mark.parametrize('old,new', [('Nope', 'x'), ('Fun', ''), ('Fun', 'a, b'), ('Fun', 'x' * 65), ('Fun', 'Fun'), ('', 'x')])
 def test_a_rename_that_makes_no_sense_is_refused(client, old, new):
     set_settings(client, added_categories='["Fun"]')

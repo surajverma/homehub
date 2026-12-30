@@ -1381,9 +1381,22 @@ def category_list(settings: dict) -> list:
             for name in [*origin, *others]]
 
 
-def _category_snapshot(settings: dict) -> dict:
-    return {'settings': {'categories': ','.join(settings['categories']),
-                         'added_categories': json.dumps(settings['added_categories'])}}
+def _store_categories(settings: dict, categories: list, added: list) -> dict:
+    """Store both lists; returns them as they were and as they are now, for undo."""
+    _store_setting('categories', ','.join(categories))
+    _store_setting('added_categories', json.dumps(added))
+    return {'before': {name: settings[name] for name in ('categories', 'added_categories')},
+            'after': {'categories': categories, 'added_categories': added}}
+
+
+def _take_back(now: list, before: list, after: list) -> list:
+    """The list as it is now without what one change did to it. What others added since stays."""
+    names = [name for name in now if name not in after or name in before]
+    for i, name in enumerate(before):
+        if name not in after and name not in names:
+            # Behind the nearest name that stood in front of it
+            names.insert(next((names.index(other) + 1 for other in reversed(before[:i]) if other in names), 0), name)
+    return names
 
 
 def _set_category(model, ids: list, old: str, new: str) -> None:
@@ -1395,19 +1408,25 @@ def _set_category(model, ids: list, old: str, new: str) -> None:
 
 @restorer('expense_categories')
 def _restore_categories(payload: dict) -> None:
-    for key, value in payload['settings'].items():
-        _store_setting(key, value)
+    before, after, now = payload['before'], payload['after'], _load_expense_settings()
+    categories, added = (_take_back(now[key], before[key], after[key]) for key in ('categories', 'added_categories'))
     change = payload.get('renamed')
-    if not change:
-        return
-    _set_category(ExpenseEntry, change['entries'], change['to'], change['from'])
-    _set_category(RecurringExpense, change['rules'], change['to'], change['from'])
-    if change['budget'] is not None:
-        budget = ExpenseBudget.query.filter_by(member=None, category=change['to']).first()
-        if budget is not None and not change['merged_budget']:
-            budget.category = change['from']
-        elif not ExpenseBudget.query.filter_by(member=None, category=change['from']).first():
-            db.session.add(ExpenseBudget(category=change['from'], member=None, **change['budget']))
+    if change:
+        old, new = change['from'], change['to']
+        _set_category(ExpenseEntry, change['entries'], new, old)
+        _set_category(RecurringExpense, change['rules'], new, old)
+        if not change['merge'] and new not in categories + added and any(
+                db.session.query(model.id).filter(model.category == new).first() for model in (ExpenseEntry, RecurringExpense)):
+            # Somebody chose the new name since, so it stays on offer
+            added.append(new)
+        if change['budget'] is not None and not ExpenseBudget.query.filter_by(member=None, category=old).first():
+            budget = ExpenseBudget.query.filter_by(member=None, category=new).first()
+            if change['merged_budget']:
+                db.session.add(ExpenseBudget(category=old, member=None, **change['budget']))
+            elif budget is not None:
+                budget.category = old
+    _store_setting('categories', ','.join(categories))
+    _store_setting('added_categories', json.dumps([name for name in added if name not in categories]))
 
 
 def _rename_from_request() -> dict:
@@ -1472,17 +1491,15 @@ def rename_category():
     settings, old, new, budget = change['settings'], change['from'], change['to'], change['budget']
     ids = {model: [row[0] for row in db.session.query(model.id).filter(model.category == old)]
            for model in (ExpenseEntry, RecurringExpense)}
-    snapshot = _category_snapshot(settings)
-    snapshot['renamed'] = {'from': old, 'to': new, 'entries': ids[ExpenseEntry], 'rules': ids[RecurringExpense],
-                           'budget': {'amount': budget.amount, 'updated_by': budget.updated_by} if budget is not None else None,
-                           'merged_budget': change['merged_budget']}
 
     def renamed(names):
         """The list with the new name in the place of the old one, once."""
         return list(dict.fromkeys(new if name == old else name for name in names))
     listed = renamed(settings['categories'])
-    _store_setting('categories', ','.join(listed))
-    _store_setting('added_categories', json.dumps([name for name in renamed(settings['added_categories']) if name not in listed]))
+    snapshot = _store_categories(settings, listed, [name for name in renamed(settings['added_categories']) if name not in listed])
+    snapshot['renamed'] = {'from': old, 'to': new, 'merge': change['merge'], 'entries': ids[ExpenseEntry], 'rules': ids[RecurringExpense],
+                           'budget': {'amount': budget.amount, 'updated_by': budget.updated_by} if budget is not None else None,
+                           'merged_budget': change['merged_budget']}
     for model, chosen in ids.items():
         _set_category(model, chosen, old, new)
     if budget is not None:
@@ -1507,8 +1524,7 @@ def remove_category():
     if name not in settings['added_categories']:
         flash(_('Only a category that was added by typing it can be removed here.'), 'error')
         return back
-    snapshot = _category_snapshot(settings)
-    _store_setting('added_categories', json.dumps([other for other in settings['added_categories'] if other != name]))
+    snapshot = _store_categories(settings, settings['categories'], [other for other in settings['added_categories'] if other != name])
     offer_undo('expense_categories', snapshot, _('"%(name)s" is no longer offered. Its expenses keep it.', name=plain(name)))
     return back
 
