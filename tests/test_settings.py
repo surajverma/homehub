@@ -437,6 +437,17 @@ def test_a_password_saved_in_the_app_outlives_the_file(install):
     assert install.start().client.get('/').location == '/login'
 
 
+def test_a_file_that_goes_right_after_setup_still_locks(install):
+    """Not one page was opened between the setup screen and the restart."""
+    install.write(password=SITE_PASSWORD)
+    install.start().client.post('/login', data={'password': SITE_PASSWORD})
+    assert install.client.post('/setup', data=SETUP).location == '/'
+    install.path.unlink()
+    assert install.start().client.get('/').status_code == 503
+    install.write(password=SITE_PASSWORD)
+    assert install.app.test_client().get('/').location == '/login'
+
+
 # --- Who stays signed in when the site password changes ---
 
 NEW_PASSWORD = 'site-pass-2'

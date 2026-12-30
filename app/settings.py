@@ -42,11 +42,12 @@ def _read(key: str) -> str:
     return db.session.execute(db.text('SELECT value FROM app_setting WHERE key=:k'), {'k': key}).scalar() or ''
 
 
-def _write(key: str, value: dict) -> None:
+def _write(key: str, value: dict, commit: bool = True) -> None:
     db.session.execute(
         db.text('INSERT INTO app_setting(key, value) VALUES(:k, :v) ON CONFLICT(key) DO UPDATE SET value=excluded.value'),
         {'k': key, 'v': json.dumps(value, ensure_ascii=False, default=str)})
-    db.session.commit()
+    if commit:
+        db.session.commit()
 
 
 def saved() -> dict:
@@ -118,9 +119,13 @@ def remember_file(config: dict) -> None:
     # Before setup there is nothing to protect, and a file that is taken away again must not get in its way
     if not config.get('has_file') or is_new(config):
         return
-    note = {'password': 'password' in config['from_file'] or 'password_hash' in config['from_file']}
+    note = _about_file(config)
     if _file_note() != note:
         _write(FILE_KEY, note)
+
+
+def _about_file(config: dict) -> dict:
+    return {'password': 'password' in config['from_file'] or 'password_hash' in config['from_file']}
 
 
 def file_is_gone() -> bool:
@@ -256,6 +261,9 @@ def finish_setup(values: dict, admin_password: str | None, site_password: str | 
             values['password_hash'] = generate_password_hash(site_password, method='pbkdf2:sha256')
         if admin_password:
             admin.set_admin_password(admin_password)
+        if config['has_file']:
+            # Together with the rest: the file can be gone before the next request
+            _write(FILE_KEY, _about_file(config), commit=False)
         _write(SAVED_KEY, values)
     refresh()
     note_site_password(current_app.config['HOMEHUB_CONFIG'])
