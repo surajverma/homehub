@@ -348,6 +348,7 @@ The change applies on the next page load, no restart needed. A missing or unknow
 | `th` | Thai (ไทย) | Noto Sans Thai |
 | `zh` | Chinese, Simplified (简体中文) | Noto Sans SC |
 | `tr` | Turkish (Türkçe) | |
+| `vi` | Vietnamese (Tiếng Việt) | |
 
 This table is the one place to list a new language. Translations are added by the community, so coverage can vary.
 
