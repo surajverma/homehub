@@ -389,3 +389,20 @@ def test_a_page_from_before_the_rename_saves_nothing_under_the_earlier_name(home
     home.client.post('/notes', data={'content': 'Dad', 'creator': 'Papa'})
     with home.app.app_context():
         assert Note.query.one().creator == 'Papa'
+
+
+@pytest.mark.parametrize('pays,gets', [('Priya', 'Dad'), ('Dad', 'Priya')])
+def test_a_settlement_from_before_the_rename_is_not_recorded(home, pays, gets):
+    """Priya's page still names Dad, although Priya, who sends it, was not renamed."""
+    add(home, ExpenseEntry(date=date(2026, 12, 1), title='Dinner', amount=100, payer='Dad', split_with='["Priya", "Dad"]'))
+    give_name(home, 'Dad', 'Papa')
+    with home.app.app_context():
+        before = _compute_balances()
+    settle = {'user': 'Priya', 'from_member': pays, 'to_member': gets, 'amount': '50'}
+    assert home.client.post('/expenses/settle', data=settle).status_code == 302
+    assert 'Dad is called Papa now' in home.client.get('/').text
+    with home.app.app_context():
+        assert ExpenseEntry.query.count() == 1 and _compute_balances() == before
+    home.client.post('/expenses/settle', data={**settle, 'from_member': 'Priya', 'to_member': 'Papa'})
+    with home.app.app_context():
+        assert ExpenseEntry.query.filter_by(is_settlement=True).one().split_with == '["Papa"]'

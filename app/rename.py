@@ -48,7 +48,7 @@ _COPIED_FIELDS = {'creator', 'payer', 'created_by', 'updated_by', 'member'}
 # How the trash writes who deleted something through the API: "Priya (via Hermes)"
 _VIA = ' (via '
 # Fields of a web request that say who does something, or whom it is for
-_REQUEST_FIELDS = ('user', 'creator', 'payer', 'member', 'split_with')
+_REQUEST_FIELDS = ('user', 'creator', 'payer', 'member', 'split_with', 'from_member', 'to_member')
 
 
 # --- Finding and changing names. ``swap`` gets every name and answers with the one to write. ---
