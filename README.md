@@ -242,6 +242,7 @@ The change applies on the next page load, no restart needed. A missing or unknow
 | `hi` | Hindi (हिन्दी) | Noto Sans Devanagari |
 | `th` | Thai (ไทย) | Noto Sans Thai |
 | `tr` | Turkish (Türkçe) | |
+| `vi` | Vietnamese (Tiếng Việt) | |
 
 This table is the one place to list a new language. Translations are added by the community, so coverage can vary.
 
