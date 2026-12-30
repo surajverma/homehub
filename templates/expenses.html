@@ -218,6 +218,8 @@
                 {% endfor %}{% endif %}
                 {% endfor %}
             </ul>
+            {# Everything of the month is listed: what it adds up to. A search says what it found at the top instead #}
+            {% if groups and not filtering %}<p class="entry-total" id="entryTotal"><span>{{ _('Total This Month') }}</span><span class="amount">{{ money(summary.total_this_month) }}</span></p>{% endif %}
             {% if not groups %}<p class="card-body meta">{{ _('Nothing matches.') if filtering else _('No entries this month.') }}</p>{% endif %}
             <div class="entry-tools">
                 <a href="{{ url_for('main.export_expenses_csv', month='%04d-%02d'|format(month.year, month.month)) }}" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>

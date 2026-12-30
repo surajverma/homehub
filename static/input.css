@@ -1017,6 +1017,8 @@ form:has([name="repeats"]:not(:checked)) .only-repeat { display: none; }
 #entryGroups .row-actions { margin-right: 0; }
 .entry-found { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 1.25rem 0.5rem; font-size: 0.8125rem; color: var(--muted-text); }
 .entry-found strong { color: var(--text-color); }
+.entry-total { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--divider-color); background-color: var(--hover-bg); font-size: 0.9375rem; font-weight: 700; }
+.entry-total > .amount { font-size: inherit; font-weight: inherit; }
 .category-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .category-form > input[type="text"] { flex: 1 1 10rem; min-width: 0; }
 .entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--divider-color); }
@@ -1076,7 +1078,7 @@ form:has([name="edit_strategy"] option[value="rewrite_all"]:checked) .only-from-
     .chart-tabs:has([value="category"]:checked) + .chart-panels > :not(:nth-child(1)),
     .chart-tabs:has([value="people"]:checked) + .chart-panels > :not(:nth-child(2)),
     .chart-tabs:has([value="day"]:checked) + .chart-panels > :not(:nth-child(3)) { display: none; }
-    .entry-filter { padding-inline: 1rem; }
+    .entry-filter, .entry-total { padding-inline: 1rem; }
     .entry-filter > input[type="search"] { flex-basis: 100%; }
     .entry-filter > select { flex: 1 1 8.5rem; max-width: none; }
     .entry-days > .row { padding-left: 1.5rem; }
