@@ -45,7 +45,9 @@ def available_languages() -> dict:
     codes = [DEFAULT_LANGUAGE] + sorted(
         name for name in os.listdir(TRANSLATIONS_DIR)
         if name != DEFAULT_LANGUAGE and _LANGUAGE_RE.match(name) and _is_compiled(name))
-    return {code: Locale.parse(code).get_display_name(code).capitalize() for code in codes}
+    names = {code: Locale.parse(code).get_display_name(code) for code in codes}
+    # Not capitalize(), which would make the second word of "Tiếng Việt" lower case
+    return {code: name[:1].upper() + name[1:] for code, name in names.items()}
 
 
 def active_language():

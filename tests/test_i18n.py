@@ -44,6 +44,11 @@ def make_client(tmp_path, monkeypatch, language, password='secret'):
     return app.test_client()
 
 
+def test_language_names_start_with_a_capital_and_keep_the_others():
+    names = i18n.available_languages()
+    assert names['vi'] == 'Tiếng Việt' and names['tr'] == 'Türkçe' and names['en'] == 'English'
+
+
 def test_login_page_in_hindi(tmp_path, monkeypatch):
     client = make_client(tmp_path, monkeypatch, 'hi')
     html = client.get('/login').get_data(as_text=True)
