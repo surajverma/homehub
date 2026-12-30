@@ -1,4 +1,5 @@
 """The Expenses page and the recurring expenses page as they are shown (app/expense_view.py)."""
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -229,3 +230,16 @@ def test_entries_can_be_searched_filtered_and_sorted(home):
     resp = home.client.post(f'/expenses/delete/{eid}', data={'user': 'Mom'}, headers={'Referer': 'http://localhost/expenses?y=2026&m=10&cat=Food&evil=1'})
     assert 'cat=Food' in resp.location and 'evil' not in resp.location
     assert '<script>' not in entries(october(home, '&q=%3Cscript%3E&cat=%3Cscript%3E&who=%22%3E%3Cscript%3E'))
+
+
+def test_the_list_ends_with_the_total_of_the_month(home):
+    """It is what the amounts above it add up to, so not there when only some are listed or none."""
+    assert 'id="entryTotal"' not in october(home)
+    for amount, fields in [(10.25, {}), (20.5, {'payer': 'Dad'}), (99, {'skipped': True}), (500, {'is_settlement': True})]:
+        add(home, amount=amount, **fields)
+
+    def total(more=''):
+        found = re.search(r'id="entryTotal"><span>Total This Month</span><span class="amount">([^<]+)<', october(home, more))
+        return found and found.group(1)
+    assert total() == total('&sort=amount') == total('&select=1') == '₹30.75'
+    assert total('&q=milk') is None and total('&who=Dad') is None and total('&q=nothing') is None

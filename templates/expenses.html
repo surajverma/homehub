@@ -198,7 +198,7 @@
                 <input type="search" name="q" value="{{ filters.q or '' }}" maxlength="100" aria-label="{{ _('Search this month') }}" placeholder="{{ _('Search this month') }}">
                 <select name="cat" aria-label="{{ _('Category') }}"><option value="">{{ _('All categories') }}</option>{% for name in filter_categories %}<option value="{{ name }}" {{ 'selected' if name == filters.cat }}>{{ _('Uncategorised') if name == '-' else name|plain }}</option>{% endfor %}</select>
                 <select name="who" aria-label="{{ _('Paid by') }}"><option value="">{{ _('Paid by anyone') }}</option>{% for name in filter_payers %}<option value="{{ name }}" {{ 'selected' if name == filters.who }}>{{ name|plain }}</option>{% endfor %}</select>
-                <select name="sort" aria-label="{{ _('Sort by') }}">{% for key, label in [('', _('Repeating first')), ('date', _('Latest first')), ('amount', _('Highest first'))] %}<option value="{{ key }}" {{ 'selected' if key == (filters.sort or '') }}>{{ label }}</option>{% endfor %}</select>
+                <select name="sort" aria-label="{{ _('Sort by') }}">{% for key, label in [('', _('Recurring first')), ('date', _('Latest first')), ('amount', _('Highest first'))] %}<option value="{{ key }}" {{ 'selected' if key == (filters.sort or '') }}>{{ label }}</option>{% endfor %}</select>
             </form>
             {% if filtering %}<p class="entry-found" role="status"><span>{{ ngettext('%(num)s expense found', '%(num)s expenses found', groups|length) }} · <strong>{{ money(groups|sum(attribute='total')) }}</strong></span><a href="{{ address(q=none, cat=none, who=none) }}" hx-boost="true" class="btn btn-ghost btn-sm">{{ _('Show all') }}</a></p>{% endif %}
             {% endif %}
@@ -218,6 +218,8 @@
                 {% endfor %}{% endif %}
                 {% endfor %}
             </ul>
+            {# Everything of the month is listed: what it adds up to. A search says what it found at the top instead #}
+            {% if groups and not filtering %}<p class="entry-total" id="entryTotal"><span>{{ _('Total This Month') }}</span><span class="amount">{{ money(summary.total_this_month) }}</span></p>{% endif %}
             {% if not groups %}<p class="card-body meta">{{ _('Nothing matches.') if filtering else _('No entries this month.') }}</p>{% endif %}
             <div class="entry-tools">
                 <a href="{{ url_for('main.export_expenses_csv', month='%04d-%02d'|format(month.year, month.month)) }}" class="btn btn-secondary btn-sm" title="{{ _("Download this month's entries as a CSV file") }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>{{ _('Export CSV') }}</a>

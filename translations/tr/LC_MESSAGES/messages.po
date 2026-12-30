@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 07:06+0000\n"
+"POT-Creation-Date: 2026-12-30 16:36+0000\n"
 "PO-Revision-Date: 2026-10-12 18:40+0300\n"
 "Last-Translator: qwist1233-cpu\n"
 "Language: tr\n"
@@ -3737,7 +3737,7 @@ msgid "Sort by"
 msgstr ""
 
 #: templates/expenses.html
-msgid "Repeating first"
+msgid "Recurring first"
 msgstr ""
 
 #: templates/expenses.html
