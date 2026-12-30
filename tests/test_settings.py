@@ -355,6 +355,9 @@ def test_an_install_with_data_never_sees_setup(install):
     assert config['family_members'] == ['Mom', 'Dad', 'Dipanshu', 'Vivek', 'India'] and config['instance_name'] == 'My Home Hub'
     assert [c['key'] for c in config['reminders']['categories']] == ['health', 'bills', 'school', 'family']
     assert install.client.get('/setup').location == '/'
+    # Every feature that was on in 0.7.1 still opens
+    assert [name for name, on in config['feature_toggles'].items() if not on] == []
+    assert [path for path in ('/media', '/pdfs', '/qr') if install.client.get(path).status_code != 200] == []
 
 
 def test_the_first_change_of_such_an_install_keeps_the_rest(install):

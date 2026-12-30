@@ -31,7 +31,7 @@ NO_FILE_SETTINGS = {
     'family_members': ['Mom', 'Dad', 'Dipanshu', 'Vivek', 'India'],
     'feature_toggles': {name: True for name in (
         'notes', 'shared_cloud', 'shopping_list', 'calendar', 'chores', 'recipes', 'expiry_tracker',
-        'expense_tracker', 'who_is_home', 'personal_status')},
+        'media_downloader', 'pdf_compressor', 'qr_generator', 'expense_tracker', 'who_is_home', 'personal_status')},
     'reminders': {'categories': [
         {'key': 'health', 'label': 'Health', 'color': '#dc2626'},
         {'key': 'bills', 'label': 'Bills', 'color': '#0d9488'},
