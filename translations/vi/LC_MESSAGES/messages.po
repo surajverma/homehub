@@ -143,7 +143,7 @@ msgstr "Chỉ có thể thay đổi hôm nay và các ngày trước đó."
 
 #: app/api/expenses.py
 msgid "That recurring expense was not found."
-msgstr "Không tìm thấy khoản chi định kỳ đó."
+msgstr "Không tìm thấy khoản chi lặp lại đó."
 
 #: app/api/expenses.py
 #, python-format
@@ -152,7 +152,7 @@ msgstr "%(title)s vào %(date)s đã bị xóa trong HomeHub. Hãy thêm lại �
 
 #: app/api/expenses.py app/blueprints/expenses.py
 msgid "That day is not part of this recurring rule."
-msgstr "Ngày đó không thuộc quy tắc định kỳ này."
+msgstr "Ngày đó không thuộc quy tắc lặp lại này."
 
 #: app/api/expenses.py
 #, python-format
@@ -161,7 +161,7 @@ msgstr "%(name)s không thể thay đổi mục này."
 
 #: app/api/expenses.py app/blueprints/expenses.py
 msgid "Only recurring days can be skipped."
-msgstr "Chỉ có thể bỏ qua các ngày định kỳ."
+msgstr "Chỉ có thể bỏ qua các ngày lặp lại."
 
 #: app/api/expenses.py
 #, python-format
@@ -206,7 +206,7 @@ msgstr "Không tìm thấy khoản chi đó."
 
 #: app/api/expenses.py
 msgid "This is a day of a recurring expense. Skip it instead, or delete it in HomeHub."
-msgstr "Đây là một ngày của khoản chi định kỳ. Hãy bỏ qua ngày này, hoặc xóa trong HomeHub."
+msgstr "Đây là một ngày của khoản chi lặp lại. Hãy bỏ qua ngày này, hoặc xóa trong HomeHub."
 
 #: app/api/expenses.py app/api/home.py app/api/household.py
 #, python-format
@@ -273,7 +273,7 @@ msgstr "Đã thêm lời nhắc: %(title)s, %(when)s."
 
 #: app/api/home.py
 msgid "This is a date of a recurring reminder. Recurring reminders are changed in HomeHub."
-msgstr "Đây là một ngày của lời nhắc định kỳ. Lời nhắc định kỳ được thay đổi trong HomeHub."
+msgstr "Đây là một ngày của lời nhắc lặp lại. Lời nhắc lặp lại được thay đổi trong HomeHub."
 
 #: app/api/home.py
 msgid "That reminder was not found."
@@ -300,7 +300,7 @@ msgstr "Hãy gửi ít nhất một trường cần thay đổi."
 
 #: app/api/home.py
 msgid "This reminder belongs to a recurring reminder. Recurring reminders are changed in HomeHub."
-msgstr "Lời nhắc này thuộc một lời nhắc định kỳ. Lời nhắc định kỳ được thay đổi trong HomeHub."
+msgstr "Lời nhắc này thuộc một lời nhắc lặp lại. Lời nhắc lặp lại được thay đổi trong HomeHub."
 
 #: app/api/home.py
 #, python-format
@@ -343,7 +343,7 @@ msgstr "Không tìm thấy việc nhà đó."
 #: app/api/household.py
 #, python-format
 msgid "This is an old copy of the recurring chore %(chore)s. Use chore %(id)s, the current one."
-msgstr "Đây là bản cũ của việc nhà định kỳ %(chore)s. Hãy dùng việc nhà %(id)s, bản hiện tại."
+msgstr "Đây là bản cũ của việc nhà lặp lại %(chore)s. Hãy dùng việc nhà %(id)s, bản hiện tại."
 
 #: app/api/household.py
 #, python-format
@@ -367,7 +367,7 @@ msgstr "%(chore)s đã xong. Lần tới hạn vào %(date)s."
 
 #: app/api/household.py app/blueprints/chores.py
 msgid "This recurring chore has ended."
-msgstr "Việc nhà định kỳ này đã kết thúc."
+msgstr "Việc nhà lặp lại này đã kết thúc."
 
 #: app/api/household.py app/blueprints/chores.py
 #, python-format
@@ -418,7 +418,7 @@ msgstr "Đã cập nhật món mua sắm: %(item)s%(tags)s."
 
 #: app/api/household.py
 msgid "This chore belongs to a recurring chore. Recurring chores are changed in HomeHub."
-msgstr "Việc nhà này thuộc một việc nhà định kỳ. Việc nhà định kỳ được thay đổi trong HomeHub."
+msgstr "Việc nhà này thuộc một việc nhà lặp lại. Việc nhà lặp lại được thay đổi trong HomeHub."
 
 #: app/api/household.py
 #, python-format
@@ -606,11 +606,11 @@ msgstr "Chi tiêu"
 
 #: app/api/tokens.py
 msgid "Recurring expenses and entries"
-msgstr "Khoản chi định kỳ và các mục chi"
+msgstr "Khoản chi lặp lại và các mục chi"
 
 #: app/api/tokens.py
 msgid "Skip or restore a recurring day, change its quantity, add an expense"
-msgstr "Bỏ qua hoặc khôi phục một ngày định kỳ, thay đổi số lượng, thêm khoản chi"
+msgstr "Bỏ qua hoặc khôi phục một ngày lặp lại, thay đổi số lượng, thêm khoản chi"
 
 #: app/api/tokens.py static/js/pages/api_access.js
 msgid "Give the token a name."
@@ -681,7 +681,7 @@ msgstr "%(name)s không thể khôi phục %(item)s."
 #: app/api/trash.py
 #, python-format
 msgid "%(name)s is recurring. Restore it on the Trash page in HomeHub."
-msgstr "%(name)s là mục định kỳ. Hãy khôi phục ở trang Thùng rác trong HomeHub."
+msgstr "%(name)s là mục lặp lại. Hãy khôi phục ở trang Thùng rác trong HomeHub."
 
 #: app/api/weather.py
 msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
@@ -789,11 +789,11 @@ msgstr "Đang có quá trình sao lưu hoặc khôi phục. Hãy chờ hoàn t�
 
 #: app/blueprints/backups.py
 msgid "That file is not a zip file."
-msgstr "Tệp đó không phải tệp zip."
+msgstr "File đó không phải file zip."
 
 #: app/blueprints/backups.py
 msgid "This backup contains unsafe file paths and was rejected."
-msgstr "Bản sao lưu này chứa đường dẫn tệp không an toàn và đã bị từ chối."
+msgstr "Bản sao lưu này chứa đường dẫn file không an toàn và đã bị từ chối."
 
 #: app/blueprints/backups.py
 msgid "Choose at least one part to restore."
@@ -3288,7 +3288,7 @@ msgstr "Cập nhật"
 
 #: templates/chores.html
 msgid "Recurring chore"
-msgstr "Việc nhà định kỳ"
+msgstr "Việc nhà lặp lại"
 
 #: templates/chores.html templates/index.html
 msgid "Repeat this every"
@@ -3386,7 +3386,7 @@ msgstr "Sửa %(item)s"
 
 #: templates/chores.html
 msgid "Delete this recurring chore and its schedule?"
-msgstr "Xóa việc nhà định kỳ này và lịch của nó?"
+msgstr "Xóa việc nhà lặp lại này và lịch của nó?"
 
 #: templates/chores.html
 msgid "Delete this chore?"
@@ -3404,7 +3404,7 @@ msgstr "Chi tiêu theo ngày, kèm số dư chia chung."
 
 #: templates/expenses.html
 msgid "Recurring rules & config"
-msgstr "Quy tắc định kỳ & cấu hình"
+msgstr "Quy tắc lặp lại & cấu hình"
 
 #: templates/expenses.html
 msgid "Total This Month"
@@ -3720,11 +3720,11 @@ msgstr "Quay lại Lịch"
 
 #: templates/expenses_recurring.html
 msgid "Recurring Expense Rules"
-msgstr "Quy tắc chi định kỳ"
+msgstr "Quy tắc chi lặp lại"
 
 #: templates/expenses_recurring.html
 msgid "Recurring Rules"
-msgstr "Quy tắc định kỳ"
+msgstr "Quy tắc lặp lại"
 
 #: templates/expenses_recurring.html
 msgid "General Settings"
@@ -3778,7 +3778,7 @@ msgstr "chia với %(names)s"
 
 #: templates/expenses_recurring.html
 msgid "Editing a recurring rule can affect generated entries. Choose a strategy to avoid accidental history loss."
-msgstr "Sửa quy tắc định kỳ có thể ảnh hưởng các mục đã tạo. Chọn cách xử lý để tránh mất lịch sử ngoài ý muốn."
+msgstr "Sửa quy tắc lặp lại có thể ảnh hưởng các mục đã tạo. Chọn cách xử lý để tránh mất lịch sử ngoài ý muốn."
 
 #: templates/expenses_recurring.html
 msgid "Default Qty"
@@ -3850,7 +3850,7 @@ msgstr "Thao tác này xóa vĩnh viễn các khoản đã tạo liên quan."
 
 #: templates/expenses_recurring.html
 msgid "No recurring rules yet. Add one below."
-msgstr "Chưa có quy tắc định kỳ nào. Thêm một quy tắc bên dưới."
+msgstr "Chưa có quy tắc lặp lại nào. Thêm một quy tắc bên dưới."
 
 #: templates/expenses_recurring.html
 msgid "Add New Rule"
@@ -3890,7 +3890,7 @@ msgstr "Kết thúc (không bắt buộc)"
 
 #: templates/expenses_recurring.html
 msgid "Add Recurring Rule"
-msgstr "Thêm quy tắc định kỳ"
+msgstr "Thêm quy tắc lặp lại"
 
 #: templates/expenses_recurring.html
 msgid "Expense Settings"
@@ -4245,7 +4245,7 @@ msgstr "Không khả dụng"
 
 #: templates/media.html
 msgid "Delete this download and its file?"
-msgstr "Xóa lượt tải xuống này và tệp của nó?"
+msgstr "Xóa lượt tải xuống này và file của nó?"
 
 #: templates/notes.html
 msgid "Quick notes the whole family can see."
@@ -4542,11 +4542,11 @@ msgstr "Chỉ quản trị viên mới khôi phục được mục này."
 
 #: templates/upload.html
 msgid "Files shared with everyone on the home network."
-msgstr "Tệp chia sẻ với mọi người trên mạng gia đình."
+msgstr "File chia sẻ với mọi người trên mạng gia đình."
 
 #: templates/upload.html
 msgid "Files to upload"
-msgstr "Tệp cần tải lên"
+msgstr "File cần tải lên"
 
 #: templates/upload.html
 msgid "Upload"
@@ -4554,9 +4554,9 @@ msgstr "Tải lên"
 
 #: templates/upload.html
 msgid "No files yet."
-msgstr "Chưa có tệp nào."
+msgstr "Chưa có file nào."
 
 #: templates/upload.html
 msgid "Delete this file? It is removed from the server."
-msgstr "Xóa tệp này? Tệp sẽ bị gỡ khỏi máy chủ."
+msgstr "Xóa file này? File sẽ bị gỡ khỏi máy chủ."
 
