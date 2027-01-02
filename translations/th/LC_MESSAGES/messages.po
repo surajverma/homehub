@@ -386,7 +386,7 @@ msgstr ""
 
 #: app/api/household.py app/blueprints/home.py app/blueprints/notes.py
 msgid "Note added."
-msgstr ""
+msgstr "เพิ่มบันทึกแล้ว"
 
 #: app/api/household.py app/blueprints/recipes.py
 msgid "Invalid link URL."
@@ -845,7 +845,7 @@ msgstr ""
 
 #: app/blueprints/calendar_page.py app/blueprints/home.py
 msgid "Date and title are required for reminders."
-msgstr ""
+msgstr "ต้องระบุวันที่และชื่อการแจ้งเตือน"
 
 #: app/blueprints/calendar_page.py
 msgid "The last date cannot be before the first one."
@@ -907,7 +907,7 @@ msgstr ""
 
 #: app/blueprints/chores.py app/blueprints/home.py
 msgid "Write what needs doing first."
-msgstr ""
+msgstr "ระบุสิ่งที่ต้องทำก่อน"
 
 #: app/blueprints/chores.py
 msgid "Recurring chore end date cannot be before the start date."
@@ -953,7 +953,7 @@ msgstr ""
 
 #: app/blueprints/chores.py app/blueprints/home.py
 msgid "Chore added."
-msgstr ""
+msgstr "เพิ่มงานบ้านแล้ว"
 
 #: app/blueprints/chores.py
 msgid "Not allowed to edit chore."
@@ -1168,7 +1168,7 @@ msgstr ""
 
 #: app/blueprints/expenses.py app/blueprints/home.py
 msgid "Expense added."
-msgstr ""
+msgstr "เพิ่มค่าใช้จ่ายแล้ว"
 
 #: app/blueprints/expenses.py
 msgid "No existing entries will change."
@@ -1447,11 +1447,11 @@ msgstr ""
 
 #: app/blueprints/expiry.py app/blueprints/home.py
 msgid "Give the item a name and a date."
-msgstr ""
+msgstr "ระบุชื่อรายการและวันที่"
 
 #: app/blueprints/expiry.py app/blueprints/home.py app/blueprints/shopping.py
 msgid "Item added."
-msgstr ""
+msgstr "เพิ่มรายการแล้ว"
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 msgid "Not allowed to edit item."
@@ -1472,56 +1472,56 @@ msgstr ""
 
 #: app/blueprints/home.py templates/home.html
 msgid "Reminder"
-msgstr ""
+msgstr "การแจ้งเตือน"
 
 #: app/blueprints/home.py templates/calendar.html templates/chores.html
 #: templates/home.html
 msgid "Chore"
-msgstr ""
+msgstr "งานบ้าน"
 
 #: app/blueprints/home.py
 msgid "Expense"
-msgstr ""
+msgstr "ค่าใช้จ่าย"
 
 #: app/blueprints/home.py templates/home.html templates/notes.html
 msgid "Note"
-msgstr ""
+msgstr "บันทึก"
 
 #: app/blueprints/home.py
 msgid "That cannot be added here."
-msgstr ""
+msgstr "ไม่สามารถเพิ่มรายการนี้ที่นี่ได้"
 
 #: app/blueprints/home.py
 msgid "Type an item first."
-msgstr ""
+msgstr "พิมพ์ชื่อรายการก่อน"
 
 #: app/blueprints/home.py app/blueprints/notes.py
 msgid "Write something first."
-msgstr ""
+msgstr "พิมพ์ข้อความก่อน"
 
 #: app/blueprints/home.py
 msgid "Give the expense a name and an amount."
-msgstr ""
+msgstr "ระบุชื่อค่าใช้จ่ายและจำนวนเงิน"
 
 #: app/blueprints/home.py
 msgid "Only admin can update the notice."
-msgstr ""
+msgstr "เฉพาะผู้ดูแลระบบเท่านั้นที่แก้ไขประกาศได้"
 
 #: app/blueprints/home.py
 msgid "Notice updated."
-msgstr ""
+msgstr "อัปเดตประกาศแล้ว"
 
 #: app/blueprints/home.py
 msgid "Notice removed."
-msgstr ""
+msgstr "นำประกาศออกแล้ว"
 
 #: app/blueprints/home.py
 msgid "There is a newer notice, so the old one was not put back."
-msgstr ""
+msgstr "มีประกาศที่ใหม่กว่าแล้ว จึงไม่ได้กู้คืนประกาศเดิม"
 
 #: app/blueprints/home.py
 msgid "Pick a family member at the top of the page to set a status."
-msgstr ""
+msgstr "เลือกสมาชิกครอบครัวที่ด้านบนของหน้าเพื่อตั้งสถานะ"
 
 #: app/blueprints/home.py
 msgid "Status removed."
@@ -1618,7 +1618,7 @@ msgstr ""
 #: app/blueprints/search.py templates/calendar.html templates/chores.html
 #: templates/expenses.html templates/expenses_recurring.html
 msgid "Repeats"
-msgstr ""
+msgstr "เกิดซ้ำ"
 
 #: app/blueprints/settings.py
 msgid "Only the admin can change the settings."
@@ -1758,11 +1758,11 @@ msgstr ""
 #: app/pages.py templates/calendar.html templates/expenses.html
 #: templates/expiry.html templates/home.html
 msgid "Today"
-msgstr ""
+msgstr "วันนี้"
 
 #: app/pages.py templates/home.html
 msgid "Tomorrow"
-msgstr ""
+msgstr "พรุ่งนี้"
 
 #: app/pages.py
 #, python-format
@@ -1794,12 +1794,12 @@ msgstr ""
 
 #: app/pages.py templates/home.html
 msgid "Family"
-msgstr ""
+msgstr "ครอบครัว"
 
 #: app/pages.py
 msgctxt "page"
 msgid "Home"
-msgstr ""
+msgstr "หน้าหลัก"
 
 #: app/blueprints/search.py app/pages.py app/settings_form.py app/trash.py
 #: templates/calendar.html
@@ -1809,7 +1809,7 @@ msgstr "ปฏิทิน"
 #: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
 #: app/trash.py
 msgid "Notes"
-msgstr ""
+msgstr "บันทึก"
 
 #: app/blueprints/search.py app/pages.py app/settings_form.py
 #: templates/upload.html
@@ -1823,7 +1823,7 @@ msgstr ""
 #: app/blueprints/home.py app/blueprints/search.py app/pages.py
 #: app/settings_form.py app/trash.py
 msgid "Shopping"
-msgstr ""
+msgstr "ซื้อของ"
 
 #: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
 #: app/trash.py
@@ -1833,12 +1833,12 @@ msgstr "งานบ้าน"
 #: app/api/tokens.py app/blueprints/search.py app/pages.py app/settings_form.py
 #: app/trash.py
 msgid "Recipes"
-msgstr ""
+msgstr "สูตรอาหาร"
 
 #: app/blueprints/home.py app/blueprints/search.py app/pages.py
 #: app/settings_form.py app/trash.py templates/home.html
 msgid "Expiry"
-msgstr ""
+msgstr "วันหมดอายุ"
 
 #: app/pages.py
 msgid "Money"
@@ -1848,7 +1848,7 @@ msgstr ""
 #: app/trash.py templates/expenses.html templates/expenses_import.html
 #: templates/expenses_recurring.html
 msgid "Expenses"
-msgstr ""
+msgstr "ค่าใช้จ่าย"
 
 #: app/pages.py
 msgid "Tools"
@@ -2516,12 +2516,12 @@ msgstr ""
 #: templates/_expense_charts.html templates/calendar.html
 #: templates/expenses.html templates/expenses_import.html templates/home.html
 msgid "Date"
-msgstr ""
+msgstr "วันที่"
 
 #: templates/_expense_charts.html templates/expenses.html
 #: templates/expenses_import.html templates/home.html
 msgid "Amount"
-msgstr ""
+msgstr "จำนวนเงิน"
 
 #: templates/_expense_split.html templates/expenses_import.html
 msgid "Split with"
@@ -2560,45 +2560,45 @@ msgstr "หมวดหมู่"
 
 #: templates/_search_box.html templates/base.html templates/search.html
 msgid "Search"
-msgstr ""
+msgstr "ค้นหา"
 
 #: templates/_search_box.html templates/search.html
 msgid "What are you looking for?"
-msgstr ""
+msgstr "กำลังค้นหาอะไรอยู่"
 
 #: templates/_search_box.html templates/qr.html
 msgid "Close"
-msgstr ""
+msgstr "ปิด"
 
 #: templates/_search_results.html
 #, python-format
 msgid "Looks through %(places)s."
-msgstr ""
+msgstr "ค้นหาจาก %(places)s"
 
 #: templates/_search_results.html
 #, python-format
 msgid "Nothing found for “%(text)s”"
-msgstr ""
+msgstr "ไม่พบผลลัพธ์สำหรับ “%(text)s”"
 
 #: templates/_search_results.html
 #, python-format
 msgid "%(num)s result"
 msgid_plural "%(num)s results"
-msgstr[0] ""
+msgstr[0] "พบ %(num)s ผลลัพธ์"
 
 #: templates/_search_results.html
 msgid "All results"
-msgstr ""
+msgstr "ผลลัพธ์ทั้งหมด"
 
 #: templates/_search_results.html
 #, python-format
 msgid "The first %(count)s of %(total)s"
-msgstr ""
+msgstr "แสดง %(count)s รายการแรกจากทั้งหมด %(total)s รายการ"
 
 #: templates/_search_results.html templates/home.html
 #, python-format
 msgid "Show all %(count)s"
-msgstr ""
+msgstr "แสดงทั้งหมด %(count)s รายการ"
 
 #: templates/_search_results.html templates/chores.html
 msgid "Done"
@@ -2607,11 +2607,11 @@ msgstr "เสร็จแล้ว"
 #: templates/_search_results.html
 #, python-format
 msgid "Expires %(date)s"
-msgstr ""
+msgstr "หมดอายุวันที่ %(date)s"
 
 #: templates/_search_results.html
 msgid "See all results"
-msgstr ""
+msgstr "ดูผลลัพธ์ทั้งหมด"
 
 #: templates/_settings_fields.html
 msgid "Colour"
@@ -2739,7 +2739,7 @@ msgstr ""
 
 #: templates/api_access.html templates/settings.html templates/setup.html
 msgid "Name"
-msgstr ""
+msgstr "ชื่อ"
 
 #: templates/api_access.html
 #, python-format
@@ -2970,7 +2970,7 @@ msgstr ""
 
 #: templates/api_activity.html templates/home.html templates/shopping.html
 msgid "Item"
-msgstr ""
+msgstr "รายการ"
 
 #: templates/backup_restore.html
 msgid "Restore a backup"
@@ -3207,7 +3207,7 @@ msgstr "ผู้ดูแลระบบ"
 
 #: templates/base.html templates/settings.html templates/settings_locked.html
 msgid "Settings"
-msgstr ""
+msgstr "ตั้งค่า"
 
 #: templates/base.html
 msgid "Switch user"
@@ -3266,7 +3266,7 @@ msgstr "ตลอดวัน"
 #: templates/calendar.html templates/chores.html templates/home.html
 #, python-format
 msgid "Mark completed: %(item)s"
-msgstr ""
+msgstr "ทำเครื่องหมายว่าเสร็จแล้ว: %(item)s"
 
 #: templates/calendar.html templates/expenses.html
 #, python-format
@@ -3282,7 +3282,7 @@ msgstr ""
 #: templates/home.html
 #, python-format
 msgid "until %(date)s"
-msgstr ""
+msgstr "จนถึงวันที่ %(date)s"
 
 #: templates/calendar.html templates/chores.html templates/expenses.html
 #: templates/expenses_recurring.html templates/expiry.html
@@ -3342,7 +3342,7 @@ msgstr "ชื่อรายการ"
 
 #: templates/calendar.html templates/home.html
 msgid "Time (optional)"
-msgstr ""
+msgstr "เวลา (ไม่บังคับ)"
 
 #: templates/calendar.html templates/chores.html
 msgid "Repeat this every"
@@ -3396,7 +3396,7 @@ msgstr "คำอธิบาย"
 #: templates/expenses_recurring.html templates/expiry.html templates/home.html
 #: templates/notes.html templates/shopping.html
 msgid "Add"
-msgstr ""
+msgstr "เพิ่ม"
 
 #: templates/calendar.html templates/expenses.html templates/home.html
 msgid "Previous month"
@@ -3481,7 +3481,7 @@ msgstr ""
 
 #: templates/chores.html templates/home.html
 msgid "Due date (optional)"
-msgstr ""
+msgstr "วันที่ครบกำหนด (ไม่บังคับ)"
 
 #: templates/chores.html
 msgid "Starting from"
@@ -3542,7 +3542,7 @@ msgstr ""
 
 #: templates/chores.html
 msgid "Show on Home"
-msgstr ""
+msgstr "แสดงบนหน้าหลัก"
 
 #: templates/chores.html
 msgid "Add a chore"
@@ -3550,7 +3550,7 @@ msgstr ""
 
 #: templates/chores.html templates/home.html
 msgid "Tags: people, places"
-msgstr ""
+msgstr "แท็ก: บุคคล สถานที่"
 
 #: templates/chores.html
 msgid "Due date or repeat"
@@ -4016,7 +4016,7 @@ msgstr ""
 
 #: templates/expenses_recurring.html
 msgid "Recurring expenses"
-msgstr ""
+msgstr "ค่าใช้จ่ายประจำ"
 
 #: templates/expenses_recurring.html
 msgid "Expense settings"
@@ -4233,7 +4233,7 @@ msgstr ""
 
 #: templates/expiry.html templates/home.html
 msgid "Expiry date"
-msgstr ""
+msgstr "วันหมดอายุ"
 
 #: templates/expiry.html
 msgid "Expired"
@@ -4251,37 +4251,37 @@ msgstr ""
 
 #: templates/home.html
 msgid "Recurring expense"
-msgstr ""
+msgstr "ค่าใช้จ่ายประจำ"
 
 #: templates/home.html
 #, python-format
 msgid "%(item)s expires"
-msgstr ""
+msgstr "%(item)s จะหมดอายุ"
 
 #: templates/home.html
 #, python-format
 msgid "%(item)s has expired"
-msgstr ""
+msgstr "%(item)s หมดอายุแล้ว"
 
 #: templates/home.html
 msgid "Notice for everyone"
-msgstr ""
+msgstr "ประกาศสำหรับทุกคน"
 
 #: templates/home.html
 msgid "Shown at the top of Home."
-msgstr ""
+msgstr "แสดงที่ด้านบนของหน้าหลัก"
 
 #: templates/home.html
 msgid "Remove notice"
-msgstr ""
+msgstr "นำประกาศออก"
 
 #: templates/home.html
 msgid "What to add"
-msgstr ""
+msgstr "ต้องการเพิ่มอะไร"
 
 #: templates/home.html
 msgid "Notice"
-msgstr ""
+msgstr "ประกาศ"
 
 #: templates/home.html
 msgid "Reminder title"
@@ -4289,11 +4289,11 @@ msgstr "ชื่อการแจ้งเตือน"
 
 #: templates/home.html
 msgid "What was it for?"
-msgstr ""
+msgstr "จ่ายค่าอะไร"
 
 #: templates/home.html templates/shopping.html
 msgid "Tags: stores, categories"
-msgstr ""
+msgstr "แท็ก: ร้านค้า หมวดหมู่"
 
 #: templates/home.html
 msgid "Family Notice Board"
@@ -4301,7 +4301,7 @@ msgstr "กระดานประกาศของครอบครัว"
 
 #: templates/home.html
 msgid "Edit notice"
-msgstr ""
+msgstr "แก้ไขประกาศ"
 
 #: templates/home.html
 #, python-format
@@ -4316,35 +4316,35 @@ msgstr "%(name)s: ใช้ไป %(spent)s จากงบ %(budget)s"
 
 #: templates/home.html
 msgid "Up next"
-msgstr ""
+msgstr "รายการที่กำลังจะถึง"
 
 #: templates/home.html templates/trash.html
 msgid "All"
-msgstr ""
+msgstr "ทั้งหมด"
 
 #: templates/home.html
 msgid "Mine"
-msgstr ""
+msgstr "ของฉัน"
 
 #: templates/home.html
 msgid "Overdue"
-msgstr ""
+msgstr "เลยกำหนด"
 
 #: templates/home.html
 msgid "Later this week"
-msgstr ""
+msgstr "ช่วงที่เหลือของสัปดาห์นี้"
 
 #: templates/home.html
 msgid "Any time"
-msgstr ""
+msgstr "เวลาใดก็ได้"
 
 #: templates/home.html
 msgid "Nothing for the next 7 days."
-msgstr ""
+msgstr "ไม่มีรายการในอีก 7 วันข้างหน้า"
 
 #: templates/home.html
 msgid "Show less"
-msgstr ""
+msgstr "แสดงน้อยลง"
 
 #: templates/home.html
 msgid "Who is Home?"
@@ -4352,12 +4352,12 @@ msgstr "ใครอยู่บ้านบ้าง"
 
 #: templates/home.html
 msgid "Remove my status text"
-msgstr ""
+msgstr "นำข้อความสถานะของฉันออก"
 
 #: templates/home.html
 #, python-format
 msgid "Remove %(status)s"
-msgstr ""
+msgstr "นำ %(status)s ออก"
 
 #: templates/home.html
 msgid "My status"
@@ -4365,7 +4365,7 @@ msgstr "สถานะของฉัน"
 
 #: templates/home.html
 msgid "What are you up to?"
-msgstr ""
+msgstr "กำลังทำอะไรอยู่"
 
 #: templates/login.html
 msgid "Sign in"
@@ -4679,11 +4679,11 @@ msgstr ""
 
 #: templates/settings.html templates/setup.html
 msgid "Family members"
-msgstr ""
+msgstr "สมาชิกครอบครัว"
 
 #: templates/settings.html templates/setup.html
 msgid "Features"
-msgstr ""
+msgstr "ฟีเจอร์"
 
 #: templates/settings.html
 msgid "Passwords"
@@ -4707,11 +4707,11 @@ msgstr ""
 
 #: templates/settings.html templates/setup.html
 msgid "Household name"
-msgstr ""
+msgstr "ชื่อบ้าน"
 
 #: templates/settings.html templates/setup.html
 msgid "Language"
-msgstr ""
+msgstr "ภาษา"
 
 #: templates/settings.html
 msgid "Name of the admin"
@@ -4735,7 +4735,7 @@ msgstr ""
 
 #: templates/settings.html templates/setup.html
 msgid "Add a family member"
-msgstr ""
+msgstr "เพิ่มสมาชิกครอบครัว"
 
 #: templates/settings.html
 msgid "A feature that is off leaves the menu. Everything saved in it is kept."
@@ -4743,7 +4743,7 @@ msgstr ""
 
 #: templates/settings.html templates/setup.html
 msgid "Site password"
-msgstr ""
+msgstr "รหัสผ่านสำหรับเข้าเว็บไซต์"
 
 #: templates/settings.html
 msgid "HomeHub asks for the site password once in every browser."
@@ -4916,36 +4916,36 @@ msgstr ""
 
 #: templates/setup.html
 msgid "Set up HomeHub"
-msgstr ""
+msgstr "ตั้งค่า HomeHub"
 
 #: templates/setup.html
 msgid "This takes a minute. You can change everything later in the settings."
-msgstr ""
+msgstr "ใช้เวลาเพียงครู่เดียว คุณสามารถเปลี่ยนทุกอย่างได้ภายหลังในหน้าตั้งค่า"
 
 #: templates/setup.html
 msgid "What config.yml already sets is not asked here."
-msgstr ""
+msgstr "รายการที่กำหนดไว้ใน config.yml แล้วจะไม่ถูกถามซ้ำในหน้านี้"
 
 #: templates/setup.html
 msgid "Your household"
-msgstr ""
+msgstr "บ้านของคุณ"
 
 #: templates/setup.html
 msgid "For example The Smiths"
-msgstr ""
+msgstr "เช่น ครอบครัวสมิธ"
 
 #: templates/setup.html
 msgid "Everyone who uses HomeHub, you too. Each person picks their name from this list."
-msgstr ""
+msgstr "ระบุทุกคนที่ใช้ HomeHub รวมถึงตัวคุณด้วย แต่ละคนจะเลือกชื่อของตนเองจากรายการนี้"
 
 #: templates/setup.html
 msgid "An admin password was already set on the server. Enter it to go on."
-msgstr ""
+msgstr "มีการตั้งรหัสผ่านผู้ดูแลระบบไว้บนเซิร์ฟเวอร์แล้ว กรอกเพื่อดำเนินการต่อ"
 
 #: templates/setup.html
 #, python-format
 msgid "The admin is a separate user called %(name)s, for settings, budgets and backups. This password opens it."
-msgstr ""
+msgstr "ผู้ดูแลระบบเป็นบัญชีแยกชื่อ %(name)s สำหรับจัดการการตั้งค่า งบประมาณ และข้อมูลสำรอง ใช้รหัสผ่านนี้เพื่อเข้าถึงบัญชีดังกล่าว"
 
 #: templates/setup.html
 msgid "optional"
@@ -4953,15 +4953,15 @@ msgstr "ไม่บังคับ"
 
 #: templates/setup.html
 msgid "Asked once in every browser. Without it, anyone on your network can open HomeHub."
-msgstr ""
+msgstr "ระบบจะถามรหัสผ่านครั้งเดียวต่อเบราว์เซอร์ หากไม่ตั้งรหัสผ่าน ทุกคนในเครือข่ายของคุณจะเข้า HomeHub ได้"
 
 #: templates/setup.html
 msgid "Switch off what you do not need."
-msgstr ""
+msgstr "ปิดฟีเจอร์ที่ไม่ต้องการใช้"
 
 #: templates/setup.html
 msgid "Start using HomeHub"
-msgstr ""
+msgstr "เริ่มใช้ HomeHub"
 
 #: templates/shopping.html
 #, python-format
