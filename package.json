@@ -12,11 +12,11 @@
   "author": "surajverma",
   "license": "MIT",
   "devDependencies": {
-    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/inter": "6.0.1",
     "@fontsource-variable/noto-sans-devanagari": "6.0.0",
-    "@fontsource-variable/noto-sans-sc": "6.0.0",
+    "@fontsource-variable/noto-sans-sc": "6.0.1",
     "@fontsource-variable/noto-sans-thai": "6.0.0",
-    "@fortawesome/fontawesome-free": "6.7.2",
+    "@fortawesome/fontawesome-free": "7.3.1",
     "@tailwindcss/cli": "^4.3.5",
     "htmx.org": "4.0.2",
     "tailwindcss": "^4.3.5"
