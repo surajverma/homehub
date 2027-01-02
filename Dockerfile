@@ -1,5 +1,5 @@
 # The CSS, fonts and icons are the same on every processor, so they are built once on the build machine's own
-FROM --platform=$BUILDPLATFORM node:24-alpine AS assets
+FROM --platform=$BUILDPLATFORM node:26-alpine AS assets
 
 WORKDIR /app
 COPY package.json ./
