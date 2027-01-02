@@ -7,7 +7,7 @@ qrcode==8.3.1
 yt-dlp==2026.12.12
 Pillow==13.0.0
 gunicorn==27.0.1
-Flask-Babel==4.0.0
+Flask-Babel==5.1.0
 Babel==2.19.0
 bleach==6.4.0
 requests==2.34.2
